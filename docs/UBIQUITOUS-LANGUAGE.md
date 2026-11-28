@@ -1,0 +1,97 @@
+# UBIQUITOUS-LANGUAGE.md — Nodeheim
+
+Binding terms of the project. One term, one meaning; no synonyms. Reasons → `adr/` (`ADR-NNNN`).
+
+---
+
+## Project roles
+
+| Term | Note |
+|---|---|
+| `domain` / `persistence contract` / `adapter` / `application service` / `cross-cutting library` | roles of the engine's projects (`CLAUDE.md`, invariant 1) |
+
+## Application side
+
+| Term | Note |
+|---|---|
+| `frontend` | part of an application that the user works with; decides about `discrepancy`s, never persistence |
+| `composition root` | the one place where an application assembles its building blocks; in the engine's API: `DocumentRepositoryBuilder` |
+
+## Domain
+
+| Term | Note |
+|---|---|
+| `Node` | point in the graph; holds its neighbors itself · `ADR-0003` |
+| `Neighbor`, object reference | connection (domain); not an object, mutual · `ADR-0003` |
+| `Graph` | space of `Node`s and connections, without identity; sole manager of the topology · `ADR-0004` |
+| `Guid Id` | identity; `init` · `ADR-0002` |
+
+## Document
+
+| Term | Note |
+|---|---|
+| `document` | stored unit of `envelope` and `section`s |
+| `LoadedDocument` | a `document` as applications see it, loaded or new (`IDocumentRepository.Create`); holds the live model of every registered `owner` · `ADR-0005` |
+| `envelope` | structure of a `document` up to and including the `section` level: `document header`, `sections`, and per `section` its `contentVersion` and `content`; read and written by the `application service`, never by an `owner` |
+| `document header` | the part of the `envelope` that identifies the `document`: `nodeheimFormat`, `stateId` |
+| `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `DocumentSection` |
+| `section type` | `name` of a `section` (for example `engine.graph`) |
+| `owner` | responsible for a `section`; defines the structure and meaning of its `content`, sets the prefix of the `section type`. An `owner` can have several `section`s. Identified by its name |
+| `section mapper` | port of an `owner` that turns one `section` into a model and back; type `ISectionMapper<TModel>` |
+| `engine` | `owner` of the engine itself (`engine.graph`); all other `owner`s belong to applications or mods |
+| `format version` / `content version` | `nodeheimFormat`: `envelope` and `document tree` / only the `content` of a `section` |
+| `state id` | identifies the saved content: derived from the `document tree`, so it changes only when the content changes and is the same in every `document format` |
+
+## Document formats and storage
+
+| Term | Note |
+|---|---|
+| `document format` | JSON or XML: mapping between `document tree` and bytes; one `adapter` each; type `DocumentFormat` |
+| `storage` | where the bytes of a `document` are kept; moves only bytes; port `IDocumentStorage` |
+
+## Document tree
+
+| Term | Note |
+|---|---|
+| `document tree` | format-neutral model of a `document`: tree of `entry`s. The kind of a value is decided by the `owner` when reading, not by the file |
+| `entry` | part of the `document tree`; has a `name` and either `text` or `child`ren; type `DocumentEntry` |
+| `root entry` | topmost `entry` |
+| `name` | name of an `entry`; may repeat among siblings |
+| `allowed names` | rule for valid `name`s |
+| `branch` / `leaf` | `entry` with `child`ren / `entry` with `text` |
+| `text` | content of a `leaf` |
+| `child` | direct sub-`entry` of a `branch` |
+| `level` | depth in the `document tree`; upper limit `MaxLevels` |
+| `value kind` / `value` | kind as which an `owner` reads an `entry` (never `value type`) / result of that reading |
+| `value text` | agreed text form of a value in the `document tree` (`NumberText`, `NodeIdText`) |
+| `build step` | call on the `IDocumentEntryBuilder` while building a `document tree` (GoF Builder: parser = director, `DocumentEntryBuilder` = concrete builder) |
+| `write call` | call on the `IDocumentWriter`, the write port |
+| `lexical form` | spelling in the file |
+| `lexical tolerance` | a feature of the `lexical form` is tolerated if correct writers, including general tools of the base format, vary in it and it carries no meaning in Nodeheim documents |
+| `lossless round-trip` | an `entry` survives writing and reading unchanged |
+| JSON token / XML node | syntax unit of the `document format`; never for `build step`s or `write call`s |
+
+## Text and encoding
+
+| Term | Note |
+|---|---|
+| `code point` / `code unit` | Unicode character / single `char` (UTF-16). Indices in messages: code units of the decoded `string` |
+| `line ending` | CR, LF, CRLF |
+
+## Issues and errors
+
+| Term | Note |
+|---|---|
+| `issue` | anything a stage reports; type `Issue` |
+| `rejection` | data not accepted because of its content, including syntax errors; `Issue` with `Kind = Rejection` |
+| `discrepancy` | deviation while loading that does not prevent loading, for example an invalid item or an unknown `section`; always reported. Counterpart of `rejection` |
+| `finding` | `rejection` or `discrepancy` |
+| `failure` | expected, without exception: `rejection` or `EnvironmentFailure` (environment, for example I/O); no type `…Error` |
+| `contract violation` | error in code → exception (Design by Contract) |
+
+---
+
+## Language rules
+
+- "reference", "node", "type" and "format" never alone: object reference; `Node` / XML node / JSON node; `section type` / C# type; `document format` / `format version`.
+- `Edge` is not a term in use. Avoid `Entity` (DDD collision).

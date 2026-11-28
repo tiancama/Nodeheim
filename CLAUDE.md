@@ -1,0 +1,42 @@
+# CLAUDE.md — Nodeheim
+
+Nodeheim is a general-purpose engine library. Keep it free of code specific to any one application.
+
+Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `docs/DOCUMENT-SPECIFICATION.md`. Where no rule applies: established practice (DDD, Microsoft C# conventions). Code, comments and documents in English.
+
+## Architecture invariants
+
+1. **Dependencies point inward.** A project's role determines which roles it may reference, directly or transitively:
+   - `domain`, `persistence contract`: none.
+   - `adapter`: `persistence contract`.
+   - `application service`: `domain`, `persistence contract`.
+   - `cross-cutting library` (domain-free types only): none; any role may reference it, in addition to the roles listed.
+
+   | Project | Role | Content |
+   |---|---|---|
+   | `Domain` | `domain` | graph |
+   | `Persistence.Documents` | `persistence contract` | `document tree`, `section`, value texts (main namespace) · ports of `document format`s and `storage` (`.Adapters`) |
+   | `Persistence` | `application service` | create, load, save; `envelope`; registration · `engine` owner |
+   | `Persistence.Json`, `Persistence.Xml` | `adapter` | `document format` |
+   | `Persistence.Files` | `adapter` | `storage` |
+   | `Issues` | `cross-cutting library` | issues |
+
+   The `domain`, the `persistence contract` and the `cross-cutting library` are shared: they are meant to be used across boundaries, as far as the roles above allow. Every other type stays on its side, apart from the public API offered to applications; data that leaves it is converted into the receiving side's own types. Types from `Persistence.Documents` appear in the public API of `Persistence` only in members meant for an application's `composition root`. Ports only where a side is meant to be decoupled. Types of a specific technology (for example `System.Text.Json`, `System.Xml`) do not cross a boundary inward; general .NET types may. Test projects may reference the projects they test.
+2. **Composition over inheritance.** Inheritance only for a true "is-a" with shared implementation, and for sum types (base type with a `private protected` constructor, `sealed` derived types). New classes are `sealed` unless designed for inheritance.
+3. **References in the graph, IDs at the boundaries.** Inside the graph, `Node`s reach each other through direct references, never by looking up an ID; IDs are used only at boundaries, such as persistence or data outside the graph that refers to a `Node`.
+4. **Topology ≠ position.** A `Node` carries only its identity and neighbors, a `Graph` only its `Node`s. A position is separate data that belongs to whoever defines it, never a member of `Graph` or `Node`.
+5. **Data belongs to whoever defines its meaning.** Others access it only through that party's model or port.
+
+## Conventions
+
+- **Errors.** Problems in file content: `issue`s (`rejection` or `discrepancy`, per the specification). Environment failures such as I/O: reported through the issue collector as `IssueKind.EnvironmentFailure`. Errors in code (wiring, violated contracts): exceptions.
+- **Public API.** Change public signatures and behaviour only as the task specifies. Nothing becomes `public` unless the task says so.
+- **Code style.** Follow `.editorconfig`. Loops always with braces; guard clauses (`if` + `return`/`throw`) without. `=>` at the end of the line.
+- **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.
+- **XML doc.** Public members: a short `summary`, plus `param`, `returns`, `exception` where needed. Internal members: only where the name is not enough. Document format rules belong in the specification, not in XML doc.
+- **Existing code.** These rules apply to new code. Do not change existing code to match them unless the task says so.
+
+## Git
+
+- Do not commit or push.
+- Propose commit messages: Conventional Commits (`feat:`, `fix:`, `refactor:`, `build:`, `chore:`, `style:`), 50/72 rule. One commit = one buildable unit. Breaking changes to the public API are marked with `!` (`refactor!:`).

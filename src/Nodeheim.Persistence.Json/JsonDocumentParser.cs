@@ -15,12 +15,12 @@ internal sealed class JsonDocumentParser : IDocumentParser
 {
     // An entry in a repetition needs two levels of syntax, so the builder always reports a document tree that is
     // too deep before the reader does.
-    private static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 2 * DocumentEntry.MaxLevels + 1 };
+    private static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 2 * TreeElement.MaxLevels + 1 };
 
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
     /// <inheritdoc />
-    public DocumentEntry? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues)
+    public TreeElement? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
 
@@ -41,7 +41,7 @@ internal sealed class JsonDocumentParser : IDocumentParser
         try
         {
             reader.Read();
-            if (!ReadValue(ref reader, DocumentEntry.RootName, entryBuilder, issues))
+            if (!ReadValue(ref reader, TreeElement.RootName, entryBuilder, issues))
                 return null;
 
             // Rejects any content after the root value.

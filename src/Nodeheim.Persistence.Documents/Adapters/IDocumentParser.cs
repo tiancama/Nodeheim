@@ -19,7 +19,7 @@ public interface IDocumentParser
     /// <remarks>
     /// An implementation checks the syntax of its document format and the rules of the document tree, not the
     /// structure of the document. Format contract: An implementation whose syntax carries no name at the root uses
-    /// <see cref="DocumentEntry.RootName"/>.
+    /// <see cref="TreeElement.RootName"/>.
     /// </remarks>
-    DocumentEntry? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues);
+    TreeElement? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues);
 }

@@ -20,28 +20,28 @@ internal static class GraphMapper
     /// The graph, or <see langword="null"/> if the content is rejected; the rejection is added to
     /// <paramref name="issues"/>.
     /// </returns>
-    internal static Graph? Read(DocumentEntry content, IIssueCollector issues)
+    internal static Graph? Read(TreeElement content, IIssueCollector issues)
     {
-        DocumentEntry? nodesEntry = content.GetSingleChild(NodesName);
+        TreeElement? nodesEntry = content.GetSingleChild(NodesName);
 
         if (nodesEntry is null)
             return Reject(issues, "Invalid structure: 'nodes' is missing or occurs more than once.");
 
-        DocumentEntry? connectionsEntry = content.GetSingleChild(ConnectionsName);
+        TreeElement? connectionsEntry = content.GetSingleChild(ConnectionsName);
         if (connectionsEntry is null)
             return Reject(issues, "Invalid structure: 'connections' is missing or occurs more than once.");
 
-        foreach (DocumentEntry child in content.Children)
+        foreach (TreeElement child in content.Children)
         {
             if (child.Name is not (NodesName or ConnectionsName))
                 return Reject(issues, $"Invalid structure: unexpected entry '{child.Name}'.");
         }
 
-        IReadOnlyList<DocumentEntry>? ids = GetItems(nodesEntry, IdName);
+        IReadOnlyList<TreeElement>? ids = GetItems(nodesEntry, IdName);
         if (ids is null)
             return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' entries.");
 
-        IReadOnlyList<DocumentEntry>? connections = GetItems(connectionsEntry, ConnectionName);
+        IReadOnlyList<TreeElement>? connections = GetItems(connectionsEntry, ConnectionName);
         if (connections is null)
             return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' entries.");
 
@@ -70,7 +70,7 @@ internal static class GraphMapper
 
         for (int i = 0; i < connections.Count; i++)
         {
-            IReadOnlyList<DocumentEntry>? pair = GetItems(connections[i], IdName);
+            IReadOnlyList<TreeElement>? pair = GetItems(connections[i], IdName);
             if (pair is null || pair.Count != 2)
             {
                 issues.Add(new Issue(EngineIssues.InvalidItem,
@@ -182,16 +182,16 @@ internal static class GraphMapper
         return result != 0 ? result : NodeIdText.Comparer.Compare(x.B, y.B);
     }
 
-    private static IReadOnlyList<DocumentEntry>? GetItems(DocumentEntry list, string itemName)
+    private static IReadOnlyList<TreeElement>? GetItems(TreeElement list, string itemName)
     {
-        IReadOnlyList<DocumentEntry>? items = list.GetChildrenNamed(itemName);
+        IReadOnlyList<TreeElement>? items = list.GetChildrenNamed(itemName);
         if (items is null || items.Count != list.Children.Count)
             return null;
 
         return items;
     }
 
-    private static bool TryReadId(DocumentEntry entry, out Guid id) =>
+    private static bool TryReadId(TreeElement entry, out Guid id) =>
         NodeIdText.TryParse(entry.GetLeafText(), out id);
 
     private static Graph? Reject(IIssueCollector issues, string message)

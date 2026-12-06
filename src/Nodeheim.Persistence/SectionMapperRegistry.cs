@@ -36,7 +36,7 @@ internal sealed class SectionMapperRegistry
     {
         ArgumentNullException.ThrowIfNull(owner);
 
-        if (!DocumentEntry.IsValidName(owner) || !_ownerNames.Add(owner))
+        if (!TreeElement.IsValidName(owner) || !_ownerNames.Add(owner))
             throw new ArgumentException(
                 $"Owner '{owner}': it is not a valid entry name or is already registered.", nameof(owner));
 
@@ -55,7 +55,7 @@ internal sealed class SectionMapperRegistry
             throw new ArgumentException(
                 $"Owner '{owner}': the model type '{wrapper.ModelType}' is already registered.", nameof(mapper));
 
-        if (!DocumentEntry.IsValidName(sectionType))
+        if (!TreeElement.IsValidName(sectionType))
             throw Conflict(owner, sectionType, "it is not a valid entry name", nameof(mapper));
 
         if (!sectionType.StartsWith(owner + ".", StringComparison.Ordinal))

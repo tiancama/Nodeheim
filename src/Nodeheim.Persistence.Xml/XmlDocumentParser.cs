@@ -20,7 +20,7 @@ internal sealed class XmlDocumentParser : IDocumentParser
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
     /// <inheritdoc />
-    public DocumentEntry? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues)
+    public TreeElement? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues)
     {
         DocumentEntryBuilder entryBuilder = new(issues);
 
@@ -131,14 +131,14 @@ internal sealed class XmlDocumentParser : IDocumentParser
         return entryBuilder.GetResult();
     }
 
-    private static DocumentEntry? Reject(IIssueCollector issues, IssueDefinition definition, string message,
+    private static TreeElement? Reject(IIssueCollector issues, IssueDefinition definition, string message,
         string? path)
     {
         issues.Add(new Issue(definition, message, path));
         return null;
     }
 
-    private static DocumentEntry? RejectMixedContent(IIssueCollector issues) =>
+    private static TreeElement? RejectMixedContent(IIssueCollector issues) =>
         Reject(issues, FormatIssues.MixedContent,
             "Mixed content: an element contains both child elements and text that is not only whitespace.", null);
 }

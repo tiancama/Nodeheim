@@ -54,7 +54,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `document tree` | format-neutral model of a `document`: tree of `entry`s. The kind of a value is decided by the `owner` when reading, not by the file |
-| `entry` | part of the `document tree`; has a `name` and either `text` or `child`ren; type `DocumentEntry` |
+| `entry` | part of the `document tree`; has a `name` and either `text` or `child`ren; type `TreeElement` |
 | `root entry` | topmost `entry` |
 | `name` | name of an `entry`; may repeat among siblings |
 | `allowed names` | rule for valid `name`s |

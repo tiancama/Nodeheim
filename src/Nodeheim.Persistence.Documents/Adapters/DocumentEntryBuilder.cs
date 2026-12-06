@@ -7,7 +7,7 @@ namespace Nodeheim.Persistence.Documents.Adapters;
 /// </summary>
 public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 {
-    private DocumentEntry? _root;
+    private TreeElement? _root;
     private readonly IIssueCollector _issues;
     private readonly Stack<Frame> _frames = new();
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
@@ -38,7 +38,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         if (_frames.TryPeek(out Frame? parent) && parent.Text is not null)
             throw new InvalidOperationException("The open entry already has text.");
 
-        if (!DocumentEntry.IsValidName(name))
+        if (!TreeElement.IsValidName(name))
         {
             Fail(FormatIssues.InvalidEntryName, "An entry name is not valid.");
             return;
@@ -46,10 +46,10 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 
         int depth = _frames.Count;
 
-        if (depth >= DocumentEntry.MaxLevels)
+        if (depth >= TreeElement.MaxLevels)
         {
             Fail(FormatIssues.MaxLevelsExceeded,
-                $"The document tree has more than {DocumentEntry.MaxLevels} levels.");
+                $"The document tree has more than {TreeElement.MaxLevels} levels.");
             return;
         }
 
@@ -78,7 +78,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         if (frame.Children.Count > 0)
             throw new InvalidOperationException("The open entry already has children.");
 
-        if (!DocumentEntry.IsValidText(text))
+        if (!TreeElement.IsValidText(text))
         {
             Fail(FormatIssues.InvalidCharacter,
                 "A text contains a character that XML 1.0 does not permit.");
@@ -96,9 +96,9 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         if (!_frames.TryPop(out Frame? frame))
             throw new InvalidOperationException("No entry is open.");
 
-        DocumentEntry entry = frame.Text is not null
-            ? DocumentEntry.CreateLeaf(frame.Name, frame.Text)
-            : DocumentEntry.CreateBranchOrEmpty(frame.Name, frame.Children);
+        TreeElement entry = frame.Text is not null
+            ? TreeElement.CreateLeaf(frame.Name, frame.Text)
+            : TreeElement.CreateBranchOrEmpty(frame.Name, frame.Children);
 
         if (_frames.TryPeek(out Frame? parent))
         {
@@ -119,7 +119,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     /// <exception cref="InvalidOperationException">
     /// The document tree is neither complete nor rejected.
     /// </exception>
-    public DocumentEntry? GetResult()
+    public TreeElement? GetResult()
     {
         if (_hasFailed) return null;
 
@@ -142,7 +142,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
             Name = name;
         }
 
-        public List<DocumentEntry> Children { get; } = new();
+        public List<TreeElement> Children { get; } = new();
 
         public string Name { get; }
         public string? Text { get; set; }

@@ -8,7 +8,7 @@ namespace Nodeheim.Persistence.Documents;
 /// <remarks>
 /// The methods report a mismatch only through their return value; the caller decides whether and how to report it.
 /// </remarks>
-public static class DocumentEntryExtensions
+public static class TreeElementExtensions
 {
     private static readonly SearchValues<char> Whitespace = SearchValues.Create(" \t\n\r");
 
@@ -29,14 +29,14 @@ public static class DocumentEntryExtensions
     /// <remarks>
     /// Names are compared ordinally.
     /// </remarks>
-    public static DocumentEntry? GetSingleChild(this DocumentEntry entry, string name)
+    public static TreeElement? GetSingleChild(this TreeElement entry, string name)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(name);
 
-        DocumentEntry? found = null;
+        TreeElement? found = null;
 
-        foreach (DocumentEntry child in entry.Children)
+        foreach (TreeElement child in entry.Children)
         {
             if (child.Name != name)
                 continue;
@@ -73,7 +73,7 @@ public static class DocumentEntryExtensions
     /// invalid.
     /// </para>
     /// </remarks>
-    public static IReadOnlyList<DocumentEntry>? GetChildrenNamed(this DocumentEntry entry, string name)
+    public static IReadOnlyList<TreeElement>? GetChildrenNamed(this TreeElement entry, string name)
     {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(name);
@@ -81,7 +81,7 @@ public static class DocumentEntryExtensions
         if (entry.Children.Count > 0)
             return entry.Children.Where(child => child.Name == name).ToArray();
 
-        if (entry.Text.AsSpan().ContainsAnyExcept(Whitespace))
+        if (entry.Value.AsSpan().ContainsAnyExcept(Whitespace))
             return null;
 
         return [];
@@ -95,10 +95,10 @@ public static class DocumentEntryExtensions
     /// The text, unchanged; or <see langword="null"/> if <paramref name="entry"/> is a branch.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
-    public static string? GetLeafText(this DocumentEntry entry)
+    public static string? GetLeafText(this TreeElement entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
 
-        return entry.Children.Count == 0 ? entry.Text : null;
+        return entry.Children.Count == 0 ? entry.Value : null;
     }
 }

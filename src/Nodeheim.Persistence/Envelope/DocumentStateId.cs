@@ -26,7 +26,7 @@ internal static class DocumentStateId
     private static readonly UTF8Encoding StrictUtf8 =
         new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    internal static string Compute(DocumentEntry root)
+    internal static string Compute(TreeElement root)
     {
         ArgumentNullException.ThrowIfNull(root);
 
@@ -38,28 +38,28 @@ internal static class DocumentStateId
         return Convert.ToHexStringLower(digest[..StateIdLength]);
     }
 
-    private static void AppendEntry(IncrementalHash hash, DocumentEntry entry, bool isRoot)
+    private static void AppendEntry(IncrementalHash hash, TreeElement entry, bool isRoot)
     {
         AppendText(hash, entry.Name);
 
         if (entry.Children.Count == 0)
         {
             AppendByte(hash, LeafType);
-            AppendText(hash, entry.Text);
+            AppendText(hash, entry.Value);
             return;
         }
 
-        IEnumerable<DocumentEntry> children = entry.Children;
+        IEnumerable<TreeElement> children = entry.Children;
         if (isRoot)
         {
             children = children.Where(child => child.Name != DocumentMapper.StateIdName);
         }
 
-        List<DocumentEntry> ordered = children.OrderBy(child => child.Name, StringComparer.Ordinal).ToList();
+        List<TreeElement> ordered = children.OrderBy(child => child.Name, StringComparer.Ordinal).ToList();
 
         AppendByte(hash, BranchType);
         AppendNumber(hash, ordered.Count);
-        foreach (DocumentEntry child in ordered)
+        foreach (TreeElement child in ordered)
         {
             AppendEntry(hash, child, isRoot: false);
         }

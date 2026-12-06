@@ -48,16 +48,16 @@ internal static class DocumentMapper
     /// <c>content</c>, an entry of any form, and no other children.
     /// </para>
     /// </remarks>
-    public static Document? Read(DocumentEntry root, IIssueCollector issues)
+    public static Document? Read(TreeElement root, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(issues);
 
-        if (root.Name != DocumentEntry.RootName)
+        if (root.Name != TreeElement.RootName)
             return Reject(issues, FormatIssues.NotNodeheimDocument,
-                $"Not a Nodeheim document: the root entry is not named '{DocumentEntry.RootName}'.", "");
+                $"Not a Nodeheim document: the root entry is not named '{TreeElement.RootName}'.", "");
 
-        DocumentEntry? format = root.GetSingleChild(FormatName);
+        TreeElement? format = root.GetSingleChild(FormatName);
         if (format is null)
             return Reject(issues, FormatIssues.NotNodeheimDocument,
                 "Not a Nodeheim document: 'nodeheimFormat' is missing or occurs more than once.", "");
@@ -76,12 +76,12 @@ internal static class DocumentMapper
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'stateId' is missing, occurs more than once, or is not a text.", "/stateId");
 
-        DocumentEntry? sectionsEntry = root.GetSingleChild(SectionsName);
+        TreeElement? sectionsEntry = root.GetSingleChild(SectionsName);
         if (sectionsEntry is null)
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'sections' is missing or occurs more than once.", "/sections");
 
-        foreach (DocumentEntry child in root.Children)
+        foreach (TreeElement child in root.Children)
         {
             if (child.Name is not (FormatName or StateIdName or SectionsName))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
@@ -94,7 +94,7 @@ internal static class DocumentMapper
 
         Dictionary<string, DocumentSection> sections = new(StringComparer.Ordinal);
 
-        foreach (DocumentEntry sectionEntry in sectionsEntry.Children)
+        foreach (TreeElement sectionEntry in sectionsEntry.Children)
         {
             string name = sectionEntry.Name;
             string path = $"/sections/{name}";
@@ -105,12 +105,12 @@ internal static class DocumentMapper
                     $"Invalid structure: 'contentVersion' in section '{name}' is missing, occurs more than once, " +
                     "or is not a text.", path);
 
-            DocumentEntry? content = DocumentEntryExtensions.GetSingleChild(sectionEntry, ContentName);
+            TreeElement? content = TreeElementExtensions.GetSingleChild(sectionEntry, ContentName);
             if (content is null)
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: 'content' in section '{name}' is missing or occurs more than once.", path);
 
-            foreach (DocumentEntry child in sectionEntry.Children)
+            foreach (TreeElement child in sectionEntry.Children)
             {
                 if (child.Name is not (ContentVersionName or ContentName))
                     return Reject(issues, EnvelopeIssues.InvalidStructure,
@@ -176,7 +176,7 @@ internal static class DocumentMapper
     private static void WritePass(IDocumentWriter writer,
         IReadOnlyList<DocumentSectionContribution> contributions, string? stateId)
     {
-        writer.Name(DocumentEntry.RootName);
+        writer.Name(TreeElement.RootName);
         writer.BeginGroup();
 
         writer.Name(FormatName);

@@ -72,7 +72,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         byte[]? bytes = _storage.Read(location, issues);
         if (bytes is null) return null;
 
-        DocumentEntry? root = format.Parser.Parse(bytes, issues);
+        TreeElement? root = format.Parser.Parse(bytes, issues);
         if (root is null) return null;
 
         Document? document = DocumentMapper.Read(root, issues);

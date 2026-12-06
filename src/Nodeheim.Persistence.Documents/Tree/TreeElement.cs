@@ -7,7 +7,7 @@ namespace Nodeheim.Persistence.Documents;
 /// <summary>
 /// Represents an entry of the document tree, either a leaf or a branch.
 /// </summary>
-public sealed class DocumentEntry
+public sealed class TreeElement
 {
     /// <summary>
     /// Represents the maximum number of levels of a document tree.
@@ -24,7 +24,7 @@ public sealed class DocumentEntry
 
     private readonly int _height;
 
-    private DocumentEntry(string name, string text, IReadOnlyList<DocumentEntry> children)
+    private TreeElement(string name, string text, IReadOnlyList<TreeElement> children)
     {
         ArgumentNullException.ThrowIfNull(name);
         if (!IsValidName(name))
@@ -36,7 +36,7 @@ public sealed class DocumentEntry
             throw new ArgumentException("The text contains a character that XML 1.0 does not permit.", nameof(text));
 
         int height = 1;
-        foreach (DocumentEntry child in children)
+        foreach (TreeElement child in children)
         {
             height = Math.Max(height, child._height + 1);
         }
@@ -45,7 +45,7 @@ public sealed class DocumentEntry
             throw new ArgumentException($"The entry has more than {MaxLevels} levels.", nameof(children));
 
         Name = name;
-        Text = text;
+        Value = text;
         Children = children;
         _height = height;
     }
@@ -56,14 +56,14 @@ public sealed class DocumentEntry
     public string Name { get; }
 
     /// <summary>
-    /// Gets the text of a leaf.
+    /// Gets the value of a leaf.
     /// </summary>
-    public string Text { get; }
+    public string Value { get; }
 
     /// <summary>
     /// Gets the children of a branch.
     /// </summary>
-    public IReadOnlyList<DocumentEntry> Children { get; }
+    public IReadOnlyList<TreeElement> Children { get; }
 
     /// <summary>
     /// Creates a leaf.
@@ -73,9 +73,9 @@ public sealed class DocumentEntry
     /// <returns>The leaf.</returns>
     /// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/> or empty.</exception>
 
-    public static DocumentEntry CreateLeaf(string name, string text)
+    public static TreeElement CreateLeaf(string name, string text)
     {
-        return new DocumentEntry(name, text, ReadOnlyCollection<DocumentEntry>.Empty);
+        return new TreeElement(name, text, ReadOnlyCollection<TreeElement>.Empty);
     }
 
     /// <summary>
@@ -89,18 +89,18 @@ public sealed class DocumentEntry
     /// <see langword="null"/>, empty, or contains <see langword="null"/>, or the branch would have more than
     /// <see cref="MaxLevels"/> levels.
     /// </exception>
-    public static DocumentEntry CreateBranch(string name, IEnumerable<DocumentEntry> children)
+    public static TreeElement CreateBranch(string name, IEnumerable<TreeElement> children)
     {
         ArgumentNullException.ThrowIfNull(children);
 
-        DocumentEntry[] copy = children.ToArray();
+        TreeElement[] copy = children.ToArray();
         if (copy.Length == 0)
             throw new ArgumentException("A branch requires at least one child.", nameof(children));
 
         if (copy.Contains(null))
             throw new ArgumentException("The children must not contain null.", nameof(children));
 
-        return new DocumentEntry(name, string.Empty, Array.AsReadOnly(copy));
+        return new TreeElement(name, string.Empty, Array.AsReadOnly(copy));
     }
 
     /// <summary>
@@ -121,11 +121,11 @@ public sealed class DocumentEntry
     /// children cannot be told apart from an empty text, so <c>{}</c>, <c>""</c> and <c>null</c> in JSON,
     /// <c>&lt;x /&gt;</c> in XML and an empty repeated field all result in this entry.
     /// </remarks>
-    internal static DocumentEntry CreateBranchOrEmpty(string name, IEnumerable<DocumentEntry> children)
+    internal static TreeElement CreateBranchOrEmpty(string name, IEnumerable<TreeElement> children)
     {
         ArgumentNullException.ThrowIfNull(children);
 
-        DocumentEntry[] copy = children.ToArray();
+        TreeElement[] copy = children.ToArray();
         return copy.Length == 0 ? CreateLeaf(name, string.Empty) : CreateBranch(name, copy);
     }
 

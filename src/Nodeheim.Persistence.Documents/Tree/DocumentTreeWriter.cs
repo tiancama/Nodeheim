@@ -14,7 +14,7 @@ public sealed class DocumentTreeWriter : IDocumentWriter
 {
     private readonly DocumentWriterProtocol _protocol = new();
     private readonly Stack<Frame> _frames = new();
-    private DocumentEntry? _root;
+    private TreeElement? _root;
 
     /// <inheritdoc />
     public void Name(string name) => _protocol.Name(name);
@@ -23,7 +23,7 @@ public sealed class DocumentTreeWriter : IDocumentWriter
     public void Text(string text)
     {
         string name = _protocol.Text();
-        _frames.Peek().Children.Add(DocumentEntry.CreateLeaf(name, text));
+        _frames.Peek().Children.Add(TreeElement.CreateLeaf(name, text));
     }
 
     /// <inheritdoc />
@@ -35,7 +35,7 @@ public sealed class DocumentTreeWriter : IDocumentWriter
         _protocol.EndGroup();
 
         Frame frame = _frames.Pop();
-        DocumentEntry entry = DocumentEntry.CreateBranchOrEmpty(frame.Name, frame.Children);
+        TreeElement entry = TreeElement.CreateBranchOrEmpty(frame.Name, frame.Children);
 
         if (_frames.TryPeek(out Frame? parent))
         {
@@ -58,7 +58,7 @@ public sealed class DocumentTreeWriter : IDocumentWriter
     /// </summary>
     /// <returns>The root entry.</returns>
     /// <exception cref="InvalidOperationException">The document tree is not complete.</exception>
-    public DocumentEntry GetResult() =>
+    public TreeElement GetResult() =>
         _root ?? throw new InvalidOperationException("The document tree is not complete.");
 
     private sealed class Frame
@@ -68,7 +68,7 @@ public sealed class DocumentTreeWriter : IDocumentWriter
             Name = name;
         }
 
-        public List<DocumentEntry> Children { get; } = new();
+        public List<TreeElement> Children { get; } = new();
 
         public string Name { get; }
     }

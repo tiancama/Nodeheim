@@ -32,7 +32,7 @@ internal sealed class ValidatingDocumentWriter : IDocumentWriter
     {
         ArgumentNullException.ThrowIfNull(name);
 
-        if (!DocumentEntry.IsValidName(name))
+        if (!TreeElement.IsValidName(name))
             throw new ArgumentException($"The name '{name}' is not valid.", nameof(name));
 
         _protocol.Name(name);
@@ -44,7 +44,7 @@ internal sealed class ValidatingDocumentWriter : IDocumentWriter
     {
         ArgumentNullException.ThrowIfNull(text);
 
-        if (!DocumentEntry.IsValidText(text))
+        if (!TreeElement.IsValidText(text))
             throw new ArgumentException("The text contains a character that XML 1.0 does not permit.", nameof(text));
 
         EnsureWithinMaxLevels();
@@ -84,7 +84,7 @@ internal sealed class ValidatingDocumentWriter : IDocumentWriter
     private void EnsureWithinMaxLevels()
     {
         // A new value lies one level below the innermost open group; the root lies on level 1.
-        if (_protocol.OpenGroupCount + 1 > DocumentEntry.MaxLevels)
-            throw new InvalidOperationException($"The value would lie below level {DocumentEntry.MaxLevels}.");
+        if (_protocol.OpenGroupCount + 1 > TreeElement.MaxLevels)
+            throw new InvalidOperationException($"The value would lie below level {TreeElement.MaxLevels}.");
     }
 }

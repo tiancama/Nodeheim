@@ -71,8 +71,7 @@ public sealed class DocumentRepositoryBuilder
     /// </exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="owner"/> is not a valid entry name; the section type of <paramref name="mapper"/> is not a
-    /// valid name, does not start with <paramref name="owner"/> and a dot, or is already registered; or
-    /// <typeparamref name="TModel"/> is already registered.
+    /// valid name, does not start with <paramref name="owner"/> and a dot, or is already registered.
     /// </exception>
     public DocumentRepositoryBuilder AddSectionMapper<TModel>(string owner, ISectionMapper<TModel> mapper)
         where TModel : class

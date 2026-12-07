@@ -31,7 +31,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `document` | stored unit of `envelope` and `section`s |
-| `LoadedDocument` | a `document` as applications see it, loaded or new (`IDocumentRepository.Create`); holds the live model of every registered `owner` · `ADR-0005` |
+| `NodeheimDocument` | a `document` as applications see it, loaded or new (`IDocumentRepository.Create`); holds the live model of every registered `section type`, keyed by `section type` · `ADR-0005` |
 | `envelope` | structure of a `document` up to and including the `section` level: `document header`, `sections`, and per `section` its `contentVersion` and `content`; read and written by the `application service`, never by an `owner` |
 | `document header` | the part of the `envelope` that identifies the `document`: `nodeheimFormat`, `stateId` |
 | `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `DocumentSection` |

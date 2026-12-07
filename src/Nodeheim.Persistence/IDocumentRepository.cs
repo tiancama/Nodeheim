@@ -19,7 +19,7 @@ public interface IDocumentRepository
     /// <exception cref="InvalidOperationException">
     /// A section mapper returns no model for a missing section.
     /// </exception>
-    LoadedDocument Create();
+    NodeheimDocument Create();
 
     /// <summary>
     /// Loads the document at the specified location.
@@ -38,7 +38,7 @@ public interface IDocumentRepository
     /// model, an empty one if the document has none of its sections. <see langword="null"/> comes with a rejection
     /// in <paramref name="issues"/>; a document never does.
     /// </remarks>
-    LoadedDocument? Load(string location, IIssueCollector issues);
+    NodeheimDocument? Load(string location, IIssueCollector issues);
 
     /// <summary>
     /// Saves the document to the specified location.
@@ -58,5 +58,5 @@ public interface IDocumentRepository
     /// file extension of <paramref name="location"/>, ignoring case. The document replaces the document stored
     /// there.
     /// </remarks>
-    void Save(string location, LoadedDocument document, IIssueCollector issues);
+    void Save(string location, NodeheimDocument document, IIssueCollector issues);
 }

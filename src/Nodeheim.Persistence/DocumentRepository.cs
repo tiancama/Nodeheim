@@ -43,9 +43,9 @@ internal sealed class DocumentRepository : IDocumentRepository
     public IReadOnlyList<DocumentFormatDescriptor> Formats { get; }
 
     /// <inheritdoc />
-    public LoadedDocument Create()
+    public NodeheimDocument Create()
     {
-        LoadedDocument document = new();
+        NodeheimDocument document = new();
         IssueCollector issues = new();
 
         foreach (ISectionMapper mapper in _mappers)
@@ -54,7 +54,7 @@ internal sealed class DocumentRepository : IDocumentRepository
                 ?? throw new InvalidOperationException(
                     $"Section '{mapper.SectionType.Name}': the mapper returned no model for a missing section.");
 
-            document.Set(mapper.ModelType, model);
+            document.Set(mapper.SectionType, model);
         }
 
         return document;
@@ -65,7 +65,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     /// <inheritdoc path="/remarks/node()" />
     /// Errors of the environment, such as I/O errors, are not yet reported as issues and cause exceptions.
     /// </remarks>
-    public LoadedDocument? Load(string location, IIssueCollector issues)
+    public NodeheimDocument? Load(string location, IIssueCollector issues)
     {
         DocumentFormat format = GetFormat(location);
 
@@ -85,7 +85,7 @@ internal sealed class DocumentRepository : IDocumentRepository
                     $"Unknown section '{sectionType}' is skipped.", $"/sections/{sectionType}"));
         }
 
-        LoadedDocument loaded = new();
+        NodeheimDocument loaded = new();
 
         foreach (ISectionMapper mapper in _mappers)
         {
@@ -96,7 +96,7 @@ internal sealed class DocumentRepository : IDocumentRepository
             if (model is null)
                 return null;
 
-            loaded.Set(mapper.ModelType, model);
+            loaded.Set(mapper.SectionType, model);
         }
 
         return loaded;
@@ -107,7 +107,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     /// <inheritdoc path="/remarks/node()" />
     /// Errors of the environment, such as I/O errors, are not yet reported as issues and cause exceptions.
     /// </remarks>
-    public void Save(string location, LoadedDocument document, IIssueCollector issues)
+    public void Save(string location, NodeheimDocument document, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(document);
@@ -118,7 +118,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
         foreach (ISectionMapper mapper in _mappers)
         {
-            TreeElement content = mapper.Write(document.Get(mapper.ModelType));
+            TreeElement content = mapper.Write(document.Get(mapper.SectionType));
             sections.Add((mapper.SectionType.Name, mapper.ContentVersion, content));
         }
 

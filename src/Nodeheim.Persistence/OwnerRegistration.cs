@@ -28,7 +28,7 @@ internal sealed class OwnerRegistration : IMapperRegistration
     /// <exception cref="ArgumentNullException"><paramref name="mapper"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// The section type of <paramref name="mapper"/> is not a valid name, does not start with the name of the owner
-    /// and a dot, or is already registered; or <typeparamref name="TModel"/> is already registered.
+    /// and a dot, or is already registered.
     /// </exception>
     public OwnerRegistration AddSection<TModel>(ISectionMapper<TModel> mapper)
         where TModel : class

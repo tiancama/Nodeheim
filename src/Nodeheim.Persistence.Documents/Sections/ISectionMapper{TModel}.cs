@@ -16,7 +16,12 @@ public interface ISectionMapper<TModel>
     /// <summary>
     /// Gets the section type that this mapper maps.
     /// </summary>
-    SectionTypeDescriptor SectionType { get; }
+    SectionType<TModel> SectionType { get; }
+
+    /// <summary>
+    /// Gets the content version that this mapper writes.
+    /// </summary>
+    ContentVersion ContentVersion { get; }
 
     /// <summary>
     /// Reads the model from the section.
@@ -39,11 +44,14 @@ public interface ISectionMapper<TModel>
     TModel? Read(DocumentSection? section, IIssueCollector issues);
 
     /// <summary>
-    /// Returns the contribution of the model to a document that is being written.
+    /// Writes the model as the content of its section.
     /// </summary>
     /// <param name="model">The model.</param>
     /// <returns>
-    /// The contribution; its section type is the <see cref="SectionTypeDescriptor.Name"/> of <see cref="SectionType"/>.
+    /// The content of the section; its name is replaced when the content is placed in the document.
     /// </returns>
-    DocumentSectionContribution Contribute(TModel model);
+    /// <remarks>
+    /// Called once per save; the content is written in <see cref="ContentVersion"/>.
+    /// </remarks>
+    TreeElement Write(TModel model);
 }

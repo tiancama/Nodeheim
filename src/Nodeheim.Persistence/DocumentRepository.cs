@@ -115,14 +115,15 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         DocumentFormat format = GetFormat(location);
 
-        List<DocumentSectionContribution> contributions = [];
+        List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
         foreach (ISectionMapper mapper in _mappers)
         {
-            contributions.Add(mapper.Contribute(document.Get(mapper.ModelType)));
+            TreeElement content = mapper.Write(document.Get(mapper.ModelType));
+            sections.Add((mapper.SectionType.Name, mapper.ContentVersion, content));
         }
 
         using MemoryStream buffer = new();
-        DocumentMapper.Write(format.CreateWriter(buffer), contributions);
+        DocumentMapper.Write(format.CreateWriter(buffer), sections);
         _storage.Write(location, buffer.ToArray(), issues);
     }
 

@@ -30,13 +30,15 @@ internal static class DocumentMapper
     /// <exception cref="ArgumentNullException">
     /// <paramref name="root"/> or <paramref name="issues"/> is <see langword="null"/>.
     /// </exception>
+    /// <exception cref="FormatException">The text of a <c>contentVersion</c> is not a content version.</exception>
+    /// <exception cref="OverflowException">A part of the text of a <c>contentVersion</c> is too large.</exception>
     /// <remarks>
     /// <para>
     /// Reading stops at the first rejection, so <see langword="null"/> comes with exactly one rejection in
     /// <paramref name="issues"/>: <see cref="FormatIssues.NotNodeheimDocument"/>,
     /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>. A
-    /// returned document comes without any issue. Section types, content versions, and the content of the sections
-    /// are not checked; that is up to the caller.
+    /// returned document comes without any issue. Section types, the values of content versions, and the content
+    /// of the sections are not checked; that is up to the caller.
     /// </para>
     /// <para>
     /// Format contract: The root entry is named <c>nodeheim</c> and has exactly one child each named
@@ -118,7 +120,7 @@ internal static class DocumentMapper
                         $"{path}/{child.Name}");
             }
 
-            if (!sections.TryAdd(name, new DocumentSection(contentVersion, content)))
+            if (!sections.TryAdd(name, new DocumentSection(ContentVersion.Parse(contentVersion), content)))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: section '{name}' occurs more than once.", path);
         }
@@ -127,84 +129,121 @@ internal static class DocumentMapper
     }
 
     /// <summary>
-    /// Writes a document with the given contributions.
+    /// Writes a document with the given sections.
     /// </summary>
     /// <param name="writer">The writer that receives the document.</param>
-    /// <param name="contributions">The contributions; at least one, each with a different section type.</param>
+    /// <param name="sections">
+    /// The sections, each with its section type, content version, and content; at least one, each with a
+    /// different section type.
+    /// </param>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="writer"/> or <paramref name="contributions"/> is <see langword="null"/>.
+    /// <paramref name="writer"/> or <paramref name="sections"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="contributions"/> is empty, contains <see langword="null"/>, or contains a section type
-    /// more than once.
+    /// <paramref name="sections"/> is empty or contains a section type more than once.
     /// </exception>
     /// <remarks>
     /// Format contract: Sections are written in ordinal order of their section type. The state ID is a hash of
-    /// the document without the state ID. To compute it, the document is written twice: first to a
-    /// <see cref="DocumentTreeWriter"/> without the state ID, whose tree yields the state ID, then to
-    /// <paramref name="writer"/> with it. Each contribution therefore writes its content twice.
+    /// the document without the state ID. The document is built once as a tree without the state ID, whose hash
+    /// yields the state ID; the tree with the state ID is then written to <paramref name="writer"/>.
     /// </remarks>
-    public static void Write(IDocumentWriter writer, IReadOnlyList<DocumentSectionContribution> contributions)
+    public static void Write(IDocumentWriter writer,
+        IReadOnlyList<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        ArgumentNullException.ThrowIfNull(contributions);
+        ArgumentNullException.ThrowIfNull(sections);
 
-        if (contributions.Count == 0)
-            throw new ArgumentException("At least one contribution is required.", nameof(contributions));
+        if (sections.Count == 0)
+            throw new ArgumentException("At least one section is required.", nameof(sections));
 
-        if (contributions.Any(contribution => contribution is null))
-            throw new ArgumentException("The contributions must not contain null.", nameof(contributions));
-
-        DocumentSectionContribution[] ordered = contributions
-            .OrderBy(contribution => contribution.SectionType, StringComparer.Ordinal)
+        (string SectionType, ContentVersion ContentVersion, TreeElement Content)[] ordered = sections
+            .OrderBy(section => section.SectionType, StringComparer.Ordinal)
             .ToArray();
 
         for (int i = 1; i < ordered.Length; i++)
         {
             if (ordered[i].SectionType == ordered[i - 1].SectionType)
                 throw new ArgumentException(
-                    $"The section type '{ordered[i].SectionType}' occurs more than once.", nameof(contributions));
+                    $"The section type '{ordered[i].SectionType}' occurs more than once.", nameof(sections));
         }
 
-        DocumentTreeWriter treeWriter = new();
-        WritePass(new ValidatingDocumentWriter(treeWriter), ordered, stateId: null);
-        string stateId = DocumentStateId.Compute(treeWriter.GetResult());
+        TreeElement format = TreeElement.Leaf(FormatName, SupportedFormat);
+        TreeElement sectionsEntry = TreeElement.Branch(SectionsName, ordered
+            .Select(section => TreeElement.Branch(section.SectionType,
+                TreeElement.Leaf(ContentVersionName, section.ContentVersion.ToString()),
+                section.Content.WithName(ContentName)))
+            .ToArray());
 
-        WritePass(new ValidatingDocumentWriter(writer), ordered, stateId);
+        string stateId = DocumentStateId.Compute(TreeElement.Branch(TreeElement.RootName, format, sectionsEntry));
+        TreeElement root = TreeElement.Branch(TreeElement.RootName,
+            format, TreeElement.Leaf(StateIdName, stateId), sectionsEntry);
+
+        WriteTree(new ValidatingDocumentWriter(writer), root);
     }
 
-    private static void WritePass(IDocumentWriter writer,
-        IReadOnlyList<DocumentSectionContribution> contributions, string? stateId)
+    /// <summary>
+    /// Writes a tree as write calls, starting with the name of its root.
+    /// </summary>
+    /// <param name="writer">The writer that receives the calls.</param>
+    /// <param name="root">The root of the tree.</param>
+    /// <remarks>
+    /// An element with children or repetitions becomes a group; any other element becomes its text. The
+    /// children of a repetition are written together as a repeated field at the place of the first of them; a
+    /// repetition without children is written as an empty repeated field after the other children.
+    /// </remarks>
+    internal static void WriteTree(IDocumentWriter writer, TreeElement root)
     {
-        writer.Name(TreeElement.RootName);
-        writer.BeginGroup();
+        writer.Name(root.Name);
+        WriteValue(writer, root);
+    }
 
-        writer.Name(FormatName);
-        writer.Text(SupportedFormat);
+    private static void WriteValue(IDocumentWriter writer, TreeElement element)
+    {
+        IReadOnlyList<string> repetitionNames = element.GetRepetitionNames();
 
-        if (stateId is not null)
+        if (element.Children.Count == 0 && repetitionNames.Count == 0)
         {
-            writer.Name(StateIdName);
-            writer.Text(stateId);
+            writer.Text(element.Value);
+            return;
         }
 
-        writer.Name(SectionsName);
         writer.BeginGroup();
-        foreach (DocumentSectionContribution contribution in contributions)
+
+        HashSet<string> writtenRepetitions = new(StringComparer.Ordinal);
+        foreach (TreeElement child in element.Children)
         {
-            writer.Name(contribution.SectionType);
-            writer.BeginGroup();
+            if (!element.IsRepetition(child.Name))
+            {
+                writer.Name(child.Name);
+                WriteValue(writer, child);
+                continue;
+            }
 
-            writer.Name(ContentVersionName);
-            writer.Text(contribution.ContentVersion);
+            if (!writtenRepetitions.Add(child.Name))
+                continue;
 
-            writer.Name(ContentName);
-            contribution.WriteContent(writer);
+            writer.Name(child.Name);
+            writer.BeginRepeated();
+            foreach (TreeElement item in element.Children)
+            {
+                if (item.Name == child.Name)
+                {
+                    WriteValue(writer, item);
+                }
+            }
 
-            writer.EndGroup();
+            writer.EndRepeated();
         }
 
-        writer.EndGroup();
+        foreach (string name in repetitionNames)
+        {
+            if (writtenRepetitions.Contains(name))
+                continue;
+
+            writer.Name(name);
+            writer.BeginRepeated();
+            writer.EndRepeated();
+        }
 
         writer.EndGroup();
     }

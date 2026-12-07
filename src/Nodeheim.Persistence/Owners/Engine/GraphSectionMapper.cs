@@ -13,9 +13,9 @@ namespace Nodeheim.Persistence;
 /// </remarks>
 internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 {
-    private const string SupportedContentVersion = "0.2";
+    public SectionType<Graph> SectionType => EngineOwner.Graph;
 
-    public SectionTypeDescriptor SectionType { get; } = new("engine.graph");
+    public ContentVersion ContentVersion => new(0, 2);
 
     public Graph? Read(DocumentSection? section, IIssueCollector issues)
     {
@@ -24,7 +24,7 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
         if (section is null)
             return new Graph();
 
-        if (section.ContentVersion != SupportedContentVersion)
+        if (section.ContentVersion != ContentVersion)
         {
             issues.Add(new Issue(EngineIssues.UnsupportedContentVersion, "Unsupported content version.", null));
             return null;
@@ -33,15 +33,5 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
         return GraphMapper.Read(section.Content, issues);
     }
 
-    /// <remarks>
-    /// The contribution reads <paramref name="model"/> each time it writes its content, so the graph must not
-    /// change while the document is saved.
-    /// </remarks>
-    public DocumentSectionContribution Contribute(Graph model)
-    {
-        ArgumentNullException.ThrowIfNull(model);
-
-        return new DocumentSectionContribution(SectionType.Name, SupportedContentVersion,
-            writer => GraphMapper.Write(model, writer));
-    }
+    public TreeElement Write(Graph model) => GraphMapper.Write(model);
 }

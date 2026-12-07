@@ -287,4 +287,18 @@ public sealed class TreeElement
 
         return true;
     }
+
+    /// <summary>
+    /// Returns an element with a new name and the same value, children and repetitions.
+    /// </summary>
+    /// <param name="name">The new name.</param>
+    /// <returns>The renamed element.</returns>
+    /// <exception cref="InvalidOperationException">This element is a repetition that is not yet resolved.</exception>
+    internal TreeElement WithName(string name)
+    {
+        if (IsStandIn)
+            throw new InvalidOperationException("A repetition cannot be renamed.");
+
+        return new TreeElement(name, Value, Children, RepetitionNames, isStandIn: false);
+    }
 }

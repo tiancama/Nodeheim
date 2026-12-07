@@ -113,73 +113,43 @@ internal static class GraphMapper
     /// Writes the content of the <c>engine.graph</c> section.
     /// </summary>
     /// <param name="graph">The graph to write.</param>
-    /// <param name="writer">The writer that receives the content as the value of <c>content</c>.</param>
+    /// <returns>The content, named <c>graph</c>.</returns>
     /// <remarks>
     /// Format contract: Node IDs are written in ascending order of their text. Each connection is written
     /// once, with the smaller ID first; connections are ordered by their first, then their second ID.
     /// </remarks>
-    internal static void Write(Graph graph, IDocumentWriter writer)
+    internal static TreeElement Write(Graph graph)
     {
-        List<string> ids = [];
-        List<(string A, string B)> connections = [];
+        List<Guid> ids = [];
+        List<(Guid A, Guid B)> connections = [];
 
         foreach (Node node in graph.Nodes)
         {
-            string id = NodeIdText.Format(node.Id);
-            ids.Add(id);
+            ids.Add(node.Id);
 
             foreach (Node neighbor in node.Neighbors)
             {
-                string neighborId = NodeIdText.Format(neighbor.Id);
-                if (NodeIdText.Comparer.Compare(id, neighborId) < 0)
+                if (NodeIdValueComparer.Instance.Compare(node.Id, neighbor.Id) < 0)
                 {
-                    connections.Add((id, neighborId));
+                    connections.Add((node.Id, neighbor.Id));
                 }
             }
         }
 
-        ids.Sort(NodeIdText.Comparer);
+        ids.Sort(NodeIdValueComparer.Instance);
         connections.Sort(CompareConnections);
 
-        writer.BeginGroup();
-
-        writer.Name(NodesName);
-        writer.BeginGroup();
-        writer.Name(IdName);
-        writer.BeginRepeated();
-        foreach (string id in ids)
-        {
-            writer.Text(id);
-        }
-
-        writer.EndRepeated();
-        writer.EndGroup();
-
-        writer.Name(ConnectionsName);
-        writer.BeginGroup();
-        writer.Name(ConnectionName);
-        writer.BeginRepeated();
-        foreach ((string a, string b) in connections)
-        {
-            writer.BeginGroup();
-            writer.Name(IdName);
-            writer.BeginRepeated();
-            writer.Text(a);
-            writer.Text(b);
-            writer.EndRepeated();
-            writer.EndGroup();
-        }
-
-        writer.EndRepeated();
-        writer.EndGroup();
-
-        writer.EndGroup();
+        return TreeElement.Branch("graph",
+            TreeElement.Branch(NodesName, TreeElement.Leaves(IdName, ids, TreeConvert.ToValue)),
+            TreeElement.Branch(ConnectionsName,
+                TreeElement.Branches(ConnectionName, connections,
+                    c => [TreeElement.Leaves(IdName, [c.A, c.B], TreeConvert.ToValue)])));
     }
 
-    private static int CompareConnections((string A, string B) x, (string A, string B) y)
+    private static int CompareConnections((Guid A, Guid B) x, (Guid A, Guid B) y)
     {
-        int result = NodeIdText.Comparer.Compare(x.A, y.A);
-        return result != 0 ? result : NodeIdText.Comparer.Compare(x.B, y.B);
+        int result = NodeIdValueComparer.Instance.Compare(x.A, y.A);
+        return result != 0 ? result : NodeIdValueComparer.Instance.Compare(x.B, y.B);
     }
 
     private static Graph? Reject(IIssueCollector issues, string message)

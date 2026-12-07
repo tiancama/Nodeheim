@@ -12,7 +12,10 @@ namespace Nodeheim.Persistence;
 internal interface ISectionMapper
 {
     /// <inheritdoc cref="ISectionMapper{TModel}.SectionType" />
-    SectionTypeDescriptor SectionType { get; }
+    SectionType SectionType { get; }
+
+    /// <inheritdoc cref="ISectionMapper{TModel}.ContentVersion" />
+    ContentVersion ContentVersion { get; }
 
     /// <summary>
     /// Gets the type of the model.
@@ -22,7 +25,7 @@ internal interface ISectionMapper
     /// <inheritdoc cref="ISectionMapper{TModel}.Read" />
     object? Read(DocumentSection? section, IIssueCollector issues);
 
-    /// <inheritdoc cref="ISectionMapper{TModel}.Contribute" />
+    /// <inheritdoc cref="ISectionMapper{TModel}.Write" />
     /// <exception cref="ArgumentException"><paramref name="model"/> is not of <see cref="ModelType"/>.</exception>
-    DocumentSectionContribution Contribute(object model);
+    TreeElement Write(object model);
 }

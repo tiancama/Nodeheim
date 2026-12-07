@@ -18,16 +18,19 @@ internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
     {
         _mapper = mapper;
         SectionType = mapper.SectionType;
+        ContentVersion = mapper.ContentVersion;
     }
 
-    public SectionTypeDescriptor SectionType { get; }
+    public SectionType SectionType { get; }
+
+    public ContentVersion ContentVersion { get; }
 
     public Type ModelType => typeof(TModel);
 
     public object? Read(DocumentSection? section, IIssueCollector issues) =>
         _mapper.Read(section, issues);
 
-    public DocumentSectionContribution Contribute(object model)
+    public TreeElement Write(object model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
@@ -36,11 +39,6 @@ internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
                 $"Section '{SectionType.Name}': the model is of type '{model.GetType()}', not '{typeof(TModel)}'.",
                 nameof(model));
 
-        DocumentSectionContribution contribution = _mapper.Contribute(typedModel);
-        if (contribution.SectionType != SectionType.Name)
-            throw new InvalidOperationException(
-                $"Section '{SectionType.Name}': the mapper contributed the section type '{contribution.SectionType}'.");
-
-        return contribution;
+        return _mapper.Write(typedModel);
     }
 }

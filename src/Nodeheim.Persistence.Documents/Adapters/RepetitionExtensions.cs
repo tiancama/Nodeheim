@@ -16,4 +16,15 @@ public static class RepetitionExtensions
     /// </returns>
     public static bool IsRepetition(this TreeElement parent, string name) =>
         parent.RepetitionNames.Contains(name);
+
+    /// <summary>
+    /// Returns the names of the children that form a repetition.
+    /// </summary>
+    /// <param name="parent">The element whose repetitions are returned.</param>
+    /// <returns>
+    /// The names recorded as repetitions of <paramref name="parent"/>, including those without children, in
+    /// ordinal order.
+    /// </returns>
+    public static IReadOnlyList<string> GetRepetitionNames(this TreeElement parent) =>
+        parent.RepetitionNames.Order(StringComparer.Ordinal).ToArray();
 }

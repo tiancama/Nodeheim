@@ -43,6 +43,23 @@ public sealed class DocumentRepositoryBuilder
     public DocumentRepositoryBuilder AddEngine() => AddSectionMapper(EngineSections.Owner, EngineSections.Graph);
 
     /// <summary>
+    /// Adds an owner, which registers the section mappers of its sections.
+    /// </summary>
+    /// <param name="owner">The owner to add.</param>
+    /// <returns>This builder, to add further registrations.</returns>
+    /// <exception cref="ArgumentNullException">The name of <paramref name="owner"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The name of <paramref name="owner"/> is not a valid entry name or is already registered; or a section mapper
+    /// that <paramref name="owner"/> adds is rejected as described for <see cref="IMapperRegistration.Add{TModel}"/>.
+    /// </exception>
+    public DocumentRepositoryBuilder AddOwner(IOwner owner)
+    {
+        OwnerRegistration registration = _registry.Register(owner.Name);
+        owner.RegisterMappers(registration);
+        return this;
+    }
+
+    /// <summary>
     /// Adds a section mapper of an owner.
     /// </summary>
     /// <typeparam name="TModel">The type of the model.</typeparam>

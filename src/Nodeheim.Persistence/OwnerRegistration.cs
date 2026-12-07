@@ -8,7 +8,7 @@ namespace Nodeheim.Persistence;
 /// <remarks>
 /// Instances are created by <see cref="SectionMapperRegistry.Register(string)"/>.
 /// </remarks>
-internal sealed class OwnerRegistration
+internal sealed class OwnerRegistration : IMapperRegistration
 {
     private readonly SectionMapperRegistry _registry;
     private readonly string _owner;
@@ -36,4 +36,9 @@ internal sealed class OwnerRegistration
         _registry.Add(_owner, mapper);
         return this;
     }
+
+    /// <inheritdoc/>
+    public void Add<TModel>(ISectionMapper<TModel> mapper)
+        where TModel : class =>
+        _registry.Add(_owner, mapper);
 }

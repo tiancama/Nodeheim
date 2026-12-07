@@ -22,12 +22,12 @@ internal static class GraphMapper
     /// </returns>
     internal static Graph? Read(TreeElement content, IIssueCollector issues)
     {
-        TreeElement? nodesEntry = content.GetSingleChild(NodesName);
+        TreeElement? nodesEntry = content.GetElement(NodesName);
 
         if (nodesEntry is null)
             return Reject(issues, "Invalid structure: 'nodes' is missing or occurs more than once.");
 
-        TreeElement? connectionsEntry = content.GetSingleChild(ConnectionsName);
+        TreeElement? connectionsEntry = content.GetElement(ConnectionsName);
         if (connectionsEntry is null)
             return Reject(issues, "Invalid structure: 'connections' is missing or occurs more than once.");
 
@@ -37,20 +37,20 @@ internal static class GraphMapper
                 return Reject(issues, $"Invalid structure: unexpected entry '{child.Name}'.");
         }
 
-        IReadOnlyList<TreeElement>? ids = GetItems(nodesEntry, IdName);
+        IReadOnlyList<string>? ids = nodesEntry.GetValues(IdName);
         if (ids is null)
-            return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' entries.");
+            return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' values.");
 
-        IReadOnlyList<TreeElement>? connections = GetItems(connectionsEntry, ConnectionName);
+        IReadOnlyList<TreeElement>? connections = connectionsEntry.GetElements(ConnectionName);
         if (connections is null)
-            return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' entries.");
+            return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' values.");
 
         Graph graph = new();
         Dictionary<Guid, Node> nodesById = new();
 
         for (int i = 0; i < ids.Count; i++)
         {
-            if (!TryReadId(ids[i], out Guid id))
+            if (!TreeConvert.TryToGuid(ids[i], out Guid id))
             {
                 issues.Add(new Issue(EngineIssues.InvalidItem,
                     $"Invalid item: 'nodes' item {i} is not a GUID.", null));
@@ -70,15 +70,15 @@ internal static class GraphMapper
 
         for (int i = 0; i < connections.Count; i++)
         {
-            IReadOnlyList<TreeElement>? pair = GetItems(connections[i], IdName);
+            IReadOnlyList<string>? pair = connections[i].GetValues(IdName);
             if (pair is null || pair.Count != 2)
             {
                 issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} does not consist of exactly two 'id' entries.", null));
+                    $"Invalid item: 'connections' item {i} does not consist of exactly two 'id' values.", null));
                 continue;
             }
 
-            if (!TryReadId(pair[0], out Guid idA) || !TryReadId(pair[1], out Guid idB))
+            if (!TreeConvert.TryToGuid(pair[0], out Guid idA) || !TreeConvert.TryToGuid(pair[1], out Guid idB))
             {
                 issues.Add(new Issue(EngineIssues.InvalidItem,
                     $"Invalid item: 'connections' item {i} has an invalid ID.", null));
@@ -181,18 +181,6 @@ internal static class GraphMapper
         int result = NodeIdText.Comparer.Compare(x.A, y.A);
         return result != 0 ? result : NodeIdText.Comparer.Compare(x.B, y.B);
     }
-
-    private static IReadOnlyList<TreeElement>? GetItems(TreeElement list, string itemName)
-    {
-        IReadOnlyList<TreeElement>? items = list.GetChildrenNamed(itemName);
-        if (items is null || items.Count != list.Children.Count)
-            return null;
-
-        return items;
-    }
-
-    private static bool TryReadId(TreeElement entry, out Guid id) =>
-        NodeIdText.TryParse(entry.GetLeafText(), out id);
 
     private static Graph? Reject(IIssueCollector issues, string message)
     {

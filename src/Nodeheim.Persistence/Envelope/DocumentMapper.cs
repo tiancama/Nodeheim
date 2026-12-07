@@ -57,12 +57,12 @@ internal static class DocumentMapper
             return Reject(issues, FormatIssues.NotNodeheimDocument,
                 $"Not a Nodeheim document: the root entry is not named '{TreeElement.RootName}'.", "");
 
-        TreeElement? format = root.GetSingleChild(FormatName);
+        TreeElement? format = root.GetElement(FormatName);
         if (format is null)
             return Reject(issues, FormatIssues.NotNodeheimDocument,
                 "Not a Nodeheim document: 'nodeheimFormat' is missing or occurs more than once.", "");
 
-        string? formatText = format.GetLeafText();
+        string? formatText = root.GetValue(FormatName);
         if (formatText is null)
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'nodeheimFormat' is not a text.", "/nodeheimFormat");
@@ -71,12 +71,12 @@ internal static class DocumentMapper
             return Reject(issues, EnvelopeIssues.UnsupportedFormatVersion,
                 "Unsupported format version.", "/nodeheimFormat");
 
-        string? stateId = root.GetSingleChild(StateIdName)?.GetLeafText();
+        string? stateId = root.GetValue(StateIdName);
         if (stateId is null)
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'stateId' is missing, occurs more than once, or is not a text.", "/stateId");
 
-        TreeElement? sectionsEntry = root.GetSingleChild(SectionsName);
+        TreeElement? sectionsEntry = root.GetElement(SectionsName);
         if (sectionsEntry is null)
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'sections' is missing or occurs more than once.", "/sections");
@@ -99,13 +99,13 @@ internal static class DocumentMapper
             string name = sectionEntry.Name;
             string path = $"/sections/{name}";
 
-            string? contentVersion = sectionEntry.GetSingleChild(ContentVersionName)?.GetLeafText();
+            string? contentVersion = sectionEntry.GetValue(ContentVersionName);
             if (contentVersion is null)
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: 'contentVersion' in section '{name}' is missing, occurs more than once, " +
                     "or is not a text.", path);
 
-            TreeElement? content = TreeElementExtensions.GetSingleChild(sectionEntry, ContentName);
+            TreeElement? content = sectionEntry.GetElement(ContentName);
             if (content is null)
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: 'content' in section '{name}' is missing or occurs more than once.", path);

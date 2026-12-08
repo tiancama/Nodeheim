@@ -86,7 +86,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `rejection` | data not accepted because of its content, including syntax errors; `Issue` with `Kind = Rejection` |
 | `discrepancy` | deviation while loading that does not prevent loading, for example an invalid item or an unknown `section`; always reported. Counterpart of `rejection` |
 | `finding` | `rejection` or `discrepancy` |
-| `failure` | expected, without exception: `rejection` or `EnvironmentFailure` (environment, for example I/O); no type `…Error` |
+| `environment error` | error outside the code and the data, for example I/O → exception, distinguishable from a `contract violation`; no type `…Error` |
 | `contract violation` | error in code → exception (Design by Contract) |
 
 ---

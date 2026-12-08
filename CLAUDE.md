@@ -21,7 +21,7 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
    | `Persistence.Files` | `adapter` | `storage` |
    | `Issues` | `cross-cutting library` | issues |
 
-   The `domain`, the `persistence contract` and the `cross-cutting library` are shared: they are meant to be used across boundaries, as far as the roles above allow. Every other type stays on its side, apart from the public API offered to applications; data that leaves it is converted into the receiving side's own types. Types from `Persistence.Documents` appear in the public API of `Persistence` only in members meant for an application's `composition root`. Ports only where a side is meant to be decoupled. Types of a specific technology (for example `System.Text.Json`, `System.Xml`) do not cross a boundary inward; general .NET types may. Test projects may reference the projects they test.
+   The `domain`, the `persistence contract` and the `cross-cutting library` are shared: they are meant to be used across boundaries, as far as the roles above allow. Every other type stays on its side, apart from the public API offered to applications; data that leaves it is converted into the receiving side's own types. Ports only where a side is meant to be decoupled. Types of a specific technology (for example `System.Text.Json`, `System.Xml`) do not cross a boundary inward; general .NET types may. Test projects may reference the projects they test.
 2. **Composition over inheritance.** Inheritance only for a true "is-a" with shared implementation, and for sum types (base type with a `private protected` constructor, `sealed` derived types). New classes are `sealed` unless designed for inheritance.
 3. **References in the graph, IDs at the boundaries.** Inside the graph, `Node`s reach each other through direct references, never by looking up an ID; IDs are used only at boundaries, such as persistence or data outside the graph that refers to a `Node`.
 4. **Topology ≠ position.** A `Node` carries only its identity and neighbors, a `Graph` only its `Node`s. A position is separate data that belongs to whoever defines it, never a member of `Graph` or `Node`.
@@ -29,7 +29,7 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 
 ## Conventions
 
-- **Errors.** Problems in file content: `issue`s (`rejection` or `discrepancy`, per the specification). Environment failures such as I/O: reported through the issue collector as `IssueKind.EnvironmentFailure`. Errors in code (wiring, violated contracts): exceptions.
+- **Errors.** Problems in file content: `issue`s (`rejection` or `discrepancy`, per the specification). `environment error`s, such as I/O, and errors in code (wiring, violated contracts): exceptions.
 - **Public API.** Change public signatures and behaviour only as the task specifies. Nothing becomes `public` unless the task says so.
 - **Code style.** Follow `.editorconfig`. Loops always with braces; guard clauses (`if` + `return`/`throw`) without. `=>` at the end of the line.
 - **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.

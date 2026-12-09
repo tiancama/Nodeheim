@@ -25,8 +25,6 @@ internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
 
     public ContentVersion ContentVersion { get; }
 
-    public Type ModelType => typeof(TModel);
-
     public object? Read(DocumentSection? section, IIssueCollector issues) =>
         _mapper.Read(section, issues);
 

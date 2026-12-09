@@ -17,15 +17,10 @@ internal interface ISectionMapper
     /// <inheritdoc cref="ISectionMapper{TModel}.ContentVersion" />
     ContentVersion ContentVersion { get; }
 
-    /// <summary>
-    /// Gets the type of the model.
-    /// </summary>
-    Type ModelType { get; }
-
     /// <inheritdoc cref="ISectionMapper{TModel}.Read" />
     object? Read(DocumentSection? section, IIssueCollector issues);
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Write" />
-    /// <exception cref="ArgumentException"><paramref name="model"/> is not of <see cref="ModelType"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="model"/> is not of the model type of the mapper.</exception>
     TreeElement Write(object model);
 }

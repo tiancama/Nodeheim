@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nodeheim.Persistence.Documents;
 
 /// <summary>
@@ -10,14 +12,15 @@ public static class TreeConvert
     /// </summary>
     /// <param name="number">The number.</param>
     /// <returns>The number in the shortest form that reads back as the same value.</returns>
-    public static string ToValue(double number) => NumberText.Format(number);
+    public static string ToValue(double number) =>
+        number == 0 ? "0" : number.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Converts a GUID to its value in a document.
     /// </summary>
     /// <param name="guid">The GUID.</param>
     /// <returns>The GUID in format D with lowercase letters.</returns>
-    public static string ToValue(Guid guid) => NodeIdText.Format(guid);
+    public static string ToValue(Guid guid) => guid.ToString("D").ToLowerInvariant();
 
     /// <summary>
     /// Tries to convert a value in a document to a number.
@@ -27,7 +30,8 @@ public static class TreeConvert
     /// <returns>
     /// <see langword="true"/> if <paramref name="value"/> is a valid number; otherwise, <see langword="false"/>.
     /// </returns>
-    public static bool TryToNumber(string? value, out double number) => NumberText.TryParse(value, out number);
+    public static bool TryToNumber(string? value, out double number) =>
+        double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
 
     /// <summary>
     /// Tries to convert a value in a document to a GUID.
@@ -39,5 +43,5 @@ public static class TreeConvert
     /// <returns>
     /// <see langword="true"/> if <paramref name="value"/> is a valid GUID; otherwise, <see langword="false"/>.
     /// </returns>
-    public static bool TryToGuid(string? value, out Guid guid) => NodeIdText.TryParse(value, out guid);
+    public static bool TryToGuid(string? value, out Guid guid) => Guid.TryParse(value, out guid);
 }

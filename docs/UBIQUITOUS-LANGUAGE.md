@@ -63,7 +63,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `child` | direct sub-`entry` of a `branch` |
 | `level` | depth in the `document tree`; upper limit `MaxLevels` |
 | `value kind` / `value` | kind as which an `owner` reads an `entry` (never `value type`) / result of that reading |
-| `value text` | agreed text form of a value in the `document tree` (`NumberText`, `NodeIdText`) |
+| `value text` | agreed text form of a `value` in the `document tree`; converted by `TreeConvert` |
 | `build step` | call on the `IDocumentEntryBuilder` while building a `document tree` (GoF Builder: parser = director, `DocumentEntryBuilder` = concrete builder) |
 | `write call` | call on the `IDocumentWriter`, the write port |
 | `lexical form` | spelling in the file |

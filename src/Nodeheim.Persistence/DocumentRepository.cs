@@ -119,6 +119,10 @@ internal sealed class DocumentRepository : IDocumentRepository
         foreach (ISectionMapper mapper in _mappers)
         {
             TreeElement content = mapper.Write(document.Get(mapper.SectionType));
+            if (content is null || content.IsStandIn)
+                throw new InvalidOperationException(
+                    $"Section '{mapper.SectionType.Name}': the mapper returned no content or an unresolved repetition.");
+
             sections.Add((mapper.SectionType.Name, mapper.ContentVersion, content));
         }
 

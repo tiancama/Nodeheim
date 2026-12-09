@@ -53,6 +53,9 @@ public interface IDocumentRepository
     /// <exception cref="ArgumentException">
     /// No document format is registered for the file extension of <paramref name="location"/>.
     /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// A section mapper returns no content or an unresolved repetition; nothing is written then.
+    /// </exception>
     /// <remarks>
     /// Each registered section mapper contributes the section of its model. The document format is chosen by the
     /// file extension of <paramref name="location"/>, ignoring case. The document replaces the document stored

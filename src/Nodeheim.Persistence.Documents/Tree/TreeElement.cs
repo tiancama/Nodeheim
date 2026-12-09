@@ -88,46 +88,6 @@ public sealed class TreeElement
     /// Creates a leaf.
     /// </summary>
     /// <param name="name">The name.</param>
-    /// <param name="text">The text.</param>
-    /// <returns>The leaf.</returns>
-    /// <exception cref="ArgumentException"><paramref name="name"/> is <see langword="null"/> or empty.</exception>
-
-    public static TreeElement CreateLeaf(string name, string text)
-    {
-        return new TreeElement(name, text, ReadOnlyCollection<TreeElement>.Empty, FrozenSet<string>.Empty,
-            isStandIn: false);
-    }
-
-    /// <summary>
-    /// Creates a branch.
-    /// </summary>
-    /// <param name="name">The name.</param>
-    /// <param name="children">The children; at least one.</param>
-    /// <returns>The branch.</returns>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is <see langword="null"/> or empty, or <paramref name="children"/> is
-    /// <see langword="null"/>, empty, or contains <see langword="null"/>, or the branch would have more than
-    /// <see cref="MaxLevels"/> levels.
-    /// </exception>
-    public static TreeElement CreateBranch(string name, IEnumerable<TreeElement> children)
-    {
-        ArgumentNullException.ThrowIfNull(children);
-
-        TreeElement[] copy = children.ToArray();
-        if (copy.Length == 0)
-            throw new ArgumentException("A branch requires at least one child.", nameof(children));
-
-        if (copy.Contains(null))
-            throw new ArgumentException("The children must not contain null.", nameof(children));
-
-        return new TreeElement(name, string.Empty, Array.AsReadOnly(copy), FrozenSet<string>.Empty,
-            isStandIn: false);
-    }
-
-    /// <summary>
-    /// Creates a leaf.
-    /// </summary>
-    /// <param name="name">The name.</param>
     /// <param name="value">The value.</param>
     /// <returns>The leaf.</returns>
     /// <exception cref="ArgumentNullException">
@@ -228,32 +188,6 @@ public sealed class TreeElement
         TreeElement[] branches = items.Select(item => Branch(name, map(item).ToArray())).ToArray();
         return new TreeElement(name, string.Empty, Array.AsReadOnly(branches), FrozenSet<string>.Empty,
             isStandIn: true);
-    }
-
-    /// <summary>
-    /// Creates a branch, or the empty entry if there are no children.
-    /// </summary>
-    /// <param name="name">The name.</param>
-    /// <param name="children">The children; may be empty.</param>
-    /// <returns>
-    /// A branch with <paramref name="children"/>, or a leaf with the text <see cref="string.Empty"/> if
-    /// <paramref name="children"/> is empty.
-    /// </returns>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not valid, <paramref name="children"/> is <see langword="null"/> or contains
-    /// <see langword="null"/>, or the branch would have more than <see cref="MaxLevels"/> levels.
-    /// </exception>
-    /// <remarks>
-    /// Format contract: The empty entry is a leaf with the text <see cref="string.Empty"/>. An entry without
-    /// children cannot be told apart from an empty text, so <c>{}</c>, <c>""</c> and <c>null</c> in JSON,
-    /// <c>&lt;x /&gt;</c> in XML and an empty repeated field all result in this entry.
-    /// </remarks>
-    internal static TreeElement CreateBranchOrEmpty(string name, IEnumerable<TreeElement> children)
-    {
-        ArgumentNullException.ThrowIfNull(children);
-
-        TreeElement[] copy = children.ToArray();
-        return copy.Length == 0 ? CreateLeaf(name, string.Empty) : CreateBranch(name, copy);
     }
 
     /// <summary>

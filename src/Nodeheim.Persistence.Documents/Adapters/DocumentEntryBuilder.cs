@@ -97,8 +97,8 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
             throw new InvalidOperationException("No entry is open.");
 
         TreeElement entry = frame.Text is not null
-            ? TreeElement.CreateLeaf(frame.Name, frame.Text)
-            : TreeElement.CreateBranchOrEmpty(frame.Name, frame.Children);
+            ? TreeElement.Leaf(frame.Name, frame.Text)
+            : TreeElement.Branch(frame.Name, frame.Children.ToArray());
 
         if (_frames.TryPeek(out Frame? parent))
         {

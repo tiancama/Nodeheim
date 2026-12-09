@@ -15,6 +15,7 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 **Value texts**
 
 - Number: written with the invariant culture in the shortest form that reads back as the same value; negative zero is written as `0`. When read, every text that .NET `double.TryParse` accepts with `NumberStyles.Float` and the invariant culture is valid.
+- GUID: written in format D in lowercase. When read: format D, N, B, P or X; upper or lower case; whitespace at the edges ignored. Compared as a GUID.
 
 **Document**
 
@@ -24,17 +25,19 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `stateId`: `leaf`, any `text`.
 - `sections`: `branch` with at least one `child`; each `child` is a `section`, its `name` is the `section type`, each at most once.
 - `section`: exactly one each of `contentVersion` (`leaf`) and `content` (any), no other `child`s.
+- `contentVersion`: two parts of digits `0–9`, separated by `.`; each part at most 2147483647; leading zeros allowed. Compared as a pair of numbers: `0.02` equals `0.2`. Applies to every `section`, also an unknown one.
 - Any other violation of this section → `rejection`.
 - Known `section type`: `engine.graph`. An unknown `section` is not processed → `discrepancy`.
 
 **`engine.graph`**
 
 - `contentVersion`: `0.2`, otherwise `rejection`.
-- `content`: exactly one each of `nodes` and `connections`, no other `child`s. All `child`s of `nodes` are named `id`, all `child`s of `connections` are named `connection`. Otherwise `rejection`.
-- `nodes`, `connections`, `connection`: a `leaf` with an empty `text` or only whitespace (space, tab, LF, CR) counts as having no `child`s.
-- Node ID: `leaf` with a GUID in format D, N, B, P or X; upper or lower case, whitespace at the edges ignored; compared as a GUID.
-- `id` in `nodes`: node ID.
-- `connection`: exactly two `child`s `id` with different node IDs from `nodes`; undirected.
+- `content`: exactly one each of `nodes` and `connections`, no other `child`s. Otherwise `rejection`.
+- `child`s of `nodes` not named `id`, of `connections` not named `connection`, and of a `connection` not named `id` are ignored.
+- `nodes`, `connections`, `connection`: a `leaf` with an empty `text` or only whitespace (space, tab, LF, CR) counts as having no `child`s. `nodes` or `connections` as a `leaf` with any other `text` → `rejection`.
+- Node ID: GUID (→ Value texts).
+- `id` in `nodes`: `leaf` with a node ID. An `id` in `nodes` that is a `branch` → `rejection`.
+- `connection`: exactly two `child`s `id`, each a `leaf`, with different node IDs from `nodes`; undirected.
 - An `id` in `nodes` or a `connection` that does not meet these rules or repeats an earlier one → `discrepancy`; it is left out, the rest is loaded. Connections to nodes that were left out are dropped.
 
 **Mapping to JSON**
@@ -59,7 +62,8 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 The intended form of a Nodeheim document; this is how Nodeheim writes. Every canonical file is valid.
 
 - Order of the `child`s: `nodeheimFormat`, `stateId`, `sections`; `section`s ordinally by `section type`; within a `section`, `contentVersion`, `content`.
+- `child`s with the same `name` stand together, at the place of the first of them, in their order. The `document tree` keeps its content: the `stateId` does not depend on this order.
 - `stateId`: the first 16 bytes of the SHA-256 hash over the `document tree` without the `child` `stateId` of the `root entry`, as lowercase hex. Depth-first traversal, each `entry` before its `child`s, `child`s ordinally by `name`, those with the same name in their order. Per `entry`: `name`, type byte (`0x00` `leaf`, `0x01` `branch`), then `text`, or the number of `child`s followed by the `child`s. `name` and `text` in UTF-8, preceded by their length in bytes; lengths and counts as 4 bytes, unsigned, big-endian.
-- `engine.graph`: `nodes` before `connections`. Node ID as GUID format D in lowercase. One `id` per node, ascending ordinally. Each connection once, smaller ID first; `connection`s ordinally by first, then second ID.
-- JSON: root as an object. A `branch` as an object; `id` in `nodes`, `connection`, and `id` in `connection` always as an array, also with zero or one element. Every `leaf` as a string. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.
+- `engine.graph`: `nodes` before `connections`. Node ID as written per Value texts. One `id` per node, ascending ordinally. Each connection once, smaller ID first; `connection`s ordinally by first, then second ID.
+- JSON: root as an object. A `branch` as an object. A `name` that occurs more than once among the `child`s of an `entry`, or that the `owner` of the `section` states as a repetition, as one property with an array, also with zero or one element; in `engine.graph` these are `id` in `nodes`, `connection`, and `id` in `connection`. An `entry` with a stated repetition is an object also without `child`s, the repetition as an empty array (`"nodes": { "id": [] }`). Every other `leaf` as a string. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.
 - XML: XML declaration; the Nodeheim namespace as the default namespace without a prefix. Text escaped, without CDATA, CR as `&#xD;`. A `leaf` with an empty `text` as an empty element. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.

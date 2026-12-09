@@ -46,7 +46,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     public NodeheimDocument Create()
     {
         NodeheimDocument document = new();
-        IssueCollector issues = new();
+        IssueCollection issues = new();
 
         foreach (ISectionMapper mapper in _mappers)
         {

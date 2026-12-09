@@ -189,9 +189,7 @@ internal static class DocumentMapper
     /// <param name="writer">The writer that receives the calls.</param>
     /// <param name="root">The root of the tree.</param>
     /// <remarks>
-    /// An element with children or repetitions becomes a group; any other element becomes its text. The
-    /// children of a repetition are written together as a repeated field at the place of the first of them; a
-    /// repetition without children is written as an empty repeated field after the other children.
+    /// An element with children or repetitions becomes a group; any other element becomes its text.
     /// </remarks>
     internal static void WriteTree(IDocumentWriter writer, TreeElement root)
     {
@@ -211,10 +209,19 @@ internal static class DocumentMapper
 
         writer.BeginGroup();
 
+        // A name that occurs more than once is a repetition even without a marker, as after reading XML.
+        HashSet<string> seenNames = new(StringComparer.Ordinal);
+        HashSet<string> repeatedNames = new(StringComparer.Ordinal);
+        foreach (TreeElement child in element.Children)
+        {
+            if (!seenNames.Add(child.Name))
+                repeatedNames.Add(child.Name);
+        }
+
         HashSet<string> writtenRepetitions = new(StringComparer.Ordinal);
         foreach (TreeElement child in element.Children)
         {
-            if (!element.IsRepetition(child.Name))
+            if (!element.IsRepetition(child.Name) && !repeatedNames.Contains(child.Name))
             {
                 writer.Name(child.Name);
                 WriteValue(writer, child);

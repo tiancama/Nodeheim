@@ -31,6 +31,29 @@ public readonly record struct ContentVersion(int Major, int Minor)
     }
 
     /// <summary>
+    /// Tries to parse a content version from its text, in the same form as <see cref="Parse"/>.
+    /// </summary>
+    /// <returns>
+    /// <see langword="false"/> if <paramref name="text"/> is not in the form or a part is too large for an
+    /// <see cref="int"/>.
+    /// </returns>
+    internal static bool TryParse(string text, out ContentVersion version)
+    {
+        version = default;
+
+        string[] parts = text.Split('.');
+        if (parts.Length != 2)
+            return false;
+
+        if (!int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out int major)
+            || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int minor))
+            return false;
+
+        version = new ContentVersion(major, minor);
+        return true;
+    }
+
+    /// <summary>
     /// Returns the text of the content version.
     /// </summary>
     /// <returns>The text, in the form <c>{Major}.{Minor}</c>.</returns>

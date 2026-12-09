@@ -30,8 +30,6 @@ internal static class DocumentMapper
     /// <exception cref="ArgumentNullException">
     /// <paramref name="root"/> or <paramref name="issues"/> is <see langword="null"/>.
     /// </exception>
-    /// <exception cref="FormatException">The text of a <c>contentVersion</c> is not a content version.</exception>
-    /// <exception cref="OverflowException">A part of the text of a <c>contentVersion</c> is too large.</exception>
     /// <remarks>
     /// <para>
     /// Reading stops at the first rejection, so <see langword="null"/> comes with exactly one rejection in
@@ -120,7 +118,11 @@ internal static class DocumentMapper
                         $"{path}/{child.Name}");
             }
 
-            if (!sections.TryAdd(name, new DocumentSection(ContentVersion.Parse(contentVersion), content)))
+            if (!ContentVersion.TryParse(contentVersion, out ContentVersion version))
+                return Reject(issues, EnvelopeIssues.InvalidStructure,
+                    $"Invalid structure: 'contentVersion' in section '{name}' is not a content version.", path);
+
+            if (!sections.TryAdd(name, new DocumentSection(version, content)))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: section '{name}' occurs more than once.", path);
         }

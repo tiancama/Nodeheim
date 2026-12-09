@@ -19,24 +19,6 @@ internal sealed class OwnerRegistration : IMapperRegistration
         _owner = owner;
     }
 
-    /// <summary>
-    /// Adds a section of the owner, represented by its section mapper.
-    /// </summary>
-    /// <typeparam name="TModel">The type of the model.</typeparam>
-    /// <param name="mapper">The section mapper of the section.</param>
-    /// <returns>This registration, to add further sections.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="mapper"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">
-    /// The section type of <paramref name="mapper"/> is not a valid name, does not start with the name of the owner
-    /// and a dot, or is already registered.
-    /// </exception>
-    public OwnerRegistration AddSection<TModel>(ISectionMapper<TModel> mapper)
-        where TModel : class
-    {
-        _registry.Add(_owner, mapper);
-        return this;
-    }
-
     /// <inheritdoc/>
     public void Add<TModel>(ISectionMapper<TModel> mapper)
         where TModel : class =>

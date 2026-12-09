@@ -6,7 +6,7 @@
 /// <remarks>
 /// Neighbor relations are mutual and are changed only by <see cref="Graph"/>.
 /// </remarks>
-public class Node
+public sealed class Node
 {
     private readonly HashSet<Node> _neighbors = new();
 

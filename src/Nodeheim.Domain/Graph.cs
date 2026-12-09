@@ -7,7 +7,7 @@
 /// The graph is the only place where topology changes, which keeps every
 /// neighbor relation mutual.
 /// </remarks>
-public class Graph
+public sealed class Graph
 {
     private readonly HashSet<Node> _nodes = new();
 

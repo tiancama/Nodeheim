@@ -38,17 +38,36 @@ public sealed class DocumentRepositoryBuilder
     /// <summary>
     /// Adds an owner, which registers the section mappers of its sections.
     /// </summary>
+    /// <remarks>
+    /// The owner and its section mappers are taken over together, and only if all checks pass; if the call throws,
+    /// nothing of the owner is registered.
+    /// </remarks>
     /// <param name="owner">The owner to add.</param>
     /// <returns>This builder, to add further registrations.</returns>
-    /// <exception cref="ArgumentNullException">The name of <paramref name="owner"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">
+    /// The name of <paramref name="owner"/>, or a section mapper that it adds, is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">
-    /// The name of <paramref name="owner"/> is not a valid entry name or is already registered; or a section mapper
-    /// that <paramref name="owner"/> adds is rejected as described for <see cref="IMapperRegistration.Add{TModel}"/>.
+    /// The name of <paramref name="owner"/> is not a valid entry name or is already registered;
+    /// <paramref name="owner"/> adds no section mapper; or the section type of a section mapper it adds is not a
+    /// valid entry name, has an owner part (its name up to the last dot) other than the name of
+    /// <paramref name="owner"/>, or is already registered or added twice by <paramref name="owner"/>.
     /// </exception>
     public DocumentRepositoryBuilder AddOwner(IOwner owner)
     {
-        OwnerRegistration registration = _registry.Register(owner.Name);
-        owner.RegisterMappers(registration);
+        string name = owner.Name;
+        OwnerRegistration registration = new();
+        IReadOnlyList<ISectionMapper> mappers;
+        try
+        {
+            owner.RegisterMappers(registration);
+        }
+        finally
+        {
+            mappers = registration.Close();
+        }
+
+        _registry.Add(name, mappers);
         return this;
     }
 

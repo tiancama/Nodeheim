@@ -6,9 +6,10 @@ namespace Nodeheim.Persistence;
 /// Represents the registration of the owners and their section mappers.
 /// </summary>
 /// <remarks>
-/// Each registration is checked at once, so that a conflict surfaces at startup. An owner name is a valid entry
-/// name and is registered at most once. A section type belongs to at most one section mapper, and each section type
-/// is a valid entry name that starts with the name of its owner and a dot.
+/// An owner is checked together with all its section mappers and taken over only if every check passes, so that a
+/// conflict surfaces at startup and a rejected owner leaves nothing behind. An owner name is a valid entry name and
+/// is registered at most once, with at least one section mapper. A section type belongs to at most one section
+/// mapper, is a valid entry name, and its owner part, the name up to its last dot, equals the name of its owner.
 /// </remarks>
 internal sealed class SectionMapperRegistry
 {
@@ -23,43 +24,51 @@ internal sealed class SectionMapperRegistry
     internal IReadOnlyList<ISectionMapper> Mappers => _mappers;
 
     /// <summary>
-    /// Registers an owner.
+    /// Registers an owner with its section mappers if all checks pass; otherwise registers nothing.
     /// </summary>
-    /// <param name="owner">The name of the owner; each of its section types starts with this name and a dot.</param>
-    /// <returns>The registration of the owner, to which its sections are added.</returns>
+    /// <param name="owner">The name of the owner.</param>
+    /// <param name="mappers">The section mappers of the owner, in the order they were added.</param>
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="owner"/> is not a valid entry name or is already registered.
+    /// <paramref name="owner"/> is not a valid entry name or is already registered; <paramref name="mappers"/> is
+    /// empty; or a section type is not a valid entry name, its owner part is not <paramref name="owner"/>, or it is
+    /// already registered or occurs twice in <paramref name="mappers"/>.
     /// </exception>
-    public OwnerRegistration Register(string owner)
+    internal void Add(string owner, IReadOnlyList<ISectionMapper> mappers)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
-        if (!TreeElement.IsValidName(owner) || !_ownerNames.Add(owner))
+        if (!TreeElement.IsValidName(owner) || _ownerNames.Contains(owner))
             throw new ArgumentException(
                 $"Owner '{owner}': it is not a valid entry name or is already registered.", nameof(owner));
 
-        return new OwnerRegistration(this, owner);
+        if (mappers.Count == 0)
+            throw new ArgumentException($"Owner '{owner}': it registers no section mapper.", nameof(owner));
+
+        HashSet<string> sectionTypes = new(StringComparer.Ordinal);
+        foreach (ISectionMapper mapper in mappers)
+        {
+            string sectionType = mapper.SectionType.Name;
+
+            if (!TreeElement.IsValidName(sectionType))
+                throw Conflict(owner, sectionType, "it is not a valid entry name", nameof(mappers));
+
+            if (!string.Equals(OwnerPart(sectionType), owner, StringComparison.Ordinal))
+                throw Conflict(owner, sectionType, "its owner part is not the owner name", nameof(mappers));
+
+            if (_sectionTypes.Contains(sectionType) || !sectionTypes.Add(sectionType))
+                throw Conflict(owner, sectionType, "it is already registered", nameof(mappers));
+        }
+
+        _ownerNames.Add(owner);
+        _sectionTypes.UnionWith(sectionTypes);
+        _mappers.AddRange(mappers);
     }
 
-    internal void Add<TModel>(string owner, ISectionMapper<TModel> mapper)
-        where TModel : class
+    private static string? OwnerPart(string sectionType)
     {
-        ArgumentNullException.ThrowIfNull(mapper);
-
-        SectionMapperWrapper<TModel> wrapper = new(mapper);
-        string sectionType = wrapper.SectionType.Name;
-
-        if (!TreeElement.IsValidName(sectionType))
-            throw Conflict(owner, sectionType, "it is not a valid entry name", nameof(mapper));
-
-        if (!sectionType.StartsWith(owner + ".", StringComparison.Ordinal))
-            throw Conflict(owner, sectionType, "it does not start with the owner name and a dot", nameof(mapper));
-
-        if (!_sectionTypes.Add(sectionType))
-            throw Conflict(owner, sectionType, "it is already registered", nameof(mapper));
-
-        _mappers.Add(wrapper);
+        int lastDot = sectionType.LastIndexOf('.');
+        return lastDot < 0 ? null : sectionType[..lastDot];
     }
 
     private static ArgumentException Conflict(string owner, string sectionType, string reason, string paramName) =>

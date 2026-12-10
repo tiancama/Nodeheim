@@ -24,4 +24,14 @@ internal static class EngineIssues
     /// </summary>
     internal static readonly IssueDefinition InvalidItem =
         new("engine.graph.invalidItem", IssueKind.Discrepancy);
+
+    /// <summary>
+    /// Represents the discrepancy that the content of <c>engine.graph</c> contains an entry that the format does
+    /// not expect.
+    /// </summary>
+    /// <remarks>
+    /// The entry is left out; the rest of the section is still loaded.
+    /// </remarks>
+    internal static readonly IssueDefinition UnexpectedEntry =
+        new("engine.graph.unexpectedEntry", IssueKind.Discrepancy);
 }

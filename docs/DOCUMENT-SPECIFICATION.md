@@ -33,13 +33,15 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 
 - `contentVersion`: `leaf`; two parts of digits `0–9`, separated by `.`; each part at most 2147483647; leading zeros allowed. Compared as a pair of numbers: `0.02` equals `0.2`. Must equal `0.2`. Otherwise, missing, or not in this form → `rejection`.
 - `content`: missing → `rejection`.
-- `content`: exactly one each of `nodes` and `connections`, no other `child`s. Otherwise `rejection`.
-- `child`s of `nodes` not named `id`, of `connections` not named `connection`, and of a `connection` not named `id` are ignored.
+- `content`: exactly one each of `nodes` and `connections`. Otherwise `rejection`.
+- `child`s of `content` not named `nodes` or `connections`, of `nodes` not named `id`, of `connections` not named `connection`, and of a `connection` not named `id` → `discrepancy`; they are left out.
 - `nodes`, `connections`, `connection`: a `leaf` with an empty `text` or only whitespace (space, tab, LF, CR) counts as having no `child`s. `nodes` or `connections` as a `leaf` with any other `text` → `rejection`.
 - Node ID: GUID (→ Value texts).
-- `id` in `nodes`: `leaf` with a node ID. An `id` in `nodes` that is a `branch` → `rejection`.
+- `id` in `nodes`: `leaf` with a node ID.
 - `connection`: exactly two `child`s `id`, each a `leaf`, with different node IDs from `nodes`; undirected.
 - An `id` in `nodes` or a `connection` that does not meet these rules or repeats an earlier one → `discrepancy`; it is left out, the rest is loaded. Connections to nodes that were left out are dropped.
+- The `child`s of an `entry` that is left out are not checked.
+- Every `rejection` comes before any `discrepancy`; `discrepancy`s follow the order of the file.
 
 **Mapping to JSON**
 

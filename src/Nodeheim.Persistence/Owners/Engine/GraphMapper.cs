@@ -30,33 +30,40 @@ internal static class GraphMapper
         if (connectionsEntry is null)
             return Reject(issues, "Invalid structure: 'connections' is missing or occurs more than once.", content);
 
-        foreach (TreeElement child in content.Children)
-        {
-            if (child.Name is not (NodesName or ConnectionsName))
-                return Reject(issues, $"Invalid structure: unexpected entry '{child.Name}'.", child);
-        }
-
-        IReadOnlyList<TreeElement>? ids = nodesEntry.GetElements(IdName);
-        if (ids is null)
+        if (nodesEntry.GetElements(IdName) is null)
             return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' values.", nodesEntry);
 
-        TreeElement? branchId = ids.FirstOrDefault(id => id.Children.Count > 0);
-        if (branchId is not null)
-            return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' values.", branchId);
-
-        IReadOnlyList<TreeElement>? connections = connectionsEntry.GetElements(ConnectionName);
-        if (connections is null)
+        if (connectionsEntry.GetElements(ConnectionName) is null)
             return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' values.",
                 connectionsEntry);
+
+        // No rejection follows from here on; issues are reported in the order of the file.
+        ReportUnexpectedEntries(content, issues, NodesName, ConnectionsName);
 
         Graph graph = new();
         Dictionary<Guid, Node> nodesById = new();
 
-        for (int i = 0; i < ids.Count; i++)
+        int nodeIndex = 0;
+        foreach (TreeElement child in nodesEntry.Children)
         {
-            if (!TreeConvert.TryToGuid(ids[i].Value, out Guid id))
+            if (child.Name != IdName)
             {
-                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} is not a GUID.", ids[i]);
+                issues.Add(EngineIssues.UnexpectedEntry, $"Unexpected entry '{child.Name}' in 'nodes' is left out.",
+                    child);
+                continue;
+            }
+
+            int i = nodeIndex++;
+
+            if (child.Children.Count > 0)
+            {
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} is not a value.", child);
+                continue;
+            }
+
+            if (!TreeConvert.TryToGuid(child.Value, out Guid id))
+            {
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} is not a GUID.", child);
                 continue;
             }
 
@@ -64,16 +71,24 @@ internal static class GraphMapper
             if (!nodesById.TryAdd(id, node))
             {
                 issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} duplicates an earlier item.",
-                    ids[i]);
+                    child);
                 continue;
             }
 
             graph.AddNode(node);
         }
 
-        for (int i = 0; i < connections.Count; i++)
+        int connectionIndex = 0;
+        foreach (TreeElement connection in connectionsEntry.Children)
         {
-            TreeElement connection = connections[i];
+            if (connection.Name != ConnectionName)
+            {
+                issues.Add(EngineIssues.UnexpectedEntry,
+                    $"Unexpected entry '{connection.Name}' in 'connections' is left out.", connection);
+                continue;
+            }
+
+            int i = connectionIndex++;
             IReadOnlyList<TreeElement>? pair = connection.GetElements(IdName);
             if (pair is null || pair.Count != 2 || pair.Any(id => id.Children.Count > 0))
             {
@@ -121,7 +136,10 @@ internal static class GraphMapper
             {
                 issues.Add(EngineIssues.InvalidItem,
                     $"Invalid item: 'connections' item {i} duplicates an earlier item.", connection);
+                continue;
             }
+
+            ReportUnexpectedEntries(connection, issues, IdName);
         }
 
         return graph;
@@ -168,6 +186,19 @@ internal static class GraphMapper
     {
         int result = NodeIdValueComparer.Instance.Compare(x.A, y.A);
         return result != 0 ? result : NodeIdValueComparer.Instance.Compare(x.B, y.B);
+    }
+
+    private static void ReportUnexpectedEntries(TreeElement parent, SectionIssues issues,
+        params string[] expectedNames)
+    {
+        foreach (TreeElement child in parent.Children)
+        {
+            if (!expectedNames.Contains(child.Name, StringComparer.Ordinal))
+            {
+                issues.Add(EngineIssues.UnexpectedEntry,
+                    $"Unexpected entry '{child.Name}' in '{parent.Name}' is left out.", child);
+            }
+        }
     }
 
     private static Graph? Reject(SectionIssues issues, string message, TreeElement at)

@@ -12,6 +12,7 @@ public sealed class SectionIssues
     private readonly TreeElement? _content;
     private readonly IIssueCollector _issues;
     private bool _hasRejection;
+    private Dictionary<TreeElement, IndexEntry>? _index;
 
     internal SectionIssues(SectionType sectionType, TreeElement? content, IIssueCollector issues)
     {
@@ -63,51 +64,79 @@ public sealed class SectionIssues
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(at);
 
+        if (_content is null)
+            throw NotInContent();
+
+        _index ??= BuildIndex(_content);
+
+        List<string> segments = [];
+        TreeElement current = at;
+        for (int step = 0; ; step++)
+        {
+            if (step > TreeElement.MaxLevels || !_index.TryGetValue(current, out IndexEntry entry))
+                throw NotInContent();
+
+            if (entry.Parent is null)
+                break;
+
+            segments.Add(entry.Segment!);
+            current = entry.Parent;
+        }
+
         StringBuilder path = new(SectionPath());
         path.Append("/content");
-
-        if (_content is null || !TryAppendPath(path, _content, at))
-            throw new InvalidOperationException(
-                $"The element is not part of the content of section '{_sectionType.Name}'.");
+        for (int i = segments.Count - 1; i >= 0; i--)
+        {
+            path.Append('/').Append(segments[i]);
+        }
 
         Report(definition, message, path.ToString());
     }
 
-    private static bool TryAppendPath(StringBuilder path, TreeElement element, TreeElement target)
+    /// <summary>
+    /// Builds the index of the elements of the content, in the order of a depth-first search.
+    /// </summary>
+    /// <remarks>
+    /// An object that occurs more than once keeps the entry of its first occurrence in that order.
+    /// </remarks>
+    private static Dictionary<TreeElement, IndexEntry> BuildIndex(TreeElement content)
     {
-        if (ReferenceEquals(element, target))
-            return true;
+        Dictionary<TreeElement, IndexEntry> index = new(ReferenceEqualityComparer.Instance);
+        index.TryAdd(content, new IndexEntry(null, null));
+        AddChildren(index, content);
+        return index;
+    }
 
-        IReadOnlyList<TreeElement> children = element.Children;
-        for (int i = 0; i < children.Count; i++)
+    private static void AddChildren(Dictionary<TreeElement, IndexEntry> index, TreeElement parent)
+    {
+        IReadOnlyList<TreeElement> children = parent.Children;
+        if (children.Count == 0)
+            return;
+
+        Dictionary<string, int> counts = new(StringComparer.Ordinal);
+        foreach (TreeElement child in children)
         {
-            TreeElement child = children[i];
-            int length = path.Length;
-            path.Append('/').Append(child.Name);
-
-            int position = 0;
-            int count = 0;
-            for (int j = 0; j < children.Count; j++)
-            {
-                if (children[j].Name != child.Name)
-                    continue;
-
-                count++;
-                if (j <= i)
-                    position = count;
-            }
-
-            if (count > 1)
-                path.Append('/').Append(position);
-
-            if (TryAppendPath(path, child, target))
-                return true;
-
-            path.Length = length;
+            counts[child.Name] = counts.GetValueOrDefault(child.Name) + 1;
         }
 
-        return false;
+        Dictionary<string, int> positions = new(StringComparer.Ordinal);
+        foreach (TreeElement child in children)
+        {
+            string segment = child.Name;
+            if (counts[child.Name] > 1)
+            {
+                int position = positions.GetValueOrDefault(child.Name) + 1;
+                positions[child.Name] = position;
+                segment = $"{child.Name}/{position}";
+            }
+
+            index.TryAdd(child, new IndexEntry(parent, segment));
+            AddChildren(index, child);
+        }
     }
+
+    private InvalidOperationException NotInContent() =>
+        new($"The element is not part of the content of section '{_sectionType.Name}'.");
 
     private string SectionPath() => $"/sections/{_sectionType.Name}";
 
@@ -118,4 +147,9 @@ public sealed class SectionIssues
 
         _issues.Add(new Issue(definition, message, path));
     }
+
+    /// <summary>
+    /// An element's parent, <see langword="null"/> for the content, and its path segment below that parent.
+    /// </summary>
+    private readonly record struct IndexEntry(TreeElement? Parent, string? Segment);
 }

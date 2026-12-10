@@ -44,9 +44,10 @@ public interface ISectionMapper<TModel>
     /// rejection. Any other result causes an <see cref="InvalidOperationException"/> that names the section type.
     /// </para>
     /// <para>
-    /// <see cref="DocumentSection.ContentVersion"/> and <see cref="DocumentSection.Content"/> of
-    /// <paramref name="section"/> may each be <see langword="null"/>, as described there; the mapper rejects the
-    /// section in that case.
+    /// <see cref="DocumentSection.Content"/> of <paramref name="section"/> may be <see langword="null"/>, as
+    /// described there; the mapper then rejects the section. <see cref="DocumentSection.ContentVersion"/> may be
+    /// <see langword="null"/> or any text; it is information for the owner, which decides how to read the content,
+    /// for example by ignoring it or by reading each version differently.
     /// </para>
     /// </remarks>
     TModel? Read(DocumentSection? section, SectionIssues issues);

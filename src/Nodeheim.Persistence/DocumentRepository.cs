@@ -50,7 +50,7 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         foreach (ISectionMapper mapper in _mappers)
         {
-            object model = mapper.Read(null, issues)
+            object model = mapper.Read(null, new SectionIssues(mapper.SectionType, null, issues))
                 ?? throw new InvalidOperationException(
                     $"Section '{mapper.SectionType.Name}': the mapper returned no model for a missing section.");
 
@@ -90,7 +90,8 @@ internal sealed class DocumentRepository : IDocumentRepository
         foreach (ISectionMapper mapper in _mappers)
         {
             DocumentSection? section = document.Sections.GetValueOrDefault(mapper.SectionType.Name);
-            object? model = mapper.Read(section, issues);
+            object? model = mapper.Read(section,
+                new SectionIssues(mapper.SectionType, section?.Content, issues));
 
             // Provisional until the memento keeps the sections of a mapper that fails.
             if (model is null)

@@ -1,5 +1,4 @@
-﻿using Nodeheim.Issues;
-using Nodeheim.Persistence.Documents;
+﻿using Nodeheim.Persistence.Documents;
 
 namespace Nodeheim.Persistence;
 
@@ -25,8 +24,20 @@ internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
 
     public ContentVersion ContentVersion { get; }
 
-    public object? Read(DocumentSection? section, IIssueCollector issues) =>
-        _mapper.Read(section, issues);
+    public object? Read(DocumentSection? section, SectionIssues issues)
+    {
+        TModel? model = _mapper.Read(section, issues);
+
+        if (model is null && !issues.HasRejection)
+            throw new InvalidOperationException(
+                $"Section '{SectionType.Name}': the mapper returned no model without reporting a rejection.");
+
+        if (model is not null && issues.HasRejection)
+            throw new InvalidOperationException(
+                $"Section '{SectionType.Name}': the mapper returned a model after reporting a rejection.");
+
+        return model;
+    }
 
     public TreeElement Write(object model)
     {

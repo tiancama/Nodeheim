@@ -1,5 +1,4 @@
 ﻿using Nodeheim.Domain;
-using Nodeheim.Issues;
 using Nodeheim.Persistence.Documents;
 
 namespace Nodeheim.Persistence;
@@ -20,7 +19,7 @@ internal static class GraphMapper
     /// The graph, or <see langword="null"/> if the content is rejected; the rejection is added to
     /// <paramref name="issues"/>.
     /// </returns>
-    internal static Graph? Read(TreeElement content, IIssueCollector issues)
+    internal static Graph? Read(TreeElement content, SectionIssues issues)
     {
         TreeElement? nodesEntry = content.GetElement(NodesName);
 
@@ -52,16 +51,14 @@ internal static class GraphMapper
         {
             if (!TreeConvert.TryToGuid(ids[i], out Guid id))
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'nodes' item {i} is not a GUID.", null));
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} is not a GUID.");
                 continue;
             }
 
             Node node = new() { Id = id };
             if (!nodesById.TryAdd(id, node))
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'nodes' item {i} duplicates an earlier item.", null));
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} duplicates an earlier item.");
                 continue;
             }
 
@@ -73,36 +70,35 @@ internal static class GraphMapper
             IReadOnlyList<string>? pair = connections[i].GetValues(IdName);
             if (pair is null || pair.Count != 2)
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} does not consist of exactly two 'id' values.", null));
+                issues.Add(EngineIssues.InvalidItem,
+                    $"Invalid item: 'connections' item {i} does not consist of exactly two 'id' values.");
                 continue;
             }
 
             if (!TreeConvert.TryToGuid(pair[0], out Guid idA) || !TreeConvert.TryToGuid(pair[1], out Guid idB))
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} has an invalid ID.", null));
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'connections' item {i} has an invalid ID.");
                 continue;
             }
 
             if (!nodesById.TryGetValue(idA, out Node? nodeA) || !nodesById.TryGetValue(idB, out Node? nodeB))
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} refers to a node that is not in 'nodes'.", null));
+                issues.Add(EngineIssues.InvalidItem,
+                    $"Invalid item: 'connections' item {i} refers to a node that is not in 'nodes'.");
                 continue;
             }
 
             if (nodeA.Id == nodeB.Id)
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} connects a node to itself.", null));
+                issues.Add(EngineIssues.InvalidItem,
+                    $"Invalid item: 'connections' item {i} connects a node to itself.");
                 continue;
             }
 
             if (!graph.Connect(nodeA, nodeB))
             {
-                issues.Add(new Issue(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} duplicates an earlier item.", null));
+                issues.Add(EngineIssues.InvalidItem,
+                    $"Invalid item: 'connections' item {i} duplicates an earlier item.");
             }
         }
 
@@ -152,9 +148,9 @@ internal static class GraphMapper
         return result != 0 ? result : NodeIdValueComparer.Instance.Compare(x.B, y.B);
     }
 
-    private static Graph? Reject(IIssueCollector issues, string message)
+    private static Graph? Reject(SectionIssues issues, string message)
     {
-        issues.Add(new Issue(EngineIssues.InvalidStructure, message, null));
+        issues.Add(EngineIssues.InvalidStructure, message);
         return null;
     }
 }

@@ -1,5 +1,4 @@
 ﻿using Nodeheim.Domain;
-using Nodeheim.Issues;
 using Nodeheim.Persistence.Documents;
 
 namespace Nodeheim.Persistence;
@@ -17,16 +16,23 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 
     public ContentVersion ContentVersion => new(0, 2);
 
-    public Graph? Read(DocumentSection? section, IIssueCollector issues)
+    public Graph? Read(DocumentSection? section, SectionIssues issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
 
         if (section is null)
             return new Graph();
 
-        if (section.ContentVersion != ContentVersion)
+        if (!ContentVersion.TryParse(section.ContentVersion, out ContentVersion version) || version != ContentVersion)
         {
-            issues.Add(new Issue(EngineIssues.UnsupportedContentVersion, "Unsupported content version.", null));
+            issues.Add(EngineIssues.UnsupportedContentVersion, "Unsupported content version.");
+            return null;
+        }
+
+        if (section.Content is null)
+        {
+            issues.Add(EngineIssues.InvalidStructure,
+                "Invalid structure: 'content' is missing or occurs more than once.");
             return null;
         }
 

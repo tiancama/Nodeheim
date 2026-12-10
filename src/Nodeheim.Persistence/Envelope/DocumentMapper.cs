@@ -118,11 +118,11 @@ internal static class DocumentMapper
                         $"{path}/{child.Name}");
             }
 
-            if (!ContentVersion.TryParse(contentVersion, out ContentVersion version))
+            if (!ContentVersion.TryParse(contentVersion, out _))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: 'contentVersion' in section '{name}' is not a content version.", path);
 
-            if (!sections.TryAdd(name, new DocumentSection(version, content)))
+            if (!sections.TryAdd(name, new DocumentSection(contentVersion, content)))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: section '{name}' occurs more than once.", path);
         }

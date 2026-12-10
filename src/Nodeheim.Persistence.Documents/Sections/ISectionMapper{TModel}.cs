@@ -1,6 +1,4 @@
-﻿using Nodeheim.Issues;
-
-namespace Nodeheim.Persistence.Documents;
+﻿namespace Nodeheim.Persistence.Documents;
 
 /// <summary>
 /// Defines a section mapper, which maps one section to a model and the model back to that section.
@@ -30,18 +28,28 @@ public interface ISectionMapper<TModel>
     /// The section of <see cref="SectionType"/> found in the document, or <see langword="null"/> if the document
     /// does not contain it.
     /// </param>
-    /// <param name="issues">The collector that receives the issues of reading.</param>
+    /// <param name="issues">The receiver of the issues of reading, each naming the affected element.</param>
     /// <returns>
-    /// The model; an empty model if <paramref name="section"/> is <see langword="null"/>; or
-    /// <see langword="null"/> if the section cannot be read.
+    /// The model, possibly partial; an empty model if <paramref name="section"/> is <see langword="null"/>; or
+    /// <see langword="null"/> if the section is rejected.
     /// </returns>
     /// <remarks>
-    /// <see langword="null"/> means only that reading failed; the reason is reported to <paramref name="issues"/>
-    /// with a code of the owner.
-    /// If the section is missing, the mapper always returns an empty model and reports nothing; creating new
-    /// documents relies on this.
+    /// <para>
+    /// If the section is missing, the mapper returns an empty model and reports nothing; creating new documents
+    /// relies on this.
+    /// </para>
+    /// <para>
+    /// The mapper reports issues only through <paramref name="issues"/>, with codes of the owner. It returns a
+    /// model only if it reported no rejection, and <see langword="null"/> only if it reported at least one
+    /// rejection. Any other result causes an <see cref="InvalidOperationException"/> that names the section type.
+    /// </para>
+    /// <para>
+    /// <see cref="DocumentSection.ContentVersion"/> and <see cref="DocumentSection.Content"/> of
+    /// <paramref name="section"/> may each be <see langword="null"/>, as described there; the mapper rejects the
+    /// section in that case.
+    /// </para>
     /// </remarks>
-    TModel? Read(DocumentSection? section, IIssueCollector issues);
+    TModel? Read(DocumentSection? section, SectionIssues issues);
 
     /// <summary>
     /// Writes the model as the content of its section.

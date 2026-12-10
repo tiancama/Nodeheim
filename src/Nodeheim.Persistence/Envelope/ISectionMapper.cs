@@ -1,5 +1,4 @@
-﻿using Nodeheim.Issues;
-using Nodeheim.Persistence.Documents;
+﻿using Nodeheim.Persistence.Documents;
 
 namespace Nodeheim.Persistence;
 
@@ -18,7 +17,10 @@ internal interface ISectionMapper
     ContentVersion ContentVersion { get; }
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Read" />
-    object? Read(DocumentSection? section, IIssueCollector issues);
+    /// <exception cref="InvalidOperationException">
+    /// The mapper returned a model after a rejection, or <see langword="null"/> without one.
+    /// </exception>
+    object? Read(DocumentSection? section, SectionIssues issues);
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Write" />
     /// <exception cref="ArgumentException"><paramref name="model"/> is not of the model type of the mapper.</exception>

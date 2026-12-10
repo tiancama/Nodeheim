@@ -24,41 +24,47 @@ internal static class GraphMapper
         TreeElement? nodesEntry = content.GetElement(NodesName);
 
         if (nodesEntry is null)
-            return Reject(issues, "Invalid structure: 'nodes' is missing or occurs more than once.");
+            return Reject(issues, "Invalid structure: 'nodes' is missing or occurs more than once.", content);
 
         TreeElement? connectionsEntry = content.GetElement(ConnectionsName);
         if (connectionsEntry is null)
-            return Reject(issues, "Invalid structure: 'connections' is missing or occurs more than once.");
+            return Reject(issues, "Invalid structure: 'connections' is missing or occurs more than once.", content);
 
         foreach (TreeElement child in content.Children)
         {
             if (child.Name is not (NodesName or ConnectionsName))
-                return Reject(issues, $"Invalid structure: unexpected entry '{child.Name}'.");
+                return Reject(issues, $"Invalid structure: unexpected entry '{child.Name}'.", child);
         }
 
-        IReadOnlyList<string>? ids = nodesEntry.GetValues(IdName);
+        IReadOnlyList<TreeElement>? ids = nodesEntry.GetElements(IdName);
         if (ids is null)
-            return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' values.");
+            return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' values.", nodesEntry);
+
+        TreeElement? branchId = ids.FirstOrDefault(id => id.Children.Count > 0);
+        if (branchId is not null)
+            return Reject(issues, "Invalid structure: 'nodes' is not a list of 'id' values.", branchId);
 
         IReadOnlyList<TreeElement>? connections = connectionsEntry.GetElements(ConnectionName);
         if (connections is null)
-            return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' values.");
+            return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' values.",
+                connectionsEntry);
 
         Graph graph = new();
         Dictionary<Guid, Node> nodesById = new();
 
         for (int i = 0; i < ids.Count; i++)
         {
-            if (!TreeConvert.TryToGuid(ids[i], out Guid id))
+            if (!TreeConvert.TryToGuid(ids[i].Value, out Guid id))
             {
-                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} is not a GUID.");
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} is not a GUID.", ids[i]);
                 continue;
             }
 
             Node node = new() { Id = id };
             if (!nodesById.TryAdd(id, node))
             {
-                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} duplicates an earlier item.");
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'nodes' item {i} duplicates an earlier item.",
+                    ids[i]);
                 continue;
             }
 
@@ -67,38 +73,54 @@ internal static class GraphMapper
 
         for (int i = 0; i < connections.Count; i++)
         {
-            IReadOnlyList<string>? pair = connections[i].GetValues(IdName);
-            if (pair is null || pair.Count != 2)
+            TreeElement connection = connections[i];
+            IReadOnlyList<TreeElement>? pair = connection.GetElements(IdName);
+            if (pair is null || pair.Count != 2 || pair.Any(id => id.Children.Count > 0))
             {
                 issues.Add(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} does not consist of exactly two 'id' values.");
+                    $"Invalid item: 'connections' item {i} does not consist of exactly two 'id' values.", connection);
                 continue;
             }
 
-            if (!TreeConvert.TryToGuid(pair[0], out Guid idA) || !TreeConvert.TryToGuid(pair[1], out Guid idB))
+            if (!TreeConvert.TryToGuid(pair[0].Value, out Guid idA))
             {
-                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'connections' item {i} has an invalid ID.");
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'connections' item {i} has an invalid ID.",
+                    pair[0]);
                 continue;
             }
 
-            if (!nodesById.TryGetValue(idA, out Node? nodeA) || !nodesById.TryGetValue(idB, out Node? nodeB))
+            if (!TreeConvert.TryToGuid(pair[1].Value, out Guid idB))
+            {
+                issues.Add(EngineIssues.InvalidItem, $"Invalid item: 'connections' item {i} has an invalid ID.",
+                    pair[1]);
+                continue;
+            }
+
+            if (!nodesById.TryGetValue(idA, out Node? nodeA))
             {
                 issues.Add(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} refers to a node that is not in 'nodes'.");
+                    $"Invalid item: 'connections' item {i} refers to a node that is not in 'nodes'.", pair[0]);
+                continue;
+            }
+
+            if (!nodesById.TryGetValue(idB, out Node? nodeB))
+            {
+                issues.Add(EngineIssues.InvalidItem,
+                    $"Invalid item: 'connections' item {i} refers to a node that is not in 'nodes'.", pair[1]);
                 continue;
             }
 
             if (nodeA.Id == nodeB.Id)
             {
                 issues.Add(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} connects a node to itself.");
+                    $"Invalid item: 'connections' item {i} connects a node to itself.", connection);
                 continue;
             }
 
             if (!graph.Connect(nodeA, nodeB))
             {
                 issues.Add(EngineIssues.InvalidItem,
-                    $"Invalid item: 'connections' item {i} duplicates an earlier item.");
+                    $"Invalid item: 'connections' item {i} duplicates an earlier item.", connection);
             }
         }
 
@@ -148,9 +170,9 @@ internal static class GraphMapper
         return result != 0 ? result : NodeIdValueComparer.Instance.Compare(x.B, y.B);
     }
 
-    private static Graph? Reject(SectionIssues issues, string message)
+    private static Graph? Reject(SectionIssues issues, string message, TreeElement at)
     {
-        issues.Add(EngineIssues.InvalidStructure, message);
+        issues.Add(EngineIssues.InvalidStructure, message, at);
         return null;
     }
 }

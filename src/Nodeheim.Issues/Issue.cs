@@ -11,8 +11,8 @@ public sealed record Issue
     /// <param name="definition">The definition that supplies the code and the kind.</param>
     /// <param name="message">A description of the issue for developers and logs.</param>
     /// <param name="path">
-    /// The location of the affected value, following <see href="https://www.rfc-editor.org/rfc/rfc6901">JSON
-    /// Pointer</see>, or <see langword="null"/> if the issue has no location.
+    /// The location of the affected element, as described for <see cref="Path"/>, or <see langword="null"/> if the
+    /// issue has no location.
     /// </param>
     public Issue(IssueDefinition definition, string message, string? path)
     {
@@ -39,12 +39,21 @@ public sealed record Issue
     public string Message { get; }
 
     /// <summary>
-    /// Gets the location of the affected value, following <see href="https://www.rfc-editor.org/rfc/rfc6901">JSON
-    /// Pointer</see>, or <see langword="null"/> if the issue has no location.
+    /// Gets the location of the affected element in the document tree, or <see langword="null"/> if the issue has
+    /// no location.
     /// </summary>
     /// <remarks>
-    /// The location refers to the value, not to the text of the input, such as
-    /// <c>/sections/engine.graph/content/nodes/3</c>. The exact rules are defined in <c>Specification.md</c>.
+    /// <para>
+    /// <see cref="string.Empty"/> is the root entry. Otherwise the path consists of the names below the root entry
+    /// down to the element, each preceded by <c>/</c>. A name that occurs more than once among its siblings is
+    /// followed by its position among the siblings of that name, counted from 1, such as
+    /// <c>/sections/engine.graph/content/nodes/id/3</c>; a single <c>id</c> under <c>nodes</c> gives
+    /// <c>/sections/engine.graph/content/nodes/id</c>.
+    /// </para>
+    /// <para>
+    /// The path is formed from the document tree alone, so it is the same for every document format. It is not a
+    /// JSON Pointer.
+    /// </para>
     /// </remarks>
     public string? Path { get; }
 }

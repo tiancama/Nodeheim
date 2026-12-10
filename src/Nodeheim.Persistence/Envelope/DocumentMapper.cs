@@ -32,11 +32,12 @@ internal static class DocumentMapper
     /// </exception>
     /// <remarks>
     /// <para>
-    /// Reading stops at the first rejection, so <see langword="null"/> comes with exactly one rejection in
-    /// <paramref name="issues"/>: <see cref="FormatIssues.NotNodeheimDocument"/>,
-    /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>. A
-    /// returned document comes without any issue. Section types, the values of content versions, and the content
-    /// of the sections are not checked; that is up to the caller.
+    /// Reading stops at the first rejection, and every rejection is found before any discrepancy is reported, so
+    /// <see langword="null"/> comes with exactly one rejection and no other issue in <paramref name="issues"/>:
+    /// <see cref="FormatIssues.NotNodeheimDocument"/>, <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or
+    /// <see cref="EnvelopeIssues.InvalidStructure"/>. A returned document may come with
+    /// <see cref="EnvelopeIssues.UnexpectedEntry"/> discrepancies. Section types, content versions, and the content
+    /// of the sections are not checked; that is up to the owner of each section.
     /// </para>
     /// <para>
     /// Format contract: The root entry is named <c>nodeheim</c> and has exactly one child each named
@@ -44,8 +45,10 @@ internal static class DocumentMapper
     /// <c>nodeheimFormat</c> is <c>0.2</c>; it is checked right after the name of the root entry, because another
     /// format version may structure the document differently. <c>stateId</c> is a leaf with any text.
     /// <c>sections</c> has at least one child; the name of each child is its section type, and each section type
-    /// occurs only once. Each section has exactly one child each named <c>contentVersion</c>, a leaf, and
-    /// <c>content</c>, an entry of any form, and no other children.
+    /// occurs only once, checked before any section is read. Of a section, <c>contentVersion</c> and
+    /// <c>content</c> are passed on; each is <see langword="null"/> if it is missing or occurs more than once, and
+    /// <c>contentVersion</c> also if it is a branch. Every other child of a section is left out and reported as
+    /// <see cref="EnvelopeIssues.UnexpectedEntry"/> once per occurrence.
     /// </para>
     /// </remarks>
     public static Document? Read(TreeElement root, IIssueCollector issues)
@@ -92,6 +95,16 @@ internal static class DocumentMapper
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'sections' has no sections.", "/sections");
 
+        HashSet<string> sectionTypes = new(StringComparer.Ordinal);
+        foreach (TreeElement sectionEntry in sectionsEntry.Children)
+        {
+            if (!sectionTypes.Add(sectionEntry.Name))
+                return Reject(issues, EnvelopeIssues.InvalidStructure,
+                    $"Invalid structure: section '{sectionEntry.Name}' occurs more than once.",
+                    $"/sections/{sectionEntry.Name}");
+        }
+
+        // No rejection follows from here on, so every rejection comes before any discrepancy.
         Dictionary<string, DocumentSection> sections = new(StringComparer.Ordinal);
 
         foreach (TreeElement sectionEntry in sectionsEntry.Children)
@@ -99,32 +112,12 @@ internal static class DocumentMapper
             string name = sectionEntry.Name;
             string path = $"/sections/{name}";
 
+            ReportUnexpectedEntries(sectionEntry, path, issues);
+
             string? contentVersion = sectionEntry.GetValue(ContentVersionName);
-            if (contentVersion is null)
-                return Reject(issues, EnvelopeIssues.InvalidStructure,
-                    $"Invalid structure: 'contentVersion' in section '{name}' is missing, occurs more than once, " +
-                    "or is not a text.", path);
-
             TreeElement? content = sectionEntry.GetElement(ContentName);
-            if (content is null)
-                return Reject(issues, EnvelopeIssues.InvalidStructure,
-                    $"Invalid structure: 'content' in section '{name}' is missing or occurs more than once.", path);
 
-            foreach (TreeElement child in sectionEntry.Children)
-            {
-                if (child.Name is not (ContentVersionName or ContentName))
-                    return Reject(issues, EnvelopeIssues.InvalidStructure,
-                        $"Invalid structure: unexpected entry '{child.Name}' in section '{name}'.",
-                        $"{path}/{child.Name}");
-            }
-
-            if (!ContentVersion.TryParse(contentVersion, out _))
-                return Reject(issues, EnvelopeIssues.InvalidStructure,
-                    $"Invalid structure: 'contentVersion' in section '{name}' is not a content version.", path);
-
-            if (!sections.TryAdd(name, new DocumentSection(contentVersion, content)))
-                return Reject(issues, EnvelopeIssues.InvalidStructure,
-                    $"Invalid structure: section '{name}' occurs more than once.", path);
+            sections.Add(name, new DocumentSection(contentVersion, content));
         }
 
         return new Document(stateId, sections);
@@ -255,6 +248,32 @@ internal static class DocumentMapper
         }
 
         writer.EndGroup();
+    }
+
+    private static void ReportUnexpectedEntries(TreeElement sectionEntry, string path, IIssueCollector issues)
+    {
+        Dictionary<string, int> counts = new(StringComparer.Ordinal);
+        foreach (TreeElement child in sectionEntry.Children)
+        {
+            counts[child.Name] = counts.GetValueOrDefault(child.Name) + 1;
+        }
+
+        Dictionary<string, int> positions = new(StringComparer.Ordinal);
+        foreach (TreeElement child in sectionEntry.Children)
+        {
+            if (child.Name is ContentVersionName or ContentName)
+                continue;
+
+            int position = positions.GetValueOrDefault(child.Name) + 1;
+            positions[child.Name] = position;
+
+            string childPath = counts[child.Name] > 1
+                ? $"{path}/{child.Name}/{position}"
+                : $"{path}/{child.Name}";
+
+            issues.Add(new Issue(EnvelopeIssues.UnexpectedEntry,
+                $"Unexpected entry '{child.Name}' in section '{sectionEntry.Name}' is left out.", childPath));
+        }
     }
 
     private static Document? Reject(IIssueCollector issues, IssueDefinition definition, string message, string path)

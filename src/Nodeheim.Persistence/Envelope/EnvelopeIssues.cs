@@ -17,6 +17,15 @@ internal static class EnvelopeIssues
         new("format.unknownSection", IssueKind.Discrepancy);
 
     /// <summary>
+    /// Represents the discrepancy that a section contains an entry that the format does not expect.
+    /// </summary>
+    /// <remarks>
+    /// The entry is left out; the rest of the document is still loaded.
+    /// </remarks>
+    internal static readonly IssueDefinition UnexpectedEntry =
+        new("format.unexpectedEntry", IssueKind.Discrepancy);
+
+    /// <summary>
     /// Represents the rejection that the document has a format version that is not supported.
     /// </summary>
     internal static readonly IssueDefinition UnsupportedFormatVersion =

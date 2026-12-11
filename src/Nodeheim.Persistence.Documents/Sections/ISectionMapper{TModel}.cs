@@ -24,19 +24,14 @@ public interface ISectionMapper<TModel>
     /// <summary>
     /// Reads the model from the section.
     /// </summary>
-    /// <param name="section">
-    /// The section of <see cref="SectionType"/> found in the document, or <see langword="null"/> if the document
-    /// does not contain it.
-    /// </param>
+    /// <param name="section">The section of <see cref="SectionType"/> found in the document.</param>
     /// <param name="issues">The receiver of the issues of reading, each naming the affected element.</param>
     /// <returns>
-    /// The model, possibly partial; an empty model if <paramref name="section"/> is <see langword="null"/>; or
-    /// <see langword="null"/> if the section is rejected.
+    /// The model, possibly partial; or <see langword="null"/> if the section is rejected.
     /// </returns>
     /// <remarks>
     /// <para>
-    /// If the section is missing, the mapper returns an empty model and reports nothing; creating new documents
-    /// relies on this.
+    /// The mapper is called only for a section present in the file.
     /// </para>
     /// <para>
     /// The mapper reports issues only through <paramref name="issues"/>, with codes of the owner. It returns a
@@ -50,7 +45,7 @@ public interface ISectionMapper<TModel>
     /// for example by ignoring it or by reading each version differently.
     /// </para>
     /// </remarks>
-    TModel? Read(DocumentSection? section, SectionIssues issues);
+    TModel? Read(DocumentSection section, SectionIssues issues);
 
     /// <summary>
     /// Writes the model as the content of its section.

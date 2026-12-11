@@ -24,7 +24,7 @@ internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
 
     public ContentVersion ContentVersion { get; }
 
-    public object? Read(DocumentSection? section, SectionIssues issues)
+    public object? Read(DocumentSection section, SectionIssues issues)
     {
         TModel? model = _mapper.Read(section, issues);
 
@@ -36,7 +36,7 @@ internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
             throw new InvalidOperationException(
                 $"Section '{SectionType.Name}': the mapper returned a model after reporting a rejection.");
 
-        if (model is not null && section is { Content: null })
+        if (model is not null && section.Content is null)
             throw new InvalidOperationException(
                 $"Section '{SectionType.Name}': the mapper returned a model for a section without content.");
 

@@ -8,7 +8,7 @@ namespace Nodeheim.Persistence;
 /// </summary>
 /// <remarks>
 /// Format contract: The content version of <c>engine.graph</c> is <c>0.2</c>; another version rejects the section
-/// with <c>engine.graph.unsupportedContentVersion</c>. Without <c>engine.graph</c>, the model is an empty graph.
+/// with <c>engine.graph.unsupportedContentVersion</c>.
 /// </remarks>
 internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 {
@@ -16,12 +16,9 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 
     public ContentVersion ContentVersion => new(0, 2);
 
-    public Graph? Read(DocumentSection? section, SectionIssues issues)
+    public Graph? Read(DocumentSection section, SectionIssues issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
-
-        if (section is null)
-            return new Graph();
 
         if (!ContentVersion.TryParse(section.ContentVersion, out ContentVersion version) || version != ContentVersion)
         {

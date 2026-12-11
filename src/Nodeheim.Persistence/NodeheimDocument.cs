@@ -7,18 +7,25 @@ namespace Nodeheim.Persistence;
 /// Represents a document as the application holds it between loading and saving.
 /// </summary>
 /// <remarks>
-/// The models are live instances, one per registered section type. Changes are made to the models themselves and
-/// are written when the document is saved. A model can be replaced with
-/// <see cref="Set{TModel}(SectionType{TModel}, TModel)"/>; the document holds the given instance, not a copy, and
-/// writes it when saved.
+/// The models are live instances, at most one per registered section type: one read from the file, or one attached
+/// with <see cref="Set{TModel}(SectionType{TModel}, TModel)"/>. Changes are made to the models themselves and are
+/// written when the document is saved. <see cref="Set{TModel}(SectionType{TModel}, TModel)"/> attaches or replaces a
+/// model; the document holds the given instance, not a copy, and writes it when saved.
 /// </remarks>
 public sealed class NodeheimDocument
 {
+    private readonly IReadOnlySet<SectionType> _registeredSectionTypes;
     private readonly Dictionary<SectionType, object> _models = new();
 
-    internal NodeheimDocument()
+    internal NodeheimDocument(IReadOnlySet<SectionType> registeredSectionTypes)
     {
+        _registeredSectionTypes = registeredSectionTypes;
     }
+
+    /// <summary>
+    /// Gets the held models by their section type.
+    /// </summary>
+    internal IReadOnlyDictionary<SectionType, object> Models => _models;
 
     /// <summary>
     /// Gets the model of the specified section type.
@@ -28,17 +35,15 @@ public sealed class NodeheimDocument
     /// <returns>The model.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sectionType"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="sectionType"/> is not in the document.
+    /// <paramref name="sectionType"/> is not registered, or the document holds no model of it.
     /// </exception>
     public TModel Get<TModel>(SectionType<TModel> sectionType)
         where TModel : class
     {
-        ArgumentNullException.ThrowIfNull(sectionType);
+        if (!TryGet(sectionType, out TModel? model))
+            throw new InvalidOperationException($"The document holds no model of section type '{sectionType.Name}'.");
 
-        if (!_models.TryGetValue(sectionType, out object? model))
-            throw new InvalidOperationException($"The section type '{sectionType.Name}' is not in the document.");
-
-        return (TModel)model;
+        return model;
     }
 
     /// <summary>
@@ -50,13 +55,16 @@ public sealed class NodeheimDocument
     /// <returns><see langword="true"/> if a model is available; otherwise, <see langword="false"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sectionType"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="sectionType"/> is not in the document.
+    /// <paramref name="sectionType"/> is not registered.
     /// </exception>
     public bool TryGet<TModel>(SectionType<TModel> sectionType, [NotNullWhen(true)] out TModel? model)
         where TModel : class
     {
-        model = Get(sectionType);
-        return true;
+        ArgumentNullException.ThrowIfNull(sectionType);
+        ThrowIfNotRegistered(sectionType);
+
+        model = _models.TryGetValue(sectionType, out object? held) ? (TModel)held : null;
+        return model is not null;
     }
 
     /// <summary>
@@ -69,21 +77,17 @@ public sealed class NodeheimDocument
     /// <paramref name="sectionType"/> or <paramref name="model"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="sectionType"/> is not in the document.
+    /// <paramref name="sectionType"/> is not registered.
     /// </exception>
     public void Set<TModel>(SectionType<TModel> sectionType, TModel model)
         where TModel : class
     {
         ArgumentNullException.ThrowIfNull(sectionType);
         ArgumentNullException.ThrowIfNull(model);
-
-        if (!_models.ContainsKey(sectionType))
-            throw new InvalidOperationException($"The section type '{sectionType.Name}' is not in the document.");
+        ThrowIfNotRegistered(sectionType);
 
         _models[sectionType] = model;
     }
-
-    internal object Get(SectionType sectionType) => _models[sectionType];
 
     internal void Set(SectionType sectionType, object model)
     {
@@ -91,5 +95,11 @@ public sealed class NodeheimDocument
         ArgumentNullException.ThrowIfNull(model);
 
         _models[sectionType] = model;
+    }
+
+    private void ThrowIfNotRegistered(SectionType sectionType)
+    {
+        if (!_registeredSectionTypes.Contains(sectionType))
+            throw new InvalidOperationException($"The section type '{sectionType.Name}' is not registered.");
     }
 }

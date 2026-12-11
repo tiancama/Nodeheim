@@ -21,7 +21,7 @@ internal interface ISectionMapper
     /// The mapper returned a model after a rejection or for a section without content, or <see langword="null"/>
     /// without a rejection.
     /// </exception>
-    object? Read(DocumentSection? section, SectionIssues issues);
+    object? Read(DocumentSection section, SectionIssues issues);
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Write" />
     /// <exception cref="ArgumentException"><paramref name="model"/> is not of the model type of the mapper.</exception>

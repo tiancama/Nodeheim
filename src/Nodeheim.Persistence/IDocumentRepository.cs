@@ -13,12 +13,12 @@ public interface IDocumentRepository
     IReadOnlyList<DocumentFormatDescriptor> Formats { get; }
 
     /// <summary>
-    /// Creates a new document with an empty model for each registered section mapper.
+    /// Creates a new document that holds no model.
     /// </summary>
     /// <returns>The new document.</returns>
-    /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no model for a missing section.
-    /// </exception>
+    /// <remarks>
+    /// Models are attached with <see cref="NodeheimDocument.Set{TModel}(Documents.SectionType{TModel}, TModel)"/>.
+    /// </remarks>
     NodeheimDocument Create();
 
     /// <summary>
@@ -34,8 +34,8 @@ public interface IDocumentRepository
     /// </exception>
     /// <remarks>
     /// The document format is chosen by the file extension of <paramref name="location"/>, ignoring case. Sections
-    /// of an unknown section type are skipped and reported as discrepancies. Each registered owner contributes a
-    /// model, an empty one if the document has none of its sections. <see langword="null"/> comes with a rejection
+    /// of an unknown section type are skipped and reported as discrepancies. Each section of a registered section
+    /// type that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with a rejection
     /// in <paramref name="issues"/>; a document never does.
     /// </remarks>
     NodeheimDocument? Load(string location, IIssueCollector issues);
@@ -51,13 +51,18 @@ public interface IDocumentRepository
     /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// No document format is registered for the file extension of <paramref name="location"/>.
+    /// No document format is registered for the file extension of <paramref name="location"/>;
+    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section type
+    /// that has no section mapper in this repository. Nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// A section mapper returns no content or an unresolved repetition; nothing is written then.
     /// </exception>
     /// <remarks>
-    /// Each registered section mapper contributes the section of its model. The document format is chosen by the
+    /// Each model that <paramref name="document"/> holds contributes its section; a section type whose model was
+    /// neither read from the file nor attached with
+    /// <see cref="NodeheimDocument.Set{TModel}(Documents.SectionType{TModel}, TModel)"/> is not saved. The document
+    /// format is chosen by the
     /// file extension of <paramref name="location"/>, ignoring case. The document replaces the document stored
     /// there.
     /// </remarks>

@@ -14,6 +14,8 @@ internal sealed class DocumentRepository : IDocumentRepository
     private readonly IReadOnlyList<DocumentFormat> _formats;
     private readonly IDocumentStorage _storage;
     private readonly IReadOnlyList<ISectionMapper> _mappers;
+    private readonly Dictionary<SectionType, ISectionMapper> _mappersBySectionType;
+    private readonly HashSet<SectionType> _registeredSectionTypes;
     private readonly HashSet<string> _knownSectionTypes;
 
     /// <summary>
@@ -33,6 +35,8 @@ internal sealed class DocumentRepository : IDocumentRepository
         _formats = [.. formats];
         _storage = storage;
         _mappers = [.. sectionMappers.Mappers];
+        _mappersBySectionType = _mappers.ToDictionary(mapper => mapper.SectionType);
+        _registeredSectionTypes = [.. _mappersBySectionType.Keys];
         _knownSectionTypes = new HashSet<string>(
             _mappers.Select(mapper => mapper.SectionType.Name),
             StringComparer.Ordinal);
@@ -43,22 +47,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     public IReadOnlyList<DocumentFormatDescriptor> Formats { get; }
 
     /// <inheritdoc />
-    public NodeheimDocument Create()
-    {
-        NodeheimDocument document = new();
-        IssueCollection issues = new();
-
-        foreach (ISectionMapper mapper in _mappers)
-        {
-            object model = mapper.Read(null, new SectionIssues(mapper.SectionType, null, issues))
-                ?? throw new InvalidOperationException(
-                    $"Section '{mapper.SectionType.Name}': the mapper returned no model for a missing section.");
-
-            document.Set(mapper.SectionType, model);
-        }
-
-        return document;
-    }
+    public NodeheimDocument Create() => new(_registeredSectionTypes);
 
     /// <inheritdoc />
     /// <remarks>
@@ -85,13 +74,17 @@ internal sealed class DocumentRepository : IDocumentRepository
                     $"Unknown section '{sectionType}' is skipped.", $"/sections/{sectionType}"));
         }
 
-        NodeheimDocument loaded = new();
+        NodeheimDocument loaded = new(_registeredSectionTypes);
 
         foreach (ISectionMapper mapper in _mappers)
         {
-            DocumentSection? section = document.Sections.GetValueOrDefault(mapper.SectionType.Name);
+            if (!document.Sections.TryGetValue(mapper.SectionType.Name, out DocumentSection? section))
+            {
+                continue;
+            }
+
             object? model = mapper.Read(section,
-                new SectionIssues(mapper.SectionType, section?.Content, issues));
+                new SectionIssues(mapper.SectionType, section.Content, issues));
 
             // Provisional until the memento keeps the sections of a mapper that fails.
             if (model is null)
@@ -116,10 +109,22 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         DocumentFormat format = GetFormat(location);
 
-        List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
-        foreach (ISectionMapper mapper in _mappers)
+        if (document.Models.Count == 0)
+            throw new ArgumentException("The document holds no model to save.", nameof(document));
+
+        foreach (SectionType sectionType in document.Models.Keys)
         {
-            TreeElement content = mapper.Write(document.Get(mapper.SectionType));
+            if (!_mappersBySectionType.ContainsKey(sectionType))
+                throw new ArgumentException(
+                    $"The document holds a model of section type '{sectionType.Name}', which has no section mapper here.",
+                    nameof(document));
+        }
+
+        List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
+        foreach ((SectionType sectionType, object model) in document.Models)
+        {
+            ISectionMapper mapper = _mappersBySectionType[sectionType];
+            TreeElement content = mapper.Write(model);
             if (content is null || content.IsStandIn)
                 throw new InvalidOperationException(
                     $"Section '{mapper.SectionType.Name}': the mapper returned no content or an unresolved repetition.");

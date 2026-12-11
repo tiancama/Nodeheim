@@ -8,7 +8,10 @@ namespace Nodeheim.Persistence;
 /// </summary>
 public sealed class EngineOwner : IOwner
 {
-    private const string OwnerName = "engine";
+    /// <summary>
+    /// The name of the owner <c>engine</c>, as it stands in every document.
+    /// </summary>
+    public const string OwnerName = "engine";
 
     /// <summary>
     /// Gets the section type <c>engine.graph</c>, whose section is mapped to a <see cref="Domain.Graph"/>.

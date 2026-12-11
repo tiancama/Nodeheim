@@ -31,6 +31,7 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 
 - **Errors.** Problems in file content: `issue`s (`rejection` or `discrepancy`, per the specification). `environment error`s, such as I/O, and errors in code (wiring, violated contracts): exceptions.
 - **Public API.** Change public signatures and behaviour only as the task specifies. Nothing becomes `public` unless the task says so.
+- **Specification.** When a task changes behaviour that `docs/DOCUMENT-SPECIFICATION.md` describes, update the specification in the same commit. Report any other difference between code and specification; do not change either to match the other.
 - **Code style.** Follow `.editorconfig`. Loops always with braces; guard clauses (`if` + `return`/`throw`) without. `=>` at the end of the line.
 - **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.
 - **XML doc.** Public members: a short `summary`, plus `param`, `returns`, `exception` where needed. Internal members: only where the name is not enough. Document format rules belong in the specification, not in XML doc.

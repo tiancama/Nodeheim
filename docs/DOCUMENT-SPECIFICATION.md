@@ -43,6 +43,10 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - The `child`s of an `entry` that is left out are not checked.
 - Every `rejection` comes before any `discrepancy`; `discrepancy`s follow the order of the file.
 
+**Format recognition**
+
+- The mapping is chosen by content, not by file extension: after an optional BOM and whitespace (space, tab, LF, CR), the first character `{` or `[` → JSON, `<` → XML. Any other character or none → `rejection` "unknown format".
+
 **Mapping to JSON**
 
 - UTF-8; a BOM at the start is skipped. Syntax per RFC 8259, exactly one value. Invalid UTF-8 or a syntax error → `rejection`.

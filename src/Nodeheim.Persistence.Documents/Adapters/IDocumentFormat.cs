@@ -27,4 +27,19 @@ public interface IDocumentFormat
     /// <param name="stream">The stream that receives the document; it stays open.</param>
     /// <returns>A new writer of the document format.</returns>
     IDocumentWriter CreateWriter(Stream stream);
+
+    /// <summary>
+    /// Determines whether the given bytes look like a document of this document format.
+    /// </summary>
+    /// <remarks>
+    /// The method gets all bytes of the file. It skips an optional UTF-8 byte order mark and whitespace (space, tab,
+    /// line feed, carriage return), then checks the first character. It does not parse the bytes and reports no
+    /// issue.
+    /// </remarks>
+    /// <param name="bytes">All bytes of the file.</param>
+    /// <returns>
+    /// <see langword="true"/> if the first character belongs to this document format; otherwise,
+    /// <see langword="false"/>.
+    /// </returns>
+    bool Recognizes(ReadOnlySpan<byte> bytes);
 }

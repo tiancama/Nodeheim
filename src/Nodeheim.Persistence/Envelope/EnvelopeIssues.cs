@@ -17,6 +17,12 @@ internal static class EnvelopeIssues
         new("format.unknownSection", IssueKind.Discrepancy);
 
     /// <summary>
+    /// Represents the rejection that no registered document format recognizes the content of the file.
+    /// </summary>
+    internal static readonly IssueDefinition UnknownFormat =
+        new("format.unknownFormat", IssueKind.Rejection);
+
+    /// <summary>
     /// Represents the discrepancy that a section contains an entry that the format does not expect.
     /// </summary>
     /// <remarks>

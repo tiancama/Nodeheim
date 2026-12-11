@@ -6,6 +6,9 @@ namespace Nodeheim.Persistence.Xml;
 /// <summary>
 /// Represents the XML document format.
 /// </summary>
+/// <remarks>
+/// It recognizes a document whose first character is <c>&lt;</c>.
+/// </remarks>
 public sealed class XmlFormat : IDocumentFormat
 {
     /// <summary>
@@ -24,6 +27,18 @@ public sealed class XmlFormat : IDocumentFormat
     /// <inheritdoc />
     public IDocumentParser Parser { get; } = new XmlDocumentParser();
 
+    private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
+
     /// <inheritdoc />
     public IDocumentWriter CreateWriter(Stream stream) => new XmlDocumentWriter(stream);
+
+    /// <inheritdoc />
+    public bool Recognizes(ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.StartsWith(Utf8Bom))
+            bytes = bytes[Utf8Bom.Length..];
+
+        bytes = bytes.TrimStart(" \t\n\r"u8);
+        return !bytes.IsEmpty && bytes[0] == (byte)'<';
+    }
 }

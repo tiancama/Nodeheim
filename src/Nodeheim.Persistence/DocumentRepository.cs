@@ -55,11 +55,23 @@ internal sealed class DocumentRepository : IDocumentRepository
     /// </remarks>
     public NodeheimDocument? Load(string location, IIssueCollector issues)
     {
-        IDocumentFormat format = GetFormat(location);
-
         byte[]? bytes = _storage.Read(location, issues);
         if (bytes is null) return null;
 
+        List<IDocumentFormat> recognizing = [.. _formats.Where(format => format.Recognizes(bytes))];
+        if (recognizing.Count == 0)
+        {
+            issues.Add(new Issue(EnvelopeIssues.UnknownFormat,
+                "No registered document format recognizes the content of the file.", null));
+            return null;
+        }
+
+        if (recognizing.Count > 1)
+            throw new InvalidOperationException(
+                "More than one document format recognizes the content of the file: "
+                + $"{string.Join(", ", recognizing.Select(format => format.Name))}.");
+
+        IDocumentFormat format = recognizing[0];
         TreeElement? root = format.Parser.Parse(bytes, issues);
         if (root is null) return null;
 

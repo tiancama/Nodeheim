@@ -30,11 +30,14 @@ public interface IDocumentRepository
     /// <returns>
     /// The loaded document, or <see langword="null"/> if the document or one of its sections is rejected.
     /// </returns>
-    /// <exception cref="ArgumentException">
-    /// No document format is registered for the file extension of <paramref name="location"/>.
+    /// <exception cref="InvalidOperationException">
+    /// More than one registered document format recognizes the content of the file.
     /// </exception>
     /// <remarks>
-    /// The document format is chosen by the file extension of <paramref name="location"/>, ignoring case. Sections
+    /// The document format is recognized from the content of the file; the file extension of
+    /// <paramref name="location"/> is ignored. If exactly one registered document format recognizes the content, its
+    /// parser reads it; if none does, the result is <see langword="null"/> with a rejection; if more than one does,
+    /// an exception is thrown. Sections
     /// of an unknown section type are skipped and reported as discrepancies. Each section of a registered section
     /// type that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with a rejection
     /// in <paramref name="issues"/>; a document never does.

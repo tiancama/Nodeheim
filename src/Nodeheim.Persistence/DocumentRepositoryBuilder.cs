@@ -18,8 +18,16 @@ public sealed class DocumentRepositoryBuilder
     /// </summary>
     /// <param name="format">The document format to add.</param>
     /// <returns>This builder, to add further registrations.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="format"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// A document format with the same name, compared without regard to case, is already registered.
+    /// </exception>
     public DocumentRepositoryBuilder AddFormat(DocumentFormat format)
     {
+        ArgumentNullException.ThrowIfNull(format);
+        if (_formats.Exists(f => StringComparer.OrdinalIgnoreCase.Equals(f.Name, format.Name)))
+            throw new ArgumentException($"A document format named '{format.Name}' is already registered.", nameof(format));
+
         _formats.Add(format);
         return this;
     }
@@ -29,8 +37,10 @@ public sealed class DocumentRepositoryBuilder
     /// </summary>
     /// <param name="storage">The storage to use; it replaces a storage set before.</param>
     /// <returns>This builder, to add further registrations.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="storage"/> is <see langword="null"/>.</exception>
     public DocumentRepositoryBuilder UseStorage(IDocumentStorage storage)
     {
+        ArgumentNullException.ThrowIfNull(storage);
         _storage = storage;
         return this;
     }
@@ -45,7 +55,7 @@ public sealed class DocumentRepositoryBuilder
     /// <param name="owner">The owner to add.</param>
     /// <returns>This builder, to add further registrations.</returns>
     /// <exception cref="ArgumentNullException">
-    /// The name of <paramref name="owner"/>, or a section mapper that it adds, is <see langword="null"/>.
+    /// <paramref name="owner"/>, its name, or a section mapper that it adds is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// The name of <paramref name="owner"/> is not a valid entry name or is already registered;
@@ -55,6 +65,7 @@ public sealed class DocumentRepositoryBuilder
     /// </exception>
     public DocumentRepositoryBuilder AddOwner(IOwner owner)
     {
+        ArgumentNullException.ThrowIfNull(owner);
         string name = owner.Name;
         OwnerRegistration registration = new();
         IReadOnlyList<ISectionMapper> mappers;
@@ -75,5 +86,30 @@ public sealed class DocumentRepositoryBuilder
     /// Builds the document repository.
     /// </summary>
     /// <returns>The document repository with the registrations made so far.</returns>
-    public IDocumentRepository Build() => new DocumentRepository(_formats, _storage!, _registry);
+    /// <exception cref="InvalidOperationException">
+    /// No storage is set, no document format is added, or no owner is added.
+    /// </exception>
+    public IDocumentRepository Build()
+    {
+        List<string> missing = new();
+        if (_storage is null)
+        {
+            missing.Add("no storage is set");
+        }
+
+        if (_formats.Count == 0)
+        {
+            missing.Add("no document format is added");
+        }
+
+        if (_registry.Mappers.Count == 0)
+        {
+            missing.Add("no owner is added");
+        }
+
+        if (missing.Count > 0)
+            throw new InvalidOperationException($"The document repository cannot be built: {string.Join("; ", missing)}.");
+
+        return new DocumentRepository(_formats, _storage!, _registry);
+    }
 }

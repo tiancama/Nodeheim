@@ -1,15 +1,29 @@
-﻿using Nodeheim.Persistence.Documents.Adapters;
+﻿using Nodeheim.Persistence.Documents;
+using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence.Xml;
 
 /// <summary>
-/// Provides the XML document format.
+/// Represents the XML document format.
 /// </summary>
-public static class XmlFormat
+public sealed class XmlFormat : IDocumentFormat
 {
     /// <summary>
-    /// Gets the XML document format.
+    /// Initializes a new instance of the <see cref="XmlFormat"/> class.
     /// </summary>
-    public static DocumentFormat Value { get; } =
-        new("XML", [".xml"], new XmlDocumentParser(), stream => new XmlDocumentWriter(stream));
+    public XmlFormat()
+    {
+    }
+
+    /// <inheritdoc />
+    public string Name => "XML";
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> DefaultFileExtensions { get; } = [".xml"];
+
+    /// <inheritdoc />
+    public IDocumentParser Parser { get; } = new XmlDocumentParser();
+
+    /// <inheritdoc />
+    public IDocumentWriter CreateWriter(Stream stream) => new XmlDocumentWriter(stream);
 }

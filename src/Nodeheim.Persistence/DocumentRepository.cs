@@ -11,7 +11,7 @@ namespace Nodeheim.Persistence;
 /// </summary>
 internal sealed class DocumentRepository : IDocumentRepository
 {
-    private readonly IReadOnlyList<DocumentFormat> _formats;
+    private readonly IReadOnlyList<IDocumentFormat> _formats;
     private readonly IDocumentStorage _storage;
     private readonly IReadOnlyList<ISectionMapper> _mappers;
     private readonly Dictionary<SectionType, ISectionMapper> _mappersBySectionType;
@@ -27,7 +27,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     /// The registered section mappers; later registrations are not taken into account.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="sectionMappers"/> is <see langword="null"/>.</exception>
-    public DocumentRepository(IReadOnlyList<DocumentFormat> formats, IDocumentStorage storage,
+    public DocumentRepository(IReadOnlyList<IDocumentFormat> formats, IDocumentStorage storage,
         SectionMapperRegistry sectionMappers)
     {
         ArgumentNullException.ThrowIfNull(sectionMappers);
@@ -40,11 +40,10 @@ internal sealed class DocumentRepository : IDocumentRepository
         _knownSectionTypes = new HashSet<string>(
             _mappers.Select(mapper => mapper.SectionType.Name),
             StringComparer.Ordinal);
-        Formats = [.. _formats.Select(format => new DocumentFormatDescriptor(format.Name, format.FileExtensions))];
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<DocumentFormatDescriptor> Formats { get; }
+    public IReadOnlyList<IDocumentFormat> Formats => _formats;
 
     /// <inheritdoc />
     public NodeheimDocument Create() => new(_registeredSectionTypes);
@@ -56,7 +55,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     /// </remarks>
     public NodeheimDocument? Load(string location, IIssueCollector issues)
     {
-        DocumentFormat format = GetFormat(location);
+        IDocumentFormat format = GetFormat(location);
 
         byte[]? bytes = _storage.Read(location, issues);
         if (bytes is null) return null;
@@ -107,7 +106,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(issues);
 
-        DocumentFormat format = GetFormat(location);
+        IDocumentFormat format = GetFormat(location);
 
         if (document.Models.Count == 0)
             throw new ArgumentException("The document holds no model to save.", nameof(document));
@@ -137,12 +136,12 @@ internal sealed class DocumentRepository : IDocumentRepository
         _storage.Write(location, buffer.ToArray(), issues);
     }
 
-    private DocumentFormat GetFormat(string location)
+    private IDocumentFormat GetFormat(string location)
     {
         string extension = Path.GetExtension(location);
 
         return _formats.FirstOrDefault(format =>
-                format.FileExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+                format.DefaultFileExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
             ?? throw new ArgumentException(
                 $"No document format is registered for the file extension '{extension}'.", nameof(location));
     }

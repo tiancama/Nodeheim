@@ -1,4 +1,5 @@
 ﻿using Nodeheim.Issues;
+using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence;
 
@@ -8,9 +9,9 @@ namespace Nodeheim.Persistence;
 public interface IDocumentRepository
 {
     /// <summary>
-    /// Gets the descriptions of the registered document formats, in the order of registration.
+    /// Gets the registered document formats, in the order of registration.
     /// </summary>
-    IReadOnlyList<DocumentFormatDescriptor> Formats { get; }
+    IReadOnlyList<IDocumentFormat> Formats { get; }
 
     /// <summary>
     /// Creates a new document that holds no model.

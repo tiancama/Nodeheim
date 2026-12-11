@@ -9,7 +9,7 @@ namespace Nodeheim.Persistence;
 /// </summary>
 public sealed class DocumentRepositoryBuilder
 {
-    private readonly List<DocumentFormat> _formats = new();
+    private readonly List<IDocumentFormat> _formats = new();
     private IDocumentStorage? _storage;
     private readonly SectionMapperRegistry _registry = new();
 
@@ -22,7 +22,7 @@ public sealed class DocumentRepositoryBuilder
     /// <exception cref="ArgumentException">
     /// A document format with the same name, compared without regard to case, is already registered.
     /// </exception>
-    public DocumentRepositoryBuilder AddFormat(DocumentFormat format)
+    public DocumentRepositoryBuilder AddFormat(IDocumentFormat format)
     {
         ArgumentNullException.ThrowIfNull(format);
         if (_formats.Exists(f => StringComparer.OrdinalIgnoreCase.Equals(f.Name, format.Name)))

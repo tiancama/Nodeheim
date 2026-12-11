@@ -1,15 +1,29 @@
-﻿using Nodeheim.Persistence.Documents.Adapters;
+﻿using Nodeheim.Persistence.Documents;
+using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence.Json;
 
 /// <summary>
-/// Provides the JSON document format.
+/// Represents the JSON document format.
 /// </summary>
-public static class JsonFormat
+public sealed class JsonFormat : IDocumentFormat
 {
     /// <summary>
-    /// Gets the JSON document format.
+    /// Initializes a new instance of the <see cref="JsonFormat"/> class.
     /// </summary>
-    public static DocumentFormat Value { get; } =
-        new("JSON", [".json"], new JsonDocumentParser(), stream => new JsonDocumentWriter(stream));
+    public JsonFormat()
+    {
+    }
+
+    /// <inheritdoc />
+    public string Name => "JSON";
+
+    /// <inheritdoc />
+    public IReadOnlyList<string> DefaultFileExtensions { get; } = [".json"];
+
+    /// <inheritdoc />
+    public IDocumentParser Parser { get; } = new JsonDocumentParser();
+
+    /// <inheritdoc />
+    public IDocumentWriter CreateWriter(Stream stream) => new JsonDocumentWriter(stream);
 }

@@ -1,14 +1,23 @@
-﻿using Nodeheim.Persistence.Documents.Adapters;
+﻿using Nodeheim.Issues;
+using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence.Files;
 
 /// <summary>
-/// Provides the storage of documents as files.
+/// Represents a storage that reads and writes documents as files.
 /// </summary>
-public static class FileStorage
+public sealed class FileStorage : IDocumentStorage
 {
     /// <summary>
-    /// Gets the storage of documents as files.
+    /// Initializes a new instance of the <see cref="FileStorage"/> class.
     /// </summary>
-    public static IDocumentStorage Value { get; } = new FileDocumentStorage();
+    public FileStorage()
+    {
+    }
+
+    /// <inheritdoc />
+    public byte[]? Read(string location, IIssueCollector issues) => File.ReadAllBytes(location);
+
+    /// <inheritdoc />
+    public void Write(string location, byte[] bytes, IIssueCollector issues) => File.WriteAllBytes(location, bytes);
 }

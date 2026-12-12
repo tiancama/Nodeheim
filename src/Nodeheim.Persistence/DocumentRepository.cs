@@ -12,9 +12,9 @@ internal sealed class DocumentRepository : IDocumentRepository
     private readonly IReadOnlyList<IDocumentFormat> _formats;
     private readonly IDocumentStorage _storage;
     private readonly IReadOnlyList<IRegisteredSectionMapper> _mappers;
-    private readonly Dictionary<SectionType, IRegisteredSectionMapper> _mappersBySectionType;
-    private readonly HashSet<SectionType> _registeredSectionTypes;
-    private readonly HashSet<string> _knownSectionTypes;
+    private readonly Dictionary<SectionKey, IRegisteredSectionMapper> _mappersBySectionKey;
+    private readonly HashSet<SectionKey> _registeredSectionKeys;
+    private readonly HashSet<string> _knownSectionNames;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DocumentRepository"/> class.
@@ -33,10 +33,10 @@ internal sealed class DocumentRepository : IDocumentRepository
         _formats = [.. formats];
         _storage = storage;
         _mappers = [.. sectionMappers.Mappers];
-        _mappersBySectionType = _mappers.ToDictionary(mapper => mapper.SectionType);
-        _registeredSectionTypes = [.. _mappersBySectionType.Keys];
-        _knownSectionTypes = new HashSet<string>(
-            _mappers.Select(mapper => mapper.SectionType.Name),
+        _mappersBySectionKey = _mappers.ToDictionary(mapper => mapper.SectionKey);
+        _registeredSectionKeys = [.. _mappersBySectionKey.Keys];
+        _knownSectionNames = new HashSet<string>(
+            _mappers.Select(mapper => mapper.SectionKey.Name),
             StringComparer.Ordinal);
     }
 
@@ -44,7 +44,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     public IReadOnlyList<IDocumentFormat> Formats => _formats;
 
     /// <inheritdoc />
-    public NodeheimDocument Create() => new(_registeredSectionTypes);
+    public NodeheimDocument Create() => new(_registeredSectionKeys);
 
     /// <inheritdoc />
     public NodeheimDocument? Load(string location, IIssueCollector issues)
@@ -127,31 +127,31 @@ internal sealed class DocumentRepository : IDocumentRepository
         Document? document = DocumentMapper.Read(root, issues);
         if (document is null) return null;
 
-        foreach (string sectionType in document.Sections.Keys)
+        foreach (string sectionName in document.Sections.Keys)
         {
-            if (!_knownSectionTypes.Contains(sectionType))
+            if (!_knownSectionNames.Contains(sectionName))
                 issues.Add(new Issue(EnvelopeIssues.UnknownSection,
-                    $"Unknown section '{sectionType}' is skipped.", $"/sections/{sectionType}"));
+                    $"Unknown section '{sectionName}' is skipped.", $"/sections/{sectionName}"));
         }
 
-        NodeheimDocument loaded = new(_registeredSectionTypes);
+        NodeheimDocument loaded = new(_registeredSectionKeys);
 
         foreach (IRegisteredSectionMapper mapper in _mappers)
         {
-            if (!document.Sections.TryGetValue(mapper.SectionType.Name, out DocumentSection? section))
+            if (!document.Sections.TryGetValue(mapper.SectionKey.Name, out Section? section))
             {
                 continue;
             }
 
             cancellationToken.ThrowIfCancellationRequested();
             object? model = mapper.Read(section,
-                new SectionIssues(mapper.SectionType, section.Content, issues));
+                new SectionIssues(mapper.SectionKey, section.Content, issues));
 
             // Provisional until the memento keeps the sections of a mapper that fails.
             if (model is null)
                 return null;
 
-            loaded.Set(mapper.SectionType, model);
+            loaded.Set(mapper.SectionKey, model);
         }
 
         return loaded;
@@ -171,11 +171,11 @@ internal sealed class DocumentRepository : IDocumentRepository
         if (document.Models.Count == 0)
             throw new ArgumentException("The document holds no model to save.", nameof(document));
 
-        foreach (SectionType sectionType in document.Models.Keys)
+        foreach (SectionKey sectionKey in document.Models.Keys)
         {
-            if (!_mappersBySectionType.ContainsKey(sectionType))
+            if (!_mappersBySectionKey.ContainsKey(sectionKey))
                 throw new ArgumentException(
-                    $"The document holds a model of section type '{sectionType.Name}', which has no section mapper here.",
+                    $"The document holds a model of section key '{sectionKey.Name}', which has no section mapper here.",
                     nameof(document));
         }
     }
@@ -185,22 +185,22 @@ internal sealed class DocumentRepository : IDocumentRepository
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
-        foreach ((SectionType sectionType, object model) in document.Models)
+        List<(string SectionName, ContentVersion ContentVersion, TreeElement Content)> sections = [];
+        foreach ((SectionKey sectionKey, object model) in document.Models)
         {
-            IRegisteredSectionMapper mapper = _mappersBySectionType[sectionType];
+            IRegisteredSectionMapper mapper = _mappersBySectionKey[sectionKey];
             cancellationToken.ThrowIfCancellationRequested();
             TreeElement content = mapper.Write(model);
             if (content is null || content.IsStandIn)
                 throw new InvalidOperationException(
-                    $"Section '{mapper.SectionType.Name}': the mapper returned no content or an unresolved repetition.");
+                    $"Section '{mapper.SectionKey.Name}': the mapper returned no content or an unresolved repetition.");
 
             if (DocumentMapper.ContentLevel - 1 + content.Levels > TreeElement.MaxLevels)
                 throw new InvalidOperationException(
-                    $"Section '{mapper.SectionType.Name}': the mapper returned content with more than "
+                    $"Section '{mapper.SectionKey.Name}': the mapper returned content with more than "
                     + $"{TreeElement.MaxLevels - DocumentMapper.ContentLevel + 1} levels.");
 
-            sections.Add((mapper.SectionType.Name, mapper.ContentVersion, content));
+            sections.Add((mapper.SectionKey.Name, mapper.ContentVersion, content));
         }
 
         using MemoryStream buffer = new();

@@ -11,4 +11,4 @@
 /// <param name="Content">
 /// The content, or <see langword="null"/> if <c>content</c> is missing or occurs more than once.
 /// </param>
-public sealed record DocumentSection(string? ContentVersion, TreeElement? Content);
+public sealed record Section(string? ContentVersion, TreeElement? Content);

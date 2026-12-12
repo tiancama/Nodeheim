@@ -8,7 +8,7 @@ namespace Nodeheim.Persistence;
 internal static class EnvelopeIssues
 {
     /// <summary>
-    /// Represents the discrepancy that a document contains a section of an unknown section type.
+    /// Represents the discrepancy that a document contains a section of an unknown section name.
     /// </summary>
     /// <remarks>
     /// The section is skipped; the rest of the document is still loaded.

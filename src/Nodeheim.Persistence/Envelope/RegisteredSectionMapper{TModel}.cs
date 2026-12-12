@@ -14,29 +14,29 @@ internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
     public RegisteredSectionMapper(ISectionMapper<TModel> mapper)
     {
         _mapper = mapper;
-        SectionType = mapper.SectionType;
+        SectionKey = mapper.SectionKey;
         ContentVersion = mapper.ContentVersion;
     }
 
-    public SectionType SectionType { get; }
+    public SectionKey SectionKey { get; }
 
     public ContentVersion ContentVersion { get; }
 
-    public object? Read(DocumentSection section, SectionIssues issues)
+    public object? Read(Section section, SectionIssues issues)
     {
         TModel? model = _mapper.Read(section, issues);
 
         if (model is null && !issues.HasRejection)
             throw new InvalidOperationException(
-                $"Section '{SectionType.Name}': the mapper returned no model without reporting a rejection.");
+                $"Section '{SectionKey.Name}': the mapper returned no model without reporting a rejection.");
 
         if (model is not null && issues.HasRejection)
             throw new InvalidOperationException(
-                $"Section '{SectionType.Name}': the mapper returned a model after reporting a rejection.");
+                $"Section '{SectionKey.Name}': the mapper returned a model after reporting a rejection.");
 
         if (model is not null && section.Content is null)
             throw new InvalidOperationException(
-                $"Section '{SectionType.Name}': the mapper returned a model for a section without content.");
+                $"Section '{SectionKey.Name}': the mapper returned a model for a section without content.");
 
         return model;
     }
@@ -47,7 +47,7 @@ internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
 
         if (model is not TModel typedModel)
             throw new ArgumentException(
-                $"Section '{SectionType.Name}': the model is of type '{model.GetType()}', not '{typeof(TModel)}'.",
+                $"Section '{SectionKey.Name}': the model is of type '{model.GetType()}', not '{typeof(TModel)}'.",
                 nameof(model));
 
         return _mapper.Write(typedModel);

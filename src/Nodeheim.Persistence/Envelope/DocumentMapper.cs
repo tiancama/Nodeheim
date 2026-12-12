@@ -11,8 +11,7 @@ internal static class DocumentMapper
     internal const string StateIdName = "stateId";
 
     /// <summary>
-    /// The level on which the content of a section lies: below the root element, <c>sections</c>, and the section
-    /// type.
+    /// The level on which the content of a section lies: below the root element, <c>sections</c>, and the section.
     /// </summary>
     internal const int ContentLevel = 4;
 
@@ -41,7 +40,7 @@ internal static class DocumentMapper
     /// <see langword="null"/> comes with exactly one rejection and no other issue in <paramref name="issues"/>:
     /// <see cref="FormatIssues.NotNodeheimDocument"/>, <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or
     /// <see cref="EnvelopeIssues.InvalidStructure"/>. A returned document may come with
-    /// <see cref="EnvelopeIssues.UnexpectedChild"/> discrepancies. Section types, content versions, and the content
+    /// <see cref="EnvelopeIssues.UnexpectedChild"/> discrepancies. Section names, content versions, and the content
     /// of the sections are not checked; that is up to the owner of each section.
     /// </para>
     /// <para>
@@ -49,7 +48,7 @@ internal static class DocumentMapper
     /// <c>nodeheimFormat</c>, <c>stateId</c>, and <c>sections</c>, and no other children. The text of
     /// <c>nodeheimFormat</c> is <c>0.2</c>; it is checked right after the name of the root element, because another
     /// format version may structure the document differently. <c>stateId</c> is a leaf with any text.
-    /// <c>sections</c> has at least one child; the name of each child is its section type, and each section type
+    /// <c>sections</c> has at least one child; the name of each child is its section name, and each section name
     /// occurs only once, checked before any section is read. Of a section, <c>contentVersion</c> and
     /// <c>content</c> are passed on; each is <see langword="null"/> if it is missing or occurs more than once, and
     /// <c>contentVersion</c> also if it is a branch. Every other child of a section is left out and reported as
@@ -100,17 +99,17 @@ internal static class DocumentMapper
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'sections' has no sections.", "/sections");
 
-        HashSet<string> sectionTypes = new(StringComparer.Ordinal);
+        HashSet<string> sectionNames = new(StringComparer.Ordinal);
         foreach (TreeElement sectionEntry in sectionsEntry.Children)
         {
-            if (!sectionTypes.Add(sectionEntry.Name))
+            if (!sectionNames.Add(sectionEntry.Name))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: section '{sectionEntry.Name}' occurs more than once.",
                     $"/sections/{sectionEntry.Name}");
         }
 
         // No rejection follows from here on, so every rejection comes before any discrepancy.
-        Dictionary<string, DocumentSection> sections = new(StringComparer.Ordinal);
+        Dictionary<string, Section> sections = new(StringComparer.Ordinal);
 
         foreach (TreeElement sectionEntry in sectionsEntry.Children)
         {
@@ -122,7 +121,7 @@ internal static class DocumentMapper
             string? contentVersion = sectionEntry.GetValue(ContentVersionName);
             TreeElement? content = sectionEntry.GetElement(ContentName);
 
-            sections.Add(name, new DocumentSection(contentVersion, content));
+            sections.Add(name, new Section(contentVersion, content));
         }
 
         return new Document(stateId, sections);
@@ -133,22 +132,22 @@ internal static class DocumentMapper
     /// </summary>
     /// <param name="writer">The writer that receives the document.</param>
     /// <param name="sections">
-    /// The sections, each with its section type, content version, and content; at least one, each with a
-    /// different section type.
+    /// The sections, each with its section name, content version, and content; at least one, each with a
+    /// different section name.
     /// </param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="writer"/> or <paramref name="sections"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="sections"/> is empty or contains a section type more than once.
+    /// <paramref name="sections"/> is empty or contains a section name more than once.
     /// </exception>
     /// <remarks>
-    /// Format contract: Sections are written in ordinal order of their section type. The state ID is a hash of
+    /// Format contract: Sections are written in ordinal order of their section name. The state ID is a hash of
     /// the document without the state ID. The document is built once as a tree without the state ID, whose hash
     /// yields the state ID; the tree with the state ID is then written to <paramref name="writer"/>.
     /// </remarks>
     public static void Write(IDocumentWriter writer,
-        IReadOnlyList<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections)
+        IReadOnlyList<(string SectionName, ContentVersion ContentVersion, TreeElement Content)> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(sections);
@@ -156,20 +155,20 @@ internal static class DocumentMapper
         if (sections.Count == 0)
             throw new ArgumentException("At least one section is required.", nameof(sections));
 
-        (string SectionType, ContentVersion ContentVersion, TreeElement Content)[] ordered = sections
-            .OrderBy(section => section.SectionType, StringComparer.Ordinal)
+        (string SectionName, ContentVersion ContentVersion, TreeElement Content)[] ordered = sections
+            .OrderBy(section => section.SectionName, StringComparer.Ordinal)
             .ToArray();
 
         for (int i = 1; i < ordered.Length; i++)
         {
-            if (ordered[i].SectionType == ordered[i - 1].SectionType)
+            if (ordered[i].SectionName == ordered[i - 1].SectionName)
                 throw new ArgumentException(
-                    $"The section type '{ordered[i].SectionType}' occurs more than once.", nameof(sections));
+                    $"The section name '{ordered[i].SectionName}' occurs more than once.", nameof(sections));
         }
 
         TreeElement format = TreeElement.Leaf(FormatName, SupportedFormat);
         TreeElement sectionsEntry = TreeElement.Branch(SectionsName, ordered
-            .Select(section => TreeElement.Branch(section.SectionType,
+            .Select(section => TreeElement.Branch(section.SectionName,
                 TreeElement.Leaf(ContentVersionName, section.ContentVersion.ToString()),
                 section.Content.WithName(ContentName)))
             .ToArray());

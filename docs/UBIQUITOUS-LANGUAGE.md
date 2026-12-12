@@ -31,13 +31,14 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `document` | stored unit of `envelope` and `section`s |
-| `NodeheimDocument` | a `document` as applications see it, loaded or new (`IDocumentRepository.Create`); holds the live model of every registered `section type`, keyed by `section type` · `ADR-0005` |
+| `NodeheimDocument` | a `document` as applications see it, loaded or new (`IDocumentRepository.Create`); holds the live model of every registered `section key`, keyed by `section key` · `ADR-0005` |
 | `envelope` | structure of a `document` up to and including the `section` level: `document header`, `sections`, and per `section` its `contentVersion` and `content`; read and written by the `application service`, never by an `owner` |
 | `document header` | the part of the `envelope` that identifies the `document`: `nodeheimFormat`, `stateId` |
-| `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `DocumentSection` |
-| `section type` | `name` of a `section`, for example `engine.graph`: the owner name, `.`, and a name without `.`; key type `SectionType<TModel>` |
-| `local name` | the part of a `section type` after its last `.`, for example `graph` in `engine.graph` |
-| `owner` | responsible for a `section`; defines the structure and meaning of its `content`, sets the prefix of the `section type`. An `owner` can have several `section`s. Identified by its name |
+| `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `Section` |
+| `section name` | `name` of a `section` in the `document`, for example `engine.graph`: the owner name, `.`, and the `local name`; unique within a `document` |
+| `section key` | identifies a `section` in code and carries the type of its model; type `SectionKey<TModel>`; its `Name` is the `section name` |
+| `local name` | the part of a `section name` after its last `.`, for example `graph` in `engine.graph` |
+| `owner` | responsible for a `section`; defines the structure and meaning of its `content`, sets the prefix of the `section name`. An `owner` can have several `section`s. Identified by its name |
 | `section mapper` | port of an `owner` that turns one `section` into a model and back; type `ISectionMapper<TModel>` |
 | `engine` | `owner` of the engine itself (`engine.graph`); all other `owner`s belong to applications or mods |
 | `format version` / `content version` | `nodeheimFormat`: `envelope` and `document tree` / only the `content` of a `section` |
@@ -85,7 +86,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `issue` | anything a stage reports; type `Issue` |
-| `issue code` | identifies an `issue`; form `<place>:<code>`, for example `engine.graph:invalidItem`. A place with a dot is the `section type` of an `owner`; a place without a dot belongs to the engine (`format`, `document`). Compared ordinally; the form is not validated |
+| `issue code` | identifies an `issue`; form `<place>:<code>`, for example `engine.graph:invalidItem`. A place with a dot is the `section name` of a `section`; a place without a dot belongs to the engine (`format`, `document`). Compared ordinally; the form is not validated |
 | `rejection` | data not accepted because of its content, including syntax errors; `Issue` with `Kind = Rejection` |
 | `discrepancy` | deviation while loading that does not prevent loading, for example an invalid item or an unknown `section`; always reported. Counterpart of `rejection` |
 | `finding` | `rejection` or `discrepancy` |
@@ -96,5 +97,5 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 
 ## Language rules
 
-- "reference", "node", "type", "format" and "element" never alone: object reference; `Node` / XML node / JSON node; `section type` / C# type; `document format` / `format version`; `tree element` / XML element / array element.
+- "reference", "node", "type", "format" and "element" never alone: object reference; `Node` / XML node / JSON node; C# type; `document format` / `format version`; `tree element` / XML element / array element.
 - `Edge` is not a term in use. Avoid `Entity` (DDD collision).

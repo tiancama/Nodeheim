@@ -6,7 +6,7 @@
 /// <remarks>
 /// An owner is checked together with all its section mappers and taken over only if every check passes, so that a
 /// conflict surfaces at startup and a rejected owner leaves nothing behind. An owner name is a valid tree element
-/// name and is registered at most once, with at least one section mapper. A section type belongs to at most one
+/// name and is registered at most once, with at least one section mapper. A section name belongs to at most one
 /// section mapper, is a valid tree element name, and its owner part, the name up to its last dot, equals the name of
 /// its owner.
 /// </remarks>
@@ -14,7 +14,7 @@ internal sealed class SectionMapperRegistry
 {
     private readonly List<IRegisteredSectionMapper> _mappers = new();
     private readonly HashSet<string> _ownerNames = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _sectionTypes = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _sectionNames = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Gets the registered section mappers, in the order of registration, each as the wrapper created at
@@ -30,7 +30,7 @@ internal sealed class SectionMapperRegistry
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="owner"/> is not a valid tree element name or is already registered;
-    /// <paramref name="mappers"/> is empty; or a section type is not a valid tree element name, its owner part is not
+    /// <paramref name="mappers"/> is empty; or a section name is not a valid tree element name, its owner part is not
     /// <paramref name="owner"/>, or it is already registered or occurs twice in <paramref name="mappers"/>.
     /// </exception>
     internal void Add(string owner, IReadOnlyList<IRegisteredSectionMapper> mappers)
@@ -44,32 +44,32 @@ internal sealed class SectionMapperRegistry
         if (mappers.Count == 0)
             throw new ArgumentException($"Owner '{owner}': it registers no section mapper.", nameof(owner));
 
-        HashSet<string> sectionTypes = new(StringComparer.Ordinal);
+        HashSet<string> sectionNames = new(StringComparer.Ordinal);
         foreach (IRegisteredSectionMapper mapper in mappers)
         {
-            string sectionType = mapper.SectionType.Name;
+            string sectionName = mapper.SectionKey.Name;
 
-            if (!TreeElement.IsValidName(sectionType))
-                throw Conflict(owner, sectionType, "it is not a valid entry name", nameof(mappers));
+            if (!TreeElement.IsValidName(sectionName))
+                throw Conflict(owner, sectionName, "it is not a valid entry name", nameof(mappers));
 
-            if (!string.Equals(OwnerPart(sectionType), owner, StringComparison.Ordinal))
-                throw Conflict(owner, sectionType, "its owner part is not the owner name", nameof(mappers));
+            if (!string.Equals(OwnerPart(sectionName), owner, StringComparison.Ordinal))
+                throw Conflict(owner, sectionName, "its owner part is not the owner name", nameof(mappers));
 
-            if (_sectionTypes.Contains(sectionType) || !sectionTypes.Add(sectionType))
-                throw Conflict(owner, sectionType, "it is already registered", nameof(mappers));
+            if (_sectionNames.Contains(sectionName) || !sectionNames.Add(sectionName))
+                throw Conflict(owner, sectionName, "it is already registered", nameof(mappers));
         }
 
         _ownerNames.Add(owner);
-        _sectionTypes.UnionWith(sectionTypes);
+        _sectionNames.UnionWith(sectionNames);
         _mappers.AddRange(mappers);
     }
 
-    private static string? OwnerPart(string sectionType)
+    private static string? OwnerPart(string sectionName)
     {
-        int lastDot = sectionType.LastIndexOf('.');
-        return lastDot < 0 ? null : sectionType[..lastDot];
+        int lastDot = sectionName.LastIndexOf('.');
+        return lastDot < 0 ? null : sectionName[..lastDot];
     }
 
-    private static ArgumentException Conflict(string owner, string sectionType, string reason, string paramName) =>
-        new($"Owner '{owner}', section type '{sectionType}': {reason}.", paramName);
+    private static ArgumentException Conflict(string owner, string sectionName, string reason, string paramName) =>
+        new($"Owner '{owner}', section name '{sectionName}': {reason}.", paramName);
 }

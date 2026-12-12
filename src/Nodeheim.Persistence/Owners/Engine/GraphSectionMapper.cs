@@ -11,11 +11,11 @@ namespace Nodeheim.Persistence;
 /// </remarks>
 internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 {
-    public SectionType<Graph> SectionType => EngineOwner.Graph;
+    public SectionKey<Graph> SectionKey => EngineOwner.Graph;
 
     public ContentVersion ContentVersion => new(0, 2);
 
-    public Graph? Read(DocumentSection section, SectionIssues issues)
+    public Graph? Read(Section section, SectionIssues issues)
     {
         ArgumentNullException.ThrowIfNull(issues);
 

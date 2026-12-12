@@ -1,22 +1,22 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents a section type whose section is mapped to a model of type <typeparamref name="TModel"/>.
+/// Represents a section key whose section is mapped to a model of type <typeparamref name="TModel"/>.
 /// </summary>
 /// <typeparam name="TModel">The type of the model.</typeparam>
-public sealed class SectionType<TModel> : SectionType
+public sealed class SectionKey<TModel> : SectionKey
     where TModel : class
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="SectionType{TModel}"/> class.
+    /// Initializes a new instance of the <see cref="SectionKey{TModel}"/> class.
     /// </summary>
     /// <param name="ownerName">The name of the owner.</param>
-    /// <param name="localName">The local name of the section type: its part after the owner name and the dot.</param>
+    /// <param name="localName">The local name: the part of the section name after the owner name and the dot.</param>
     /// <exception cref="ArgumentException">
     /// <paramref name="ownerName"/> is not a valid name, or <paramref name="localName"/> is not a valid name or
     /// contains a <c>.</c>.
     /// </exception>
-    public SectionType(string ownerName, string localName)
+    public SectionKey(string ownerName, string localName)
         : base(ownerName + "." + localName)
     {
         if (!TreeElement.IsValidName(ownerName))

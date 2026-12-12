@@ -10,17 +10,17 @@ namespace Nodeheim.Persistence;
 /// </remarks>
 internal sealed class Document
 {
-    public Document(string stateId, IReadOnlyDictionary<string, DocumentSection> sections)
+    public Document(string stateId, IReadOnlyDictionary<string, Section> sections)
     {
         ArgumentNullException.ThrowIfNull(stateId);
         ArgumentNullException.ThrowIfNull(sections);
 
         StateId = stateId;
-        Sections = new ReadOnlyDictionary<string, DocumentSection>(
-            new Dictionary<string, DocumentSection>(sections, StringComparer.Ordinal));
+        Sections = new ReadOnlyDictionary<string, Section>(
+            new Dictionary<string, Section>(sections, StringComparer.Ordinal));
     }
 
     public string StateId { get; }
 
-    public IReadOnlyDictionary<string, DocumentSection> Sections { get; }
+    public IReadOnlyDictionary<string, Section> Sections { get; }
 }

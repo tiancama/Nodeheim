@@ -25,7 +25,7 @@ public interface IDocumentRepository
     /// </summary>
     /// <returns>The new document.</returns>
     /// <remarks>
-    /// Models are attached with <see cref="NodeheimDocument.Set{TModel}(SectionType{TModel}, TModel)"/>.
+    /// Models are attached with <see cref="NodeheimDocument.Set{TModel}(SectionKey{TModel}, TModel)"/>.
     /// </remarks>
     NodeheimDocument Create();
 
@@ -49,8 +49,8 @@ public interface IDocumentRepository
     /// <paramref name="location"/> is ignored. If exactly one registered document format recognizes the content, its
     /// parser reads it; if none does, the result is <see langword="null"/> with a rejection; if more than one does,
     /// an exception is thrown. Sections
-    /// of an unknown section type are skipped and reported as discrepancies. Each section of a registered section
-    /// type that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with a rejection
+    /// of an unknown section name are skipped and reported as discrepancies. Each section of a registered section
+    /// key that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with a rejection
     /// in <paramref name="issues"/>; a document never does.
     /// </remarks>
     NodeheimDocument? Load(string location, IIssueCollector issues);
@@ -95,7 +95,7 @@ public interface IDocumentRepository
     /// </exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="format"/> is not one of the objects in <see cref="Formats"/>, even if it equals one of them;
-    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section type
+    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section key
     /// that has no section mapper in this repository. Nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
@@ -104,9 +104,9 @@ public interface IDocumentRepository
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <remarks>
-    /// Each model that <paramref name="document"/> holds contributes its section; a section type whose model was
+    /// Each model that <paramref name="document"/> holds contributes its section; a section key whose model was
     /// neither read from the file nor attached with
-    /// <see cref="NodeheimDocument.Set{TModel}(SectionType{TModel}, TModel)"/> is not saved. The document
+    /// <see cref="NodeheimDocument.Set{TModel}(SectionKey{TModel}, TModel)"/> is not saved. The document
     /// replaces the document stored there.
     /// </remarks>
     void Save(string location, NodeheimDocument document, IDocumentFormat format);
@@ -127,7 +127,7 @@ public interface IDocumentRepository
     /// </exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="format"/> is not one of the objects in <see cref="Formats"/>, even if it equals one of them;
-    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section type
+    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section key
     /// that has no section mapper in this repository. Thrown at the call; nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">

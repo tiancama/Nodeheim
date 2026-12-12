@@ -61,11 +61,11 @@ public sealed class DocumentRepositoryBuilder
     /// </exception>
     /// <exception cref="ArgumentException">
     /// The name of <paramref name="owner"/> is not a valid tree element name or is already registered;
-    /// <paramref name="owner"/> adds no section mapper; or the section type of a section mapper it adds is not a
+    /// <paramref name="owner"/> adds no section mapper; or the section name of a section mapper it adds is not a
     /// valid tree element name, has an owner part (its name up to the last dot) other than the name of
     /// <paramref name="owner"/>, or is already registered or added twice by <paramref name="owner"/>.
     /// </exception>
-    public DocumentRepositoryBuilder AddOwner(IOwner owner)
+    public DocumentRepositoryBuilder AddOwner(ISectionOwner owner)
     {
         ArgumentNullException.ThrowIfNull(owner);
         string name = owner.Name;

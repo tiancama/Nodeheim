@@ -6,99 +6,99 @@ namespace Nodeheim.Persistence;
 /// Represents a document as the application holds it between loading and saving.
 /// </summary>
 /// <remarks>
-/// The models are live instances, at most one per registered section type: one read from the file, or one attached
-/// with <see cref="Set{TModel}(SectionType{TModel}, TModel)"/>. Changes are made to the models themselves and are
-/// written when the document is saved. <see cref="Set{TModel}(SectionType{TModel}, TModel)"/> attaches or replaces a
+/// The models are live instances, at most one per registered section key: one read from the file, or one attached
+/// with <see cref="Set{TModel}(SectionKey{TModel}, TModel)"/>. Changes are made to the models themselves and are
+/// written when the document is saved. <see cref="Set{TModel}(SectionKey{TModel}, TModel)"/> attaches or replaces a
 /// model; the document holds the given instance, not a copy, and writes it when saved.
 /// </remarks>
 public sealed class NodeheimDocument
 {
-    private readonly IReadOnlySet<SectionType> _registeredSectionTypes;
-    private readonly Dictionary<SectionType, object> _models = new();
+    private readonly IReadOnlySet<SectionKey> _registeredSectionKeys;
+    private readonly Dictionary<SectionKey, object> _models = new();
 
-    internal NodeheimDocument(IReadOnlySet<SectionType> registeredSectionTypes)
+    internal NodeheimDocument(IReadOnlySet<SectionKey> registeredSectionKeys)
     {
-        _registeredSectionTypes = registeredSectionTypes;
+        _registeredSectionKeys = registeredSectionKeys;
     }
 
     /// <summary>
-    /// Gets the held models by their section type.
+    /// Gets the held models by their section key.
     /// </summary>
-    internal IReadOnlyDictionary<SectionType, object> Models => _models;
+    internal IReadOnlyDictionary<SectionKey, object> Models => _models;
 
     /// <summary>
-    /// Gets the model of the specified section type.
+    /// Gets the model of the specified section key.
     /// </summary>
     /// <typeparam name="TModel">The type of the model.</typeparam>
-    /// <param name="sectionType">The section type whose model to get.</param>
+    /// <param name="sectionKey">The section key whose model to get.</param>
     /// <returns>The model.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="sectionType"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="sectionKey"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="sectionType"/> is not registered, or the document holds no model of it.
+    /// <paramref name="sectionKey"/> is not registered, or the document holds no model of it.
     /// </exception>
-    public TModel Get<TModel>(SectionType<TModel> sectionType)
+    public TModel Get<TModel>(SectionKey<TModel> sectionKey)
         where TModel : class
     {
-        if (!TryGet(sectionType, out TModel? model))
-            throw new InvalidOperationException($"The document holds no model of section type '{sectionType.Name}'.");
+        if (!TryGet(sectionKey, out TModel? model))
+            throw new InvalidOperationException($"The document holds no model of section key '{sectionKey.Name}'.");
 
         return model;
     }
 
     /// <summary>
-    /// Tries to get the model of the specified section type.
+    /// Tries to get the model of the specified section key.
     /// </summary>
     /// <typeparam name="TModel">The type of the model.</typeparam>
-    /// <param name="sectionType">The section type whose model to get.</param>
+    /// <param name="sectionKey">The section key whose model to get.</param>
     /// <param name="model">The model, if one is available; otherwise, <see langword="null"/>.</param>
     /// <returns><see langword="true"/> if a model is available; otherwise, <see langword="false"/>.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="sectionType"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="sectionKey"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="sectionType"/> is not registered.
+    /// <paramref name="sectionKey"/> is not registered.
     /// </exception>
-    public bool TryGet<TModel>(SectionType<TModel> sectionType, [NotNullWhen(true)] out TModel? model)
+    public bool TryGet<TModel>(SectionKey<TModel> sectionKey, [NotNullWhen(true)] out TModel? model)
         where TModel : class
     {
-        ArgumentNullException.ThrowIfNull(sectionType);
-        ThrowIfNotRegistered(sectionType);
+        ArgumentNullException.ThrowIfNull(sectionKey);
+        ThrowIfNotRegistered(sectionKey);
 
-        model = _models.TryGetValue(sectionType, out object? held) ? (TModel)held : null;
+        model = _models.TryGetValue(sectionKey, out object? held) ? (TModel)held : null;
         return model is not null;
     }
 
     /// <summary>
-    /// Replaces the model of the specified section type.
+    /// Replaces the model of the specified section key.
     /// </summary>
     /// <typeparam name="TModel">The type of the model.</typeparam>
-    /// <param name="sectionType">The section type whose model to replace.</param>
+    /// <param name="sectionKey">The section key whose model to replace.</param>
     /// <param name="model">The model that replaces the current one.</param>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="sectionType"/> or <paramref name="model"/> is <see langword="null"/>.
+    /// <paramref name="sectionKey"/> or <paramref name="model"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="sectionType"/> is not registered.
+    /// <paramref name="sectionKey"/> is not registered.
     /// </exception>
-    public void Set<TModel>(SectionType<TModel> sectionType, TModel model)
+    public void Set<TModel>(SectionKey<TModel> sectionKey, TModel model)
         where TModel : class
     {
-        ArgumentNullException.ThrowIfNull(sectionType);
+        ArgumentNullException.ThrowIfNull(sectionKey);
         ArgumentNullException.ThrowIfNull(model);
-        ThrowIfNotRegistered(sectionType);
+        ThrowIfNotRegistered(sectionKey);
 
-        _models[sectionType] = model;
+        _models[sectionKey] = model;
     }
 
-    internal void Set(SectionType sectionType, object model)
+    internal void Set(SectionKey sectionKey, object model)
     {
-        ArgumentNullException.ThrowIfNull(sectionType);
+        ArgumentNullException.ThrowIfNull(sectionKey);
         ArgumentNullException.ThrowIfNull(model);
 
-        _models[sectionType] = model;
+        _models[sectionKey] = model;
     }
 
-    private void ThrowIfNotRegistered(SectionType sectionType)
+    private void ThrowIfNotRegistered(SectionKey sectionKey)
     {
-        if (!_registeredSectionTypes.Contains(sectionType))
-            throw new InvalidOperationException($"The section type '{sectionType.Name}' is not registered.");
+        if (!_registeredSectionKeys.Contains(sectionKey))
+            throw new InvalidOperationException($"The section key '{sectionKey.Name}' is not registered.");
     }
 }

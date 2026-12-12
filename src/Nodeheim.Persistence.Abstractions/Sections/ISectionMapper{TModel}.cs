@@ -12,9 +12,9 @@ public interface ISectionMapper<TModel>
     where TModel : class
 {
     /// <summary>
-    /// Gets the section type that this mapper maps.
+    /// Gets the section key that this mapper maps.
     /// </summary>
-    SectionType<TModel> SectionType { get; }
+    SectionKey<TModel> SectionKey { get; }
 
     /// <summary>
     /// Gets the content version that this mapper writes.
@@ -24,7 +24,7 @@ public interface ISectionMapper<TModel>
     /// <summary>
     /// Reads the model from the section.
     /// </summary>
-    /// <param name="section">The section of <see cref="SectionType"/> found in the document.</param>
+    /// <param name="section">The section of <see cref="SectionKey"/> found in the document.</param>
     /// <param name="issues">The receiver of the issues of reading, each naming the affected element.</param>
     /// <returns>
     /// The model, possibly partial; or <see langword="null"/> if the section is rejected.
@@ -36,16 +36,16 @@ public interface ISectionMapper<TModel>
     /// <para>
     /// The mapper reports issues only through <paramref name="issues"/>, with codes of the owner. It returns a
     /// model only if it reported no rejection, and <see langword="null"/> only if it reported at least one
-    /// rejection. Any other result causes an <see cref="InvalidOperationException"/> that names the section type.
+    /// rejection. Any other result causes an <see cref="InvalidOperationException"/> that gives the section name.
     /// </para>
     /// <para>
-    /// <see cref="DocumentSection.Content"/> of <paramref name="section"/> may be <see langword="null"/>, as
-    /// described there; the mapper then rejects the section. <see cref="DocumentSection.ContentVersion"/> may be
+    /// <see cref="Section.Content"/> of <paramref name="section"/> may be <see langword="null"/>, as
+    /// described there; the mapper then rejects the section. <see cref="Section.ContentVersion"/> may be
     /// <see langword="null"/> or any text; it is information for the owner, which decides how to read the content,
     /// for example by ignoring it or by reading each version differently.
     /// </para>
     /// </remarks>
-    TModel? Read(DocumentSection section, SectionIssues issues);
+    TModel? Read(Section section, SectionIssues issues);
 
     /// <summary>
     /// Writes the model as the content of its section.

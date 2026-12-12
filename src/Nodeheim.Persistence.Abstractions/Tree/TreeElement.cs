@@ -15,7 +15,7 @@ public sealed class TreeElement
     /// </summary>
     /// <remarks>
     /// The content of a section lies on level 4 of a document, below the root element, <c>sections</c>, and the
-    /// section type, so 3 + <see cref="Levels"/> of the content must not exceed <see cref="MaxLevels"/>.
+    /// section, so 3 + <see cref="Levels"/> of the content must not exceed <see cref="MaxLevels"/>.
     /// </remarks>
     public const int MaxLevels = 32;
 

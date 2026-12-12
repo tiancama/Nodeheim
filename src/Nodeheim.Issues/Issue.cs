@@ -32,7 +32,7 @@ public sealed record Issue
     /// <c>engine.graph:invalidItem</c> or <c>format:invalidSyntax</c>.
     /// </summary>
     /// <remarks>
-    /// A place with a dot is the section type of an owner; a place without a dot belongs to the engine, such as
+    /// A place with a dot is the section name of a section; a place without a dot belongs to the engine, such as
     /// <c>format</c> or <c>document</c>. Codes are compared ordinally.
     /// </remarks>
     public string Code { get; }

@@ -8,18 +8,18 @@ namespace Nodeheim.Persistence;
 /// </summary>
 public sealed class SectionIssues
 {
-    private readonly SectionType _sectionType;
+    private readonly SectionKey _sectionKey;
     private readonly TreeElement? _content;
     private readonly IIssueCollector _issues;
     private bool _hasRejection;
     private Dictionary<TreeElement, IndexEntry>? _index;
 
-    internal SectionIssues(SectionType sectionType, TreeElement? content, IIssueCollector issues)
+    internal SectionIssues(SectionKey sectionKey, TreeElement? content, IIssueCollector issues)
     {
-        ArgumentNullException.ThrowIfNull(sectionType);
+        ArgumentNullException.ThrowIfNull(sectionKey);
         ArgumentNullException.ThrowIfNull(issues);
 
-        _sectionType = sectionType;
+        _sectionKey = sectionKey;
         _content = content;
         _issues = issues;
     }
@@ -50,19 +50,19 @@ public sealed class SectionIssues
     /// </summary>
     /// <param name="definition">The definition that supplies the code and the kind.</param>
     /// <param name="message">A description of the issue for developers and logs.</param>
-    /// <param name="at">The affected element: the content of the section or an element within it.</param>
+    /// <param name="element">The affected element: the content of the section or an element within it.</param>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="definition"/>, <paramref name="message"/>, or <paramref name="at"/> is
+    /// <paramref name="definition"/>, <paramref name="message"/>, or <paramref name="element"/> is
     /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// The section has no content, or <paramref name="at"/> is not an element of its content.
+    /// The section has no content, or <paramref name="element"/> is not an element of its content.
     /// </exception>
-    public void Add(IssueDefinition definition, string message, TreeElement at)
+    public void Add(IssueDefinition definition, string message, TreeElement element)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(message);
-        ArgumentNullException.ThrowIfNull(at);
+        ArgumentNullException.ThrowIfNull(element);
 
         if (_content is null)
             throw NotInContent();
@@ -70,7 +70,7 @@ public sealed class SectionIssues
         _index ??= BuildIndex(_content);
 
         List<string> segments = [];
-        TreeElement current = at;
+        TreeElement current = element;
         for (int step = 0; ; step++)
         {
             if (step > TreeElement.MaxLevels || !_index.TryGetValue(current, out IndexEntry entry))
@@ -136,9 +136,9 @@ public sealed class SectionIssues
     }
 
     private InvalidOperationException NotInContent() =>
-        new($"The element is not part of the content of section '{_sectionType.Name}'.");
+        new($"The element is not part of the content of section '{_sectionKey.Name}'.");
 
-    private string SectionPath() => $"/sections/{_sectionType.Name}";
+    private string SectionPath() => $"/sections/{_sectionKey.Name}";
 
     private void Report(IssueDefinition definition, string message, string path)
     {

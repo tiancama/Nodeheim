@@ -10,7 +10,7 @@ public interface IMapperRegistration
     /// </summary>
     /// <remarks>
     /// The section mapper is collected, not yet registered. It is checked when the owner is added, together with
-    /// the other section mappers of the owner: its section type must be a valid name, its owner part (the name up
+    /// the other section mappers of the owner: its section name must be a valid name, its owner part (the name up
     /// to the last dot) must equal the name of the owner, and it must be neither already registered nor added
     /// twice by the owner. If a check fails, the owner is rejected and none of its section mappers is registered.
     /// </remarks>

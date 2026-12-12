@@ -55,14 +55,14 @@ internal sealed class XmlDocumentWriter : IDocumentWriter
     public void Name(string name) => _protocol.Name(name);
 
     /// <inheritdoc />
-    public void Text(string text)
+    public void Value(string value)
     {
-        string name = _protocol.Text();
+        string name = _protocol.Value();
         _xml.WriteStartElement(name, XmlNamespaces.Nodeheim);
 
         // An empty string counts as content for XmlWriter and would give <x></x> instead of <x />.
-        if (text.Length > 0)
-            _xml.WriteString(text);
+        if (value.Length > 0)
+            _xml.WriteString(value);
 
         _xml.WriteEndElement();
     }

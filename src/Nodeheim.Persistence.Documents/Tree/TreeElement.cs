@@ -15,11 +15,6 @@ public sealed class TreeElement
     /// </summary>
     public const int MaxLevels = 32;
 
-    /// <summary>
-    /// Represents the name of the root element of every document.
-    /// </summary>
-    public const string RootName = "nodeheim";
-
     private static readonly SearchValues<char> NameCharacters =
         SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-_");
 

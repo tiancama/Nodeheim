@@ -40,16 +40,16 @@ internal sealed class ValidatingDocumentWriter : IDocumentWriter
     }
 
     /// <inheritdoc />
-    public void Text(string text)
+    public void Value(string value)
     {
-        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(value);
 
-        if (!TreeElement.IsValidText(text))
-            throw new ArgumentException("The text contains a character that XML 1.0 does not permit.", nameof(text));
+        if (!TreeElement.IsValidText(value))
+            throw new ArgumentException("The text contains a character that XML 1.0 does not permit.", nameof(value));
 
         EnsureWithinMaxLevels();
-        _ = _protocol.Text();
-        _inner.Text(text);
+        _ = _protocol.Value();
+        _inner.Value(value);
     }
 
     /// <inheritdoc />

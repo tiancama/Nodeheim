@@ -42,13 +42,13 @@ public sealed class DocumentWriterProtocol
     }
 
     /// <summary>
-    /// Records a call to <see cref="IDocumentWriter.Text"/>.
+    /// Records a call to <see cref="IDocumentWriter.Value"/>.
     /// </summary>
-    /// <returns>The name of the text value.</returns>
+    /// <returns>The name of the value.</returns>
     /// <exception cref="InvalidOperationException">
     /// The document is complete, no group is open, or no name applies to the value.
     /// </exception>
-    public string Text()
+    public string Value()
     {
         EnsureNotComplete();
 

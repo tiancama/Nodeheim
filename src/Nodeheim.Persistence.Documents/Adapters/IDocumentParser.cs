@@ -8,6 +8,11 @@ namespace Nodeheim.Persistence.Documents.Adapters;
 public interface IDocumentParser
 {
     /// <summary>
+    /// Represents the name of the root element of every document.
+    /// </summary>
+    const string RootName = "nodeheim";
+
+    /// <summary>
     /// Parses the bytes of a document.
     /// </summary>
     /// <param name="bytes">The bytes of the document.</param>
@@ -19,7 +24,7 @@ public interface IDocumentParser
     /// <remarks>
     /// An implementation checks the syntax of its document format and the rules of the document tree, not the
     /// structure of the document. Format contract: An implementation whose syntax carries no name at the root uses
-    /// <see cref="TreeElement.RootName"/>.
+    /// <see cref="RootName"/>.
     /// </remarks>
     TreeElement? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues);
 }

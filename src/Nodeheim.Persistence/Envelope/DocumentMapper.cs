@@ -56,9 +56,9 @@ internal static class DocumentMapper
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(issues);
 
-        if (root.Name != TreeElement.RootName)
+        if (root.Name != IDocumentParser.RootName)
             return Reject(issues, FormatIssues.NotNodeheimDocument,
-                $"Not a Nodeheim document: the root element is not named '{TreeElement.RootName}'.", "");
+                $"Not a Nodeheim document: the root element is not named '{IDocumentParser.RootName}'.", "");
 
         TreeElement? format = root.GetElement(FormatName);
         if (format is null)
@@ -169,8 +169,8 @@ internal static class DocumentMapper
                 section.Content.WithName(ContentName)))
             .ToArray());
 
-        string stateId = DocumentStateId.Compute(TreeElement.Branch(TreeElement.RootName, format, sectionsEntry));
-        TreeElement root = TreeElement.Branch(TreeElement.RootName,
+        string stateId = DocumentStateId.Compute(TreeElement.Branch(IDocumentParser.RootName, format, sectionsEntry));
+        TreeElement root = TreeElement.Branch(IDocumentParser.RootName,
             format, TreeElement.Leaf(StateIdName, stateId), sectionsEntry);
 
         WriteTree(new ValidatingDocumentWriter(writer), root);
@@ -196,7 +196,7 @@ internal static class DocumentMapper
 
         if (element.Children.Count == 0 && repetitionNames.Count == 0)
         {
-            writer.Text(element.Value);
+            writer.Value(element.Value);
             return;
         }
 

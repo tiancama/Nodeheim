@@ -41,7 +41,7 @@ internal sealed class JsonDocumentParser : IDocumentParser
         try
         {
             reader.Read();
-            if (!ReadValue(ref reader, TreeElement.RootName, entryBuilder, issues))
+            if (!ReadValue(ref reader, IDocumentParser.RootName, entryBuilder, issues))
                 return null;
 
             // Rejects any content after the root value.

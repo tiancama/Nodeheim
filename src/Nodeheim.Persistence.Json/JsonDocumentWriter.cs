@@ -1,6 +1,6 @@
 ﻿using System.Text.Encodings.Web;
 using System.Text.Json;
-using Nodeheim.Persistence.Documents;
+using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence.Json;
 
@@ -55,7 +55,7 @@ internal sealed class JsonDocumentWriter : IDocumentWriter
     }
 
     /// <inheritdoc />
-    public void Text(string text) => _json.WriteStringValue(text);
+    public void Value(string value) => _json.WriteStringValue(value);
 
     /// <inheritdoc />
     public void BeginGroup()

@@ -1,12 +1,12 @@
-﻿namespace Nodeheim.Persistence.Documents;
+﻿namespace Nodeheim.Persistence.Documents.Adapters;
 
 /// <summary>
 /// Defines a port that writes a document as a sequence of names and values.
 /// </summary>
 /// <remarks>
-/// A value is a text, a group, or a repeated field. In a group, each value is preceded by
-/// <see cref="Name"/>; the values of a repeated field have no name and are texts or groups.
-/// A caller writes exactly one root: <see cref="Name"/> followed by a group.
+/// The writer receives a document as a sequence of names, values, groups, and repeated fields. In a group, each
+/// value, group, or repeated field is preceded by <see cref="Name"/>; the items of a repeated field have no name and
+/// are values or groups. A caller writes exactly one root: <see cref="Name"/> followed by a group.
 /// </remarks>
 public interface IDocumentWriter
 {
@@ -17,10 +17,10 @@ public interface IDocumentWriter
     void Name(string name);
 
     /// <summary>
-    /// Writes a text value.
+    /// Writes a value.
     /// </summary>
-    /// <param name="text">The text.</param>
-    void Text(string text);
+    /// <param name="value">The value.</param>
+    void Value(string value);
 
     /// <summary>
     /// Writes the beginning of a group.

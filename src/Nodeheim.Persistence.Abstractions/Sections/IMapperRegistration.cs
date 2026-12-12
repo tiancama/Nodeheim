@@ -1,4 +1,4 @@
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Defines the registration of one owner, to which the owner adds the section mappers of its sections.

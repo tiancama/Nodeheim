@@ -1,6 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-
-namespace Nodeheim.Persistence;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Defines a registered section mapper whose model type is known only at run time.
@@ -8,7 +6,7 @@ namespace Nodeheim.Persistence;
 /// <remarks>
 /// Instances are created by <see cref="SectionMapperRegistry"/> around an <see cref="ISectionMapper{TModel}"/>.
 /// </remarks>
-internal interface ISectionMapper
+internal interface IRegisteredSectionMapper
 {
     /// <inheritdoc cref="ISectionMapper{TModel}.SectionType" />
     SectionType SectionType { get; }

@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Documents.Adapters;
+﻿namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Defines a port that writes a document as a sequence of names and values.

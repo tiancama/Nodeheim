@@ -1,7 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-using Nodeheim.Persistence.Documents.Adapters;
-
-namespace Nodeheim.Persistence.Files;
+﻿namespace Nodeheim.Persistence.Files;
 
 /// <summary>
 /// Represents a storage that reads and writes documents as files.

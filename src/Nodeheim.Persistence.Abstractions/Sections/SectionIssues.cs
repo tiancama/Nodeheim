@@ -1,7 +1,7 @@
 using System.Text;
 using Nodeheim.Issues;
 
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Reports the issues of a section, each at the section or at an element of its content.

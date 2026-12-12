@@ -1,6 +1,6 @@
-﻿using Nodeheim.Persistence.Documents.Adapters;
+﻿using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a writer that checks each write call and forwards it to another writer.

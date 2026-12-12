@@ -1,6 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-
-namespace Nodeheim.Persistence;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the registered form of an <see cref="ISectionMapper{TModel}"/>.
@@ -8,12 +6,12 @@ namespace Nodeheim.Persistence;
 /// <remarks>
 /// The descriptive properties are read once at registration, so that the checks of the registration remain valid.
 /// </remarks>
-internal sealed class SectionMapperWrapper<TModel> : ISectionMapper
+internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
     where TModel : class
 {
     private readonly ISectionMapper<TModel> _mapper;
 
-    public SectionMapperWrapper(ISectionMapper<TModel> mapper)
+    public RegisteredSectionMapper(ISectionMapper<TModel> mapper)
     {
         _mapper = mapper;
         SectionType = mapper.SectionType;

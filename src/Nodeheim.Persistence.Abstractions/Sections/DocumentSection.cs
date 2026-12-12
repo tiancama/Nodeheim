@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Documents;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a named, versioned block of a document.
@@ -6,7 +6,7 @@
 /// <param name="ContentVersion">
 /// The text of the content version as read, or <see langword="null"/> if <c>contentVersion</c> is missing, occurs
 /// more than once, or is a branch. The owner checks the content version itself, for example with
-/// <see cref="Documents.ContentVersion.TryParse"/>.
+/// <see cref="ContentVersion.TryParse"/>.
 /// </param>
 /// <param name="Content">
 /// The content, or <see langword="null"/> if <c>content</c> is missing or occurs more than once.

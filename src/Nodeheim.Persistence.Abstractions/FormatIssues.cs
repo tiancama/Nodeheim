@@ -1,6 +1,6 @@
 ﻿using Nodeheim.Issues;
 
-namespace Nodeheim.Persistence.Documents.Adapters;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Provides the definitions of the issues that concern the format itself rather than the content of a section.

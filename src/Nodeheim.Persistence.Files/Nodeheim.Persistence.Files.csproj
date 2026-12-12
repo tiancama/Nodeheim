@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Nodeheim.Persistence.Documents\Nodeheim.Persistence.Documents.csproj" />
+    <ProjectReference Include="..\Nodeheim.Persistence.Abstractions\Nodeheim.Persistence.Abstractions.csproj" />
     <ProjectReference Include="..\Nodeheim.Issues\Nodeheim.Issues.csproj" />
   </ItemGroup>
 

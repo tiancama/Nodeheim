@@ -3,8 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Unicode;
 using Nodeheim.Issues;
-using Nodeheim.Persistence.Documents;
-using Nodeheim.Persistence.Documents.Adapters;
+using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence.Json;
 

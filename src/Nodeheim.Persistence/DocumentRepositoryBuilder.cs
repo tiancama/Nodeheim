@@ -1,7 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-using Nodeheim.Persistence.Documents.Adapters;
-
-namespace Nodeheim.Persistence;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a builder that composes the document repository from document formats, a storage, and the owners
@@ -73,7 +70,7 @@ public sealed class DocumentRepositoryBuilder
         ArgumentNullException.ThrowIfNull(owner);
         string name = owner.Name;
         OwnerRegistration registration = new();
-        IReadOnlyList<ISectionMapper> mappers;
+        IReadOnlyList<IRegisteredSectionMapper> mappers;
         try
         {
             owner.RegisterMappers(registration);

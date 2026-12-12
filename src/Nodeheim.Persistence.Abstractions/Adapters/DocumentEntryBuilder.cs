@@ -1,6 +1,6 @@
 ﻿using Nodeheim.Issues;
 
-namespace Nodeheim.Persistence.Documents.Adapters;
+namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Represents a receiver that builds a document tree from the reported tree elements.

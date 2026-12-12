@@ -1,4 +1,4 @@
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a section type.

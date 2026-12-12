@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Documents.Adapters;
+﻿namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Defines a receiver for the tree elements of a document tree, reported in document order.

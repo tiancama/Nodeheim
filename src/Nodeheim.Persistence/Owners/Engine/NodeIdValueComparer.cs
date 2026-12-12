@@ -1,6 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-
-namespace Nodeheim.Persistence;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the comparer that orders node IDs ordinally by their value text in a document.

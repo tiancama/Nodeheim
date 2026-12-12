@@ -1,7 +1,5 @@
 ﻿using Nodeheim.Domain;
 using Nodeheim.Issues;
-using Nodeheim.Persistence.Documents;
-using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence;
 
@@ -13,8 +11,8 @@ internal sealed class DocumentRepository : IDocumentRepository
 {
     private readonly IReadOnlyList<IDocumentFormat> _formats;
     private readonly IDocumentStorage _storage;
-    private readonly IReadOnlyList<ISectionMapper> _mappers;
-    private readonly Dictionary<SectionType, ISectionMapper> _mappersBySectionType;
+    private readonly IReadOnlyList<IRegisteredSectionMapper> _mappers;
+    private readonly Dictionary<SectionType, IRegisteredSectionMapper> _mappersBySectionType;
     private readonly HashSet<SectionType> _registeredSectionTypes;
     private readonly HashSet<string> _knownSectionTypes;
 
@@ -138,7 +136,7 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         NodeheimDocument loaded = new(_registeredSectionTypes);
 
-        foreach (ISectionMapper mapper in _mappers)
+        foreach (IRegisteredSectionMapper mapper in _mappers)
         {
             if (!document.Sections.TryGetValue(mapper.SectionType.Name, out DocumentSection? section))
             {
@@ -190,7 +188,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
         foreach ((SectionType sectionType, object model) in document.Models)
         {
-            ISectionMapper mapper = _mappersBySectionType[sectionType];
+            IRegisteredSectionMapper mapper = _mappersBySectionType[sectionType];
             cancellationToken.ThrowIfCancellationRequested();
             TreeElement content = mapper.Write(model);
             if (content is null || content.IsStandIn)

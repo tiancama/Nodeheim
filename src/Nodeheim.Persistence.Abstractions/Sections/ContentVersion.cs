@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the content version of a section.

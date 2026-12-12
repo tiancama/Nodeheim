@@ -1,6 +1,4 @@
 ﻿using Nodeheim.Issues;
-using Nodeheim.Persistence.Documents;
-using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence;
 
@@ -27,7 +25,7 @@ public interface IDocumentRepository
     /// </summary>
     /// <returns>The new document.</returns>
     /// <remarks>
-    /// Models are attached with <see cref="NodeheimDocument.Set{TModel}(Documents.SectionType{TModel}, TModel)"/>.
+    /// Models are attached with <see cref="NodeheimDocument.Set{TModel}(SectionType{TModel}, TModel)"/>.
     /// </remarks>
     NodeheimDocument Create();
 
@@ -108,7 +106,7 @@ public interface IDocumentRepository
     /// <remarks>
     /// Each model that <paramref name="document"/> holds contributes its section; a section type whose model was
     /// neither read from the file nor attached with
-    /// <see cref="NodeheimDocument.Set{TModel}(Documents.SectionType{TModel}, TModel)"/> is not saved. The document
+    /// <see cref="NodeheimDocument.Set{TModel}(SectionType{TModel}, TModel)"/> is not saved. The document
     /// replaces the document stored there.
     /// </remarks>
     void Save(string location, NodeheimDocument document, IDocumentFormat format);

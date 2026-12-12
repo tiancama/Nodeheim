@@ -1,4 +1,4 @@
-namespace Nodeheim.Persistence.Documents.Adapters;
+namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Provides methods for reading which children of an element form a repetition.

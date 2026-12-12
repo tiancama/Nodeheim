@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Documents.Adapters;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Defines a port that reads and writes the bytes of documents at their storage locations.

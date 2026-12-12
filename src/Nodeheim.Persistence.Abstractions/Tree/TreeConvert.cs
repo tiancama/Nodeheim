@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Provides conversions between values of a document tree and .NET types.

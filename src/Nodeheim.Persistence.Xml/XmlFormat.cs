@@ -1,5 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-using Nodeheim.Persistence.Documents.Adapters;
+﻿using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence.Xml;
 

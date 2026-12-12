@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Documents;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Defines a section mapper, which maps one section to a model and the model back to that section.

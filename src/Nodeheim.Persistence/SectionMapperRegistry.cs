@@ -1,6 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-
-namespace Nodeheim.Persistence;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the registration of the owners and their section mappers.
@@ -14,7 +12,7 @@ namespace Nodeheim.Persistence;
 /// </remarks>
 internal sealed class SectionMapperRegistry
 {
-    private readonly List<ISectionMapper> _mappers = new();
+    private readonly List<IRegisteredSectionMapper> _mappers = new();
     private readonly HashSet<string> _ownerNames = new(StringComparer.Ordinal);
     private readonly HashSet<string> _sectionTypes = new(StringComparer.Ordinal);
 
@@ -22,7 +20,7 @@ internal sealed class SectionMapperRegistry
     /// Gets the registered section mappers, in the order of registration, each as the wrapper created at
     /// registration rather than the registered instance itself.
     /// </summary>
-    internal IReadOnlyList<ISectionMapper> Mappers => _mappers;
+    internal IReadOnlyList<IRegisteredSectionMapper> Mappers => _mappers;
 
     /// <summary>
     /// Registers an owner with its section mappers if all checks pass; otherwise registers nothing.
@@ -35,7 +33,7 @@ internal sealed class SectionMapperRegistry
     /// <paramref name="mappers"/> is empty; or a section type is not a valid tree element name, its owner part is not
     /// <paramref name="owner"/>, or it is already registered or occurs twice in <paramref name="mappers"/>.
     /// </exception>
-    internal void Add(string owner, IReadOnlyList<ISectionMapper> mappers)
+    internal void Add(string owner, IReadOnlyList<IRegisteredSectionMapper> mappers)
     {
         ArgumentNullException.ThrowIfNull(owner);
 
@@ -47,7 +45,7 @@ internal sealed class SectionMapperRegistry
             throw new ArgumentException($"Owner '{owner}': it registers no section mapper.", nameof(owner));
 
         HashSet<string> sectionTypes = new(StringComparer.Ordinal);
-        foreach (ISectionMapper mapper in mappers)
+        foreach (IRegisteredSectionMapper mapper in mappers)
         {
             string sectionType = mapper.SectionType.Name;
 

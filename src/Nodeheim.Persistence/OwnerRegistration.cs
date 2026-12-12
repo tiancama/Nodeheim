@@ -1,6 +1,4 @@
-﻿using Nodeheim.Persistence.Documents;
-
-namespace Nodeheim.Persistence;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the registration of one owner, which collects the section mappers of its sections.
@@ -10,7 +8,7 @@ namespace Nodeheim.Persistence;
 /// </remarks>
 internal sealed class OwnerRegistration : IMapperRegistration
 {
-    private readonly List<ISectionMapper> _mappers = new();
+    private readonly List<IRegisteredSectionMapper> _mappers = new();
     private bool _isClosed;
 
     /// <inheritdoc/>
@@ -21,13 +19,13 @@ internal sealed class OwnerRegistration : IMapperRegistration
         if (_isClosed)
             throw new InvalidOperationException("The registration of the owner is closed.");
 
-        _mappers.Add(new SectionMapperWrapper<TModel>(mapper));
+        _mappers.Add(new RegisteredSectionMapper<TModel>(mapper));
     }
 
     /// <summary>
     /// Closes the registration and returns the collected section mappers, in the order they were added.
     /// </summary>
-    internal IReadOnlyList<ISectionMapper> Close()
+    internal IReadOnlyList<IRegisteredSectionMapper> Close()
     {
         _isClosed = true;
         return _mappers;

@@ -1,6 +1,6 @@
 ﻿using System.Text.Encodings.Web;
 using System.Text.Json;
-using Nodeheim.Persistence.Documents.Adapters;
+using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence.Json;
 

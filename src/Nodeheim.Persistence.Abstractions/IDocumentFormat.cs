@@ -1,4 +1,6 @@
-﻿namespace Nodeheim.Persistence.Documents.Adapters;
+﻿using Nodeheim.Persistence.Adapters;
+
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Defines a document format, such as JSON, with its parser and its writer.

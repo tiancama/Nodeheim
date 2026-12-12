@@ -1,6 +1,6 @@
 ﻿using System.Buffers;
 
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Provides methods for reading the tree elements of a document tree.

@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using System.Xml;
 
-namespace Nodeheim.Persistence.Documents;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a tree element of the document tree, either a leaf or a branch.

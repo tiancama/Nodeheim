@@ -19,7 +19,7 @@ All dependencies point inward (the dependency rule). The domain core and the per
 
 ```mermaid
 flowchart LR
-    Adapter["adapters<br/>Persistence.Json · .Xml · .Files"] --> Contract["persistence contract<br/>Persistence.Documents"]
+    Adapter["adapters<br/>Persistence.Json · .Xml · .Files"] --> Contract["persistence contract<br/>Persistence.Abstractions"]
     App["application service<br/>Persistence"] --> Domain["domain<br/>Domain"]
     App --> Contract
 ```
@@ -33,13 +33,13 @@ Applications add a frontend and a composition root on top and reference the engi
 ```
 Nodeheim/
 ├── src/
-│   ├── Nodeheim.Domain/                 # domain: pure core, references nothing
-│   ├── Nodeheim.Issues/                 # cross-cutting: issues reported by any stage
-│   ├── Nodeheim.Persistence.Documents/  # persistence contract: document tree, ports
-│   ├── Nodeheim.Persistence/            # application service: loading and saving documents
-│   ├── Nodeheim.Persistence.Files/      # adapter: file storage
-│   ├── Nodeheim.Persistence.Json/       # adapter: JSON syntax
-│   └── Nodeheim.Persistence.Xml/        # adapter: XML syntax
+│   ├── Nodeheim.Domain/                    # domain: pure core, references nothing
+│   ├── Nodeheim.Issues/                    # cross-cutting: issues reported by any stage
+│   ├── Nodeheim.Persistence/               # application service: loading and saving documents
+│   ├── Nodeheim.Persistence.Abstractions/  # persistence contract: document tree, sections, ports
+│   ├── Nodeheim.Persistence.Files/         # adapter: file storage
+│   ├── Nodeheim.Persistence.Json/          # adapter: JSON syntax
+│   └── Nodeheim.Persistence.Xml/           # adapter: XML syntax
 └── tests/
     └── Nodeheim.Domain.Tests/
 ```

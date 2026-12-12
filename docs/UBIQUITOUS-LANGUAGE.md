@@ -35,7 +35,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `envelope` | structure of a `document` up to and including the `section` level: `document header`, `sections`, and per `section` its `contentVersion` and `content`; read and written by the `application service`, never by an `owner` |
 | `document header` | the part of the `envelope` that identifies the `document`: `nodeheimFormat`, `stateId` |
 | `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `DocumentSection` |
-| `section type` | `name` of a `section` (for example `engine.graph`) |
+| `section type` | `name` of a `section`, for example `engine.graph`: the owner name, `.`, and a name without `.`; key type `SectionType<TModel>` |
 | `owner` | responsible for a `section`; defines the structure and meaning of its `content`, sets the prefix of the `section type`. An `owner` can have several `section`s. Identified by its name |
 | `section mapper` | port of an `owner` that turns one `section` into a model and back; type `ISectionMapper<TModel>` |
 | `engine` | `owner` of the engine itself (`engine.graph`); all other `owner`s belong to applications or mods |
@@ -53,17 +53,18 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 
 | Term | Note |
 |---|---|
-| `document tree` | format-neutral model of a `document`: tree of `tree element`s. The kind of a value is decided by the `owner` when reading, not by the file |
-| `tree element` | part of the `document tree`; has a `name` and either `text` or `child`ren; type `TreeElement` |
+| `document tree` | format-neutral model of a `document`: tree of `tree element`s. The `value kind` of a `value` is decided by the `owner` when reading, not by the file |
+| `tree element` | part of the `document tree`; has a `name` and either a `value` or `child`ren; type `TreeElement` |
 | `root element` | topmost `tree element` |
 | `name` | name of a `tree element`; may repeat among siblings |
-| `allowed names` | rule for valid `name`s |
-| `branch` / `leaf` | `tree element` with `child`ren / `tree element` with `text` |
-| `text` | content of a `leaf` |
+| `valid name` | `name` that follows the naming rule; checked by `TreeElement.IsValidName` |
+| `branch` / `leaf` | `tree element` with `child`ren / `tree element` with a `value` |
+| `value` | content of a `leaf`, a string; `TreeElement.Value` |
 | `child` | direct sub-`tree element` of a `branch` |
+| `parent` | `tree element` of which a `tree element` is a `child`; a `tree element` holds no reference to its `parent` |
+| `repetition` | the `child`ren of one `name` under one `parent`, written as one; a `name` the `owner` states as a `repetition` is one also with zero or one `child`; built with `TreeElement.Leaves` and `TreeElement.Branches` |
 | `level` | depth in the `document tree`; upper limit `MaxLevels` |
-| `value kind` / `value` | kind as which an `owner` reads a `tree element` (never `value type`) / result of that reading |
-| `value text` | agreed text form of a `value` in the `document tree`; converted by `TreeConvert` |
+| `value kind` | kind as which an `owner` reads a `value`, for example number or GUID, each with an agreed form; converted by `TreeConvert` (never `value type`) |
 | `build step` | call on the `IDocumentEntryBuilder` while building a `document tree` (GoF Builder: parser = director, `DocumentEntryBuilder` = concrete builder) |
 | `write call` | call on the `IDocumentWriter`, the write port |
 | `lexical form` | spelling in the file |
@@ -71,7 +72,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `lossless round-trip` | a `tree element` survives writing and reading unchanged |
 | JSON token / XML node | syntax unit of the `document format`; never for `build step`s or `write call`s |
 
-## Text and encoding
+## Characters and encoding
 
 | Term | Note |
 |---|---|

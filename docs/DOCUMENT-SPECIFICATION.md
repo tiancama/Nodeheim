@@ -5,24 +5,24 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 
 **Document tree**
 
-- A file forms a `document tree` of `tree element`s. Each `tree element` has a `name` and is either a `leaf` with a `text` (possibly empty) or a `branch` with at least one `child`.
+- A file forms a `document tree` of `tree element`s. Each `tree element` has a `name` and is either a `leaf` with a `value` (possibly empty) or a `branch` with at least one `child`.
 - `name`s may repeat among siblings; `child`s with the same name keep their order. Comparison is ordinal.
-- `allowed names`: first character `A–Z a–z _`, further characters `A–Z a–z 0–9 . - _`; must not begin with `xml` in any combination of upper and lower case.
-- `text`: character set of XML 1.0, no lone surrogates.
+- `valid name`s: first character `A–Z a–z _`, further characters `A–Z a–z 0–9 . - _`; must not begin with `xml` in any combination of upper and lower case.
+- `value`: character set of XML 1.0, no lone surrogates.
 - At most 32 levels; the `root element` is level 1.
 - A violation of this section or a syntax error → `rejection`.
 
-**Value texts**
+**Value kinds**
 
-- Number: written with the invariant culture in the shortest form that reads back as the same value; negative zero is written as `0`. When read, every text that .NET `double.TryParse` accepts with `NumberStyles.Float` and the invariant culture is valid.
+- Number: written with the invariant culture in the shortest form that reads back as the same number; negative zero is written as `0`. When read, every `value` that .NET `double.TryParse` accepts with `NumberStyles.Float` and the invariant culture is valid.
 - GUID: written in format D in lowercase. When read: format D, N, B, P or X; upper or lower case; whitespace at the edges ignored. Compared as a GUID.
 
 **Document**
 
 - `root element`: `name` `nodeheim`, otherwise `rejection` "not a Nodeheim document".
 - `child`s: exactly one each of `nodeheimFormat`, `stateId`, `sections`; no others.
-- `nodeheimFormat`: `leaf` with `text` `0.2`. Checked before the rest of the structure. Missing or more than once → `rejection` "not a Nodeheim document"; another version → `rejection`.
-- `stateId`: `leaf`, any `text`.
+- `nodeheimFormat`: `leaf` with `value` `0.2`. Checked before the rest of the structure. Missing or more than once → `rejection` "not a Nodeheim document"; another version → `rejection`.
+- `stateId`: `leaf`, any `value`.
 - `sections`: `branch` with at least one `child`; each `child` is a `section`, its `name` is the `section type`, each at most once. Checked before any `section` is read.
 - `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`. One that is missing, occurs more than once or has the wrong form is no `rejection` of the document; the `owner` decides. The format of `contentVersion` is checked only by the `owner`.
 - Any other `child` of a `section` → `discrepancy`; it is left out.
@@ -35,8 +35,8 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `content`: missing → `rejection`.
 - `content`: exactly one each of `nodes` and `connections`. Otherwise `rejection`.
 - `child`s of `content` not named `nodes` or `connections`, of `nodes` not named `id`, of `connections` not named `connection`, and of a `connection` not named `id` → `discrepancy`; they are left out.
-- `nodes`, `connections`, `connection`: a `leaf` with an empty `text` or only whitespace (space, tab, LF, CR) counts as having no `child`s. `nodes` or `connections` as a `leaf` with any other `text` → `rejection`.
-- Node ID: GUID (→ Value texts).
+- `nodes`, `connections`, `connection`: a `leaf` with an empty `value` or only whitespace (space, tab, LF, CR) counts as having no `child`s. `nodes` or `connections` as a `leaf` with any other `value` → `rejection`.
+- Node ID: GUID (→ Value kinds).
 - `id` in `nodes`: `leaf` with a node ID.
 - `connection`: exactly two `child`s `id`, each a `leaf`, with different node IDs from `nodes`; undirected.
 - An `id` in `nodes` or a `connection` that does not meet these rules or repeats an earlier one → `discrepancy`; it is left out, the rest is loaded. Connections to nodes that were left out are dropped.
@@ -51,9 +51,9 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 
 - UTF-8; a BOM at the start is skipped. Syntax per RFC 8259, exactly one value. Invalid UTF-8 or a syntax error → `rejection`.
 - The value of the file is the `root element`; its `name` is `nodeheim`.
-- object → `branch`; each property yields `child`s with its name. If an object yields no `child`s → `leaf` with an empty `text`. Duplicate name → `rejection`.
+- object → `branch`; each property yields `child`s with its name. If an object yields no `child`s → `leaf` with an empty `value`. Duplicate name → `rejection`.
 - Property with an array: one `child` per array element, in order; empty array: no `child`. Without an array: exactly one `child`. Array as the value of the file or inside an array → `rejection`.
-- string → `leaf` with its `text`; number, `true`, `false` → `leaf` with the `text` as written in the file; `null` → `leaf` with an empty `text`.
+- string → `leaf` whose `value` is the string; number, `true`, `false` → `leaf` whose `value` is the token as written in the file; `null` → `leaf` with an empty `value`.
 - Escapes in strings and names are resolved; lone surrogates from `\uXXXX` → `rejection`.
 
 **Mapping to XML**
@@ -61,8 +61,8 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - UTF-8; a BOM at the start is skipped. Syntax per XML 1.0 with namespaces; DTD not allowed. Invalid UTF-8, `encoding` in the declaration other than UTF-8, a syntax error or a DTD → `rejection`.
 - Comments, processing instructions and attributes are skipped.
 - Each XML element is a `tree element`; `name` = local name. Each XML element in the namespace `https://schemas.nodeheim.net/2026/anthology`, any prefix. Root XML element in another or no namespace → `rejection` "not a Nodeheim document"; any other XML element → `rejection`.
-- XML element without child XML elements → `leaf`; `text` = the entire text content including CDATA. Empty XML element → `leaf` with an empty `text`.
-- XML element with child XML elements → `branch`; whitespace (space, tab, LF, CR) between them is skipped, other text → `rejection`.
+- XML element without child XML elements → `leaf`; its `value` is its character data, including CDATA sections. Empty XML element → `leaf` with an empty `value`.
+- XML element with child XML elements → `branch`; whitespace (space, tab, LF, CR) between them is skipped, any other character data between them (mixed content) → `rejection`.
 
 **Canonical form**
 
@@ -70,7 +70,7 @@ The intended form of a Nodeheim document; this is how Nodeheim writes. Every can
 
 - Order of the `child`s: `nodeheimFormat`, `stateId`, `sections`; `section`s ordinally by `section type`; within a `section`, `contentVersion`, `content`.
 - `child`s with the same `name` stand together, at the place of the first of them, in their order. The `document tree` keeps its content: the `stateId` does not depend on this order.
-- `stateId`: the first 16 bytes of the SHA-256 hash over the `document tree` without the `child` `stateId` of the `root element`, as lowercase hex. Depth-first traversal, each `tree element` before its `child`s, `child`s ordinally by `name`, those with the same name in their order. Per `tree element`: `name`, type byte (`0x00` `leaf`, `0x01` `branch`), then `text`, or the number of `child`s followed by the `child`s. `name` and `text` in UTF-8, preceded by their length in bytes; lengths and counts as 4 bytes, unsigned, big-endian.
-- `engine.graph`: `nodes` before `connections`. Node ID as written per Value texts. One `id` per node, ascending ordinally. Each connection once, smaller ID first; `connection`s ordinally by first, then second ID.
+- `stateId`: the first 16 bytes of the SHA-256 hash over the `document tree` without the `child` `stateId` of the `root element`, as lowercase hex. Depth-first traversal, each `tree element` before its `child`s, `child`s ordinally by `name`, those with the same name in their order. Per `tree element`: `name`, type byte (`0x00` `leaf`, `0x01` `branch`), then `value`, or the number of `child`s followed by the `child`s. `name` and `value` in UTF-8, preceded by their length in bytes; lengths and counts as 4 bytes, unsigned, big-endian.
+- `engine.graph`: `nodes` before `connections`. Node ID as written per Value kinds. One `id` per node, ascending ordinally. Each connection once, smaller ID first; `connection`s ordinally by first, then second ID.
 - JSON: root as an object. A `branch` as an object. A `name` that occurs more than once among the `child`s of a `tree element`, or that the `owner` of the `section` states as a repetition, as one property with an array, also with zero or one array element; in `engine.graph` these are `id` in `nodes`, `connection`, and `id` in `connection`. A `tree element` with a stated repetition is an object also without `child`s, the repetition as an empty array (`"nodes": { "id": [] }`). Every other `leaf` as a string. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.
-- XML: XML declaration; the Nodeheim namespace as the default namespace without a prefix. Text escaped, without CDATA, CR as `&#xD;`. A `leaf` with an empty `text` as an empty XML element. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.
+- XML: XML declaration; the Nodeheim namespace as the default namespace without a prefix. `value`s escaped, without CDATA sections, CR as `&#xD;`. A `leaf` with an empty `value` as an empty XML element. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.

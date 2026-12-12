@@ -28,9 +28,13 @@ public sealed record Issue
     }
 
     /// <summary>
-    /// Gets the code that identifies the issue, in the form <c>owner.name</c>, such as
-    /// <c>engine.graph.duplicateNode</c>.
+    /// Gets the code that identifies the issue, in the form <c>&lt;place&gt;:&lt;code&gt;</c>, such as
+    /// <c>engine.graph:invalidItem</c> or <c>format:invalidSyntax</c>.
     /// </summary>
+    /// <remarks>
+    /// A place with a dot is the section type of an owner; a place without a dot belongs to the engine, such as
+    /// <c>format</c> or <c>document</c>. Codes are compared ordinally.
+    /// </remarks>
     public string Code { get; }
 
     /// <summary>

@@ -40,7 +40,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 
         if (!TreeElement.IsValidName(name))
         {
-            Fail(FormatIssues.InvalidEntryName, "An entry name is not valid.");
+            Fail(FormatIssues.InvalidName, "A name is not valid.");
             return;
         }
 

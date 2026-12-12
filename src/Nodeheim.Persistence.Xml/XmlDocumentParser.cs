@@ -73,7 +73,7 @@ internal sealed class XmlDocumentParser : IDocumentParser
                                 return Reject(issues, FormatIssues.NotNodeheimDocument,
                                     "Not a Nodeheim document: the root element is not in the Nodeheim namespace.", "");
 
-                            return Reject(issues, FormatIssues.ForeignElement,
+                            return Reject(issues, FormatIssues.ForeignNamespace,
                                 "Foreign element: an element below the root is not in the Nodeheim namespace.", null);
                         }
                         if (hasPendingContent)
@@ -139,6 +139,6 @@ internal sealed class XmlDocumentParser : IDocumentParser
     }
 
     private static TreeElement? RejectMixedContent(IIssueCollector issues) =>
-        Reject(issues, FormatIssues.MixedContent,
+        Reject(issues, FormatIssues.ValueAndChildren,
             "Mixed content: an element contains both child elements and text that is not only whitespace.", null);
 }

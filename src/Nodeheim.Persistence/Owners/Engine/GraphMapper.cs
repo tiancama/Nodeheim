@@ -48,7 +48,7 @@ internal static class GraphMapper
         {
             if (child.Name != IdName)
             {
-                issues.Add(EngineIssues.UnexpectedEntry, $"Unexpected entry '{child.Name}' in 'nodes' is left out.",
+                issues.Add(EngineIssues.UnexpectedChild, $"Unexpected child '{child.Name}' in 'nodes' is left out.",
                     child);
                 continue;
             }
@@ -83,8 +83,8 @@ internal static class GraphMapper
         {
             if (connection.Name != ConnectionName)
             {
-                issues.Add(EngineIssues.UnexpectedEntry,
-                    $"Unexpected entry '{connection.Name}' in 'connections' is left out.", connection);
+                issues.Add(EngineIssues.UnexpectedChild,
+                    $"Unexpected child '{connection.Name}' in 'connections' is left out.", connection);
                 continue;
             }
 
@@ -195,8 +195,8 @@ internal static class GraphMapper
         {
             if (!expectedNames.Contains(child.Name, StringComparer.Ordinal))
             {
-                issues.Add(EngineIssues.UnexpectedEntry,
-                    $"Unexpected entry '{child.Name}' in '{parent.Name}' is left out.", child);
+                issues.Add(EngineIssues.UnexpectedChild,
+                    $"Unexpected child '{child.Name}' in '{parent.Name}' is left out.", child);
             }
         }
     }

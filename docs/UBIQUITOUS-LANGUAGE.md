@@ -84,6 +84,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `issue` | anything a stage reports; type `Issue` |
+| `issue code` | identifies an `issue`; form `<place>:<code>`, for example `engine.graph:invalidItem`. A place with a dot is the `section type` of an `owner`; a place without a dot belongs to the engine (`format`, `document`). Compared ordinally; the form is not validated |
 | `rejection` | data not accepted because of its content, including syntax errors; `Issue` with `Kind = Rejection` |
 | `discrepancy` | deviation while loading that does not prevent loading, for example an invalid item or an unknown `section`; always reported. Counterpart of `rejection` |
 | `finding` | `rejection` or `discrepancy` |

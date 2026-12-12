@@ -36,7 +36,7 @@ internal static class DocumentMapper
     /// <see langword="null"/> comes with exactly one rejection and no other issue in <paramref name="issues"/>:
     /// <see cref="FormatIssues.NotNodeheimDocument"/>, <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or
     /// <see cref="EnvelopeIssues.InvalidStructure"/>. A returned document may come with
-    /// <see cref="EnvelopeIssues.UnexpectedEntry"/> discrepancies. Section types, content versions, and the content
+    /// <see cref="EnvelopeIssues.UnexpectedChild"/> discrepancies. Section types, content versions, and the content
     /// of the sections are not checked; that is up to the owner of each section.
     /// </para>
     /// <para>
@@ -48,7 +48,7 @@ internal static class DocumentMapper
     /// occurs only once, checked before any section is read. Of a section, <c>contentVersion</c> and
     /// <c>content</c> are passed on; each is <see langword="null"/> if it is missing or occurs more than once, and
     /// <c>contentVersion</c> also if it is a branch. Every other child of a section is left out and reported as
-    /// <see cref="EnvelopeIssues.UnexpectedEntry"/> once per occurrence.
+    /// <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
     /// </para>
     /// </remarks>
     public static Document? Read(TreeElement root, IIssueCollector issues)
@@ -58,7 +58,7 @@ internal static class DocumentMapper
 
         if (root.Name != TreeElement.RootName)
             return Reject(issues, FormatIssues.NotNodeheimDocument,
-                $"Not a Nodeheim document: the root entry is not named '{TreeElement.RootName}'.", "");
+                $"Not a Nodeheim document: the root element is not named '{TreeElement.RootName}'.", "");
 
         TreeElement? format = root.GetElement(FormatName);
         if (format is null)
@@ -88,7 +88,7 @@ internal static class DocumentMapper
         {
             if (child.Name is not (FormatName or StateIdName or SectionsName))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
-                    $"Invalid structure: unexpected entry '{child.Name}'.", $"/{child.Name}");
+                    $"Invalid structure: unexpected child '{child.Name}'.", $"/{child.Name}");
         }
 
         if (sectionsEntry.Children.Count == 0)
@@ -271,8 +271,8 @@ internal static class DocumentMapper
                 ? $"{path}/{child.Name}/{position}"
                 : $"{path}/{child.Name}";
 
-            issues.Add(new Issue(EnvelopeIssues.UnexpectedEntry,
-                $"Unexpected entry '{child.Name}' in section '{sectionEntry.Name}' is left out.", childPath));
+            issues.Add(new Issue(EnvelopeIssues.UnexpectedChild,
+                $"Unexpected child '{child.Name}' in section '{sectionEntry.Name}' is left out.", childPath));
         }
     }
 

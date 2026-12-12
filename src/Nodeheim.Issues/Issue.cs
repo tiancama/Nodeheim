@@ -14,8 +14,13 @@ public sealed record Issue
     /// The location of the affected element, as described for <see cref="Path"/>, or <see langword="null"/> if the
     /// issue has no location.
     /// </param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="definition"/> or <paramref name="message"/> is <see langword="null"/>.
+    /// </exception>
     public Issue(IssueDefinition definition, string message, string? path)
     {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(message);
         Code = definition.Code;
         Kind = definition.Kind;
         Message = message;

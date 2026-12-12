@@ -14,7 +14,12 @@ public sealed class IssueCollection : IIssueCollector, IReadOnlyCollection<Issue
     public int Count => _issues.Count;
 
     /// <inheritdoc />
-    public void Add(Issue issue) => _issues.Add(issue);
+    /// <exception cref="ArgumentNullException"><paramref name="issue"/> is <see langword="null"/>.</exception>
+    public void Add(Issue issue)
+    {
+        ArgumentNullException.ThrowIfNull(issue);
+        _issues.Add(issue);
+    }
 
     /// <inheritdoc />
     public IEnumerator<Issue> GetEnumerator() => _issues.GetEnumerator();

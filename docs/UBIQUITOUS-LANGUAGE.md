@@ -47,7 +47,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `document format` | JSON or XML: mapping between `document tree` and bytes; one `adapter` each; type `IDocumentFormat` |
-| `storage` | where the bytes of a `document` are kept; moves only bytes; port `IDocumentStorage` |
+| `storage` | where the bytes of a `document` are kept; moves only bytes; port `IDocumentStorage`; reports its failures as `StorageException` |
 
 ## Document tree
 
@@ -86,7 +86,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `rejection` | data not accepted because of its content, including syntax errors; `Issue` with `Kind = Rejection` |
 | `discrepancy` | deviation while loading that does not prevent loading, for example an invalid item or an unknown `section`; always reported. Counterpart of `rejection` |
 | `finding` | `rejection` or `discrepancy` |
-| `environment error` | error outside the code and the data, for example I/O → exception, distinguishable from a `contract violation`; no type `…Error` |
+| `environment error` | error outside the code and the data, for example I/O; surfaces as an exception, from a `storage` as `StorageException`; distinguishable from a `contract violation`; no type `…Error` |
 | `contract violation` | error in code → exception (Design by Contract) |
 
 ---

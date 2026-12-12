@@ -1,4 +1,5 @@
 ﻿using Nodeheim.Issues;
+using Nodeheim.Persistence.Documents;
 using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence;
@@ -33,6 +34,7 @@ public interface IDocumentRepository
     /// <exception cref="InvalidOperationException">
     /// More than one registered document format recognizes the content of the file.
     /// </exception>
+    /// <exception cref="StorageException">The storage fails to read the document.</exception>
     /// <remarks>
     /// The document format is recognized from the content of the file; the file extension of
     /// <paramref name="location"/> is ignored. If exactly one registered document format recognizes the content, its
@@ -62,6 +64,7 @@ public interface IDocumentRepository
     /// <exception cref="InvalidOperationException">
     /// A section mapper returns no content or an unresolved repetition; nothing is written then.
     /// </exception>
+    /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <remarks>
     /// Each model that <paramref name="document"/> holds contributes its section; a section type whose model was
     /// neither read from the file nor attached with

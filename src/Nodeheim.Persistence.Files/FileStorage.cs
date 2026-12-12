@@ -1,4 +1,4 @@
-﻿using Nodeheim.Issues;
+﻿using Nodeheim.Persistence.Documents;
 using Nodeheim.Persistence.Documents.Adapters;
 
 namespace Nodeheim.Persistence.Files;
@@ -16,8 +16,39 @@ public sealed class FileStorage : IDocumentStorage
     }
 
     /// <inheritdoc />
-    public byte[]? Read(string location, IIssueCollector issues) => File.ReadAllBytes(location);
+    /// <remarks>
+    /// <see cref="IOException"/> and its derived types, <see cref="UnauthorizedAccessException"/> and
+    /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
+    /// </remarks>
+    public byte[] Read(string location)
+    {
+        try
+        {
+            return File.ReadAllBytes(location);
+        }
+        catch (Exception exception) when (IsStorageFailure(exception))
+        {
+            throw new StorageException($"The document at '{location}' cannot be read.", exception);
+        }
+    }
 
     /// <inheritdoc />
-    public void Write(string location, byte[] bytes, IIssueCollector issues) => File.WriteAllBytes(location, bytes);
+    /// <remarks>
+    /// <see cref="IOException"/> and its derived types, <see cref="UnauthorizedAccessException"/> and
+    /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
+    /// </remarks>
+    public void Write(string location, byte[] bytes)
+    {
+        try
+        {
+            File.WriteAllBytes(location, bytes);
+        }
+        catch (Exception exception) when (IsStorageFailure(exception))
+        {
+            throw new StorageException($"The document at '{location}' cannot be written.", exception);
+        }
+    }
+
+    private static bool IsStorageFailure(Exception exception) =>
+        exception is IOException or UnauthorizedAccessException or NotSupportedException;
 }

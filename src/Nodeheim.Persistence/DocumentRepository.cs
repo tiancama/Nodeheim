@@ -49,14 +49,9 @@ internal sealed class DocumentRepository : IDocumentRepository
     public NodeheimDocument Create() => new(_registeredSectionTypes);
 
     /// <inheritdoc />
-    /// <remarks>
-    /// <inheritdoc path="/remarks/node()" />
-    /// Errors of the environment, such as I/O errors, are not yet reported as issues and cause exceptions.
-    /// </remarks>
     public NodeheimDocument? Load(string location, IIssueCollector issues)
     {
-        byte[]? bytes = _storage.Read(location, issues);
-        if (bytes is null) return null;
+        byte[] bytes = _storage.Read(location);
 
         List<IDocumentFormat> recognizing = [.. _formats.Where(format => format.Recognizes(bytes))];
         if (recognizing.Count == 0)
@@ -108,10 +103,6 @@ internal sealed class DocumentRepository : IDocumentRepository
     }
 
     /// <inheritdoc />
-    /// <remarks>
-    /// <inheritdoc path="/remarks/node()" />
-    /// Errors of the environment, such as I/O errors, are not yet reported as issues and cause exceptions.
-    /// </remarks>
     public void Save(string location, NodeheimDocument document, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(location);
@@ -145,7 +136,7 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         using MemoryStream buffer = new();
         DocumentMapper.Write(format.CreateWriter(buffer), sections);
-        _storage.Write(location, buffer.ToArray(), issues);
+        _storage.Write(location, buffer.ToArray());
     }
 
     private IDocumentFormat GetFormat(string location)

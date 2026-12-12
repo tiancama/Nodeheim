@@ -18,9 +18,4 @@ public enum IssueKind
     /// The input deviates in a way that does not prevent processing; the affected part is not processed.
     /// </summary>
     Discrepancy,
-
-    /// <summary>
-    /// The operation fails because of its environment, such as an I/O error.
-    /// </summary>
-    EnvironmentFailure,
 }

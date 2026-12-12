@@ -51,8 +51,8 @@ internal static class DocumentMapper
     /// <c>sections</c> has at least one child; the name of each child is its section name, and each section name
     /// occurs only once, checked before any section is read. Of a section, <c>contentVersion</c> and
     /// <c>content</c> are passed on; each is <see langword="null"/> if it is missing or occurs more than once, and
-    /// <c>contentVersion</c> also if it is a branch. Every other child of a section is left out and reported as
-    /// <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
+    /// <c>contentVersion</c> also if it is a branch or not in the form <c>major.minor</c>. Every other child of a
+    /// section is left out and reported as <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
     /// </para>
     /// </remarks>
     public static Document? Read(TreeElement root, IIssueCollector issues)
@@ -118,7 +118,10 @@ internal static class DocumentMapper
 
             ReportUnexpectedEntries(sectionEntry, path, issues);
 
-            string? contentVersion = sectionEntry.GetValue(ContentVersionName);
+            ContentVersion? contentVersion =
+                ContentVersion.TryParse(sectionEntry.GetValue(ContentVersionName), out ContentVersion parsed)
+                    ? parsed
+                    : null;
             TreeElement? content = sectionEntry.GetElement(ContentName);
 
             sections.Add(name, new Section(contentVersion, content));

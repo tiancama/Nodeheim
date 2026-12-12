@@ -24,14 +24,15 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `nodeheimFormat`: `leaf` with `value` `0.2`. Checked before the rest of the structure. Missing or more than once → `rejection` "not a Nodeheim document"; another version → `rejection`.
 - `stateId`: `leaf`, any `value`.
 - `sections`: `branch` with at least one `child`; each `child` is a `section`, its `name` is the `section name`, each at most once. Checked before any `section` is read.
-- `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`. One that is missing, occurs more than once or has the wrong form is no `rejection` of the document; the `owner` decides. The format of `contentVersion` is checked only by the `owner`.
+- `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`. One that is missing, occurs more than once or has the wrong form is no `rejection` of the document; the `owner` decides.
+- `contentVersion`: `leaf`; two parts of digits `0–9`, separated by `.`; leading zeros allowed. Compared as a pair of numbers: `0.02` equals `0.2`. Not in this form counts as missing; the `owner` decides.
 - Any other `child` of a `section` → `discrepancy`; it is left out.
 - A violation of the rules for the `root element`, `nodeheimFormat`, `stateId` or `sections`, another `child` of the `root element`, or a repeated `section name` → `rejection`. Each comes before any `discrepancy`.
 - Known `section name`: `engine.graph`. An unknown `section` is not processed → `discrepancy`.
 
 **`engine.graph`**
 
-- `contentVersion`: `leaf`; two parts of digits `0–9`, separated by `.`; each part at most 2147483647; leading zeros allowed. Compared as a pair of numbers: `0.02` equals `0.2`. Must equal `0.2`. Otherwise, missing, or not in this form → `rejection`.
+- `contentVersion`: Must equal `0.2`. Otherwise or missing → `rejection`.
 - `content`: missing → `rejection`.
 - `content`: exactly one each of `nodes` and `connections`. Otherwise `rejection`.
 - `child`s of `content` not named `nodes` or `connections`, of `nodes` not named `id`, of `connections` not named `connection`, and of a `connection` not named `id` → `discrepancy`; they are left out.

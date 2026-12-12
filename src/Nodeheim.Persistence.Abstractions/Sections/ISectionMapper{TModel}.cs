@@ -40,9 +40,9 @@ public interface ISectionMapper<TModel>
     /// </para>
     /// <para>
     /// <see cref="Section.Content"/> of <paramref name="section"/> may be <see langword="null"/>, as
-    /// described there; the mapper then rejects the section. <see cref="Section.ContentVersion"/> may be
-    /// <see langword="null"/> or any text; it is information for the owner, which decides how to read the content,
-    /// for example by ignoring it or by reading each version differently.
+    /// described there; the mapper then rejects the section. <see cref="Section.ContentVersion"/> is
+    /// <see langword="null"/> if it is missing or not in the form; it is information for the owner, which decides
+    /// how to read the content, for example by ignoring it or by reading each version differently.
     /// </para>
     /// </remarks>
     TModel? Read(Section section, SectionIssues issues);

@@ -6,8 +6,8 @@ namespace Nodeheim.Persistence;
 /// Represents the section mapper of <c>engine.graph</c>, which maps the section to a <see cref="Graph"/>.
 /// </summary>
 /// <remarks>
-/// Format contract: The content version of <c>engine.graph</c> is <c>0.2</c>; another version rejects the section
-/// with <c>engine.graph.unsupportedContentVersion</c>.
+/// Format contract: The content version of <c>engine.graph</c> is <c>0.2</c>; missing or another version rejects
+/// the section with <c>engine.graph:unsupportedContentVersion</c>.
 /// </remarks>
 internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 {
@@ -19,7 +19,7 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
     {
         ArgumentNullException.ThrowIfNull(issues);
 
-        if (!ContentVersion.TryParse(section.ContentVersion, out ContentVersion version) || version != ContentVersion)
+        if (section.ContentVersion != ContentVersion)
         {
             issues.Add(EngineIssues.UnsupportedContentVersion, "Unsupported content version.");
             return null;

@@ -4,11 +4,10 @@
 /// Represents a named, versioned block of a document.
 /// </summary>
 /// <param name="ContentVersion">
-/// The text of the content version as read, or <see langword="null"/> if <c>contentVersion</c> is missing, occurs
-/// more than once, or is a branch. The owner checks the content version itself, for example with
-/// <see cref="ContentVersion.TryParse"/>.
+/// The content version, or <see langword="null"/> if <c>contentVersion</c> is missing, occurs more than once, is a
+/// branch, or is not in the form <c>major.minor</c>.
 /// </param>
 /// <param name="Content">
 /// The content, or <see langword="null"/> if <c>content</c> is missing or occurs more than once.
 /// </param>
-public sealed record Section(string? ContentVersion, TreeElement? Content);
+public sealed record Section(ContentVersion? ContentVersion, TreeElement? Content);

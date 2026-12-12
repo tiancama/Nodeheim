@@ -12,6 +12,9 @@ public interface IDocumentRepository
     /// <summary>
     /// Gets the registered document formats, in the order of registration.
     /// </summary>
+    /// <remarks>
+    /// These are the objects that <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/> accepts.
+    /// </remarks>
     IReadOnlyList<IDocumentFormat> Formats { get; }
 
     /// <summary>
@@ -51,13 +54,15 @@ public interface IDocumentRepository
     /// </summary>
     /// <param name="location">The storage location of the document, such as a file path.</param>
     /// <param name="document">The document to save.</param>
-    /// <param name="issues">The collector that receives the issues found while saving.</param>
+    /// <param name="format">
+    /// The document format to write with; one of the objects in <see cref="Formats"/>.
+    /// </param>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="location"/>, <paramref name="document"/>, or <paramref name="issues"/> is
+    /// <paramref name="location"/>, <paramref name="document"/>, or <paramref name="format"/> is
     /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// No document format is registered for the file extension of <paramref name="location"/>;
+    /// <paramref name="format"/> is not one of the objects in <see cref="Formats"/>, even if it equals one of them;
     /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section type
     /// that has no section mapper in this repository. Nothing is written then.
     /// </exception>
@@ -69,9 +74,7 @@ public interface IDocumentRepository
     /// Each model that <paramref name="document"/> holds contributes its section; a section type whose model was
     /// neither read from the file nor attached with
     /// <see cref="NodeheimDocument.Set{TModel}(Documents.SectionType{TModel}, TModel)"/> is not saved. The document
-    /// format is chosen by the
-    /// file extension of <paramref name="location"/>, ignoring case. The document replaces the document stored
-    /// there.
+    /// replaces the document stored there.
     /// </remarks>
-    void Save(string location, NodeheimDocument document, IIssueCollector issues);
+    void Save(string location, NodeheimDocument document, IDocumentFormat format);
 }

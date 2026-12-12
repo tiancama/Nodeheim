@@ -16,6 +16,11 @@ public sealed class DocumentRepositoryBuilder
     /// <summary>
     /// Adds a document format.
     /// </summary>
+    /// <remarks>
+    /// <see cref="IDocumentRepository.Save(string, NodeheimDocument, IDocumentFormat)"/> accepts only the added
+    /// object: keep it to pass it there, or get it from <see cref="IDocumentRepository.Formats"/>, for example
+    /// <c>Formats.OfType&lt;JsonFormat&gt;().Single()</c>.
+    /// </remarks>
     /// <param name="format">The document format to add.</param>
     /// <returns>This builder, to add further registrations.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="format"/> is <see langword="null"/>.</exception>

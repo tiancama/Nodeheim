@@ -103,13 +103,16 @@ internal sealed class DocumentRepository : IDocumentRepository
     }
 
     /// <inheritdoc />
-    public void Save(string location, NodeheimDocument document, IIssueCollector issues)
+    public void Save(string location, NodeheimDocument document, IDocumentFormat format)
     {
         ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(issues);
+        ArgumentNullException.ThrowIfNull(format);
 
-        IDocumentFormat format = GetFormat(location);
+        if (!_formats.Contains(format, ReferenceEqualityComparer.Instance))
+            throw new ArgumentException(
+                $"The document format '{format.Name}' is not one of the registered objects; pass one from {nameof(Formats)}.",
+                nameof(format));
 
         if (document.Models.Count == 0)
             throw new ArgumentException("The document holds no model to save.", nameof(document));
@@ -137,15 +140,5 @@ internal sealed class DocumentRepository : IDocumentRepository
         using MemoryStream buffer = new();
         DocumentMapper.Write(format.CreateWriter(buffer), sections);
         _storage.Write(location, buffer.ToArray());
-    }
-
-    private IDocumentFormat GetFormat(string location)
-    {
-        string extension = Path.GetExtension(location);
-
-        return _formats.FirstOrDefault(format =>
-                format.DefaultFileExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
-            ?? throw new ArgumentException(
-                $"No document format is registered for the file extension '{extension}'.", nameof(location));
     }
 }

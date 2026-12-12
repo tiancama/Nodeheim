@@ -5,7 +5,7 @@ using Nodeheim.Persistence.Documents.Adapters;
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Provides the mapping from the root entry of a document to a <see cref="Document"/>.
+/// Provides the mapping from the root element of a document to a <see cref="Document"/>.
 /// </summary>
 internal static class DocumentMapper
 {
@@ -18,9 +18,9 @@ internal static class DocumentMapper
     private const string ContentName = "content";
 
     /// <summary>
-    /// Reads a document from the root entry of the input.
+    /// Reads a document from the root element of the input.
     /// </summary>
-    /// <param name="root">The root entry of the input.</param>
+    /// <param name="root">The root element of the input.</param>
     /// <param name="issues">
     /// The collector that receives the rejection if <paramref name="root"/> is not a valid document.
     /// </param>
@@ -40,9 +40,9 @@ internal static class DocumentMapper
     /// of the sections are not checked; that is up to the owner of each section.
     /// </para>
     /// <para>
-    /// Format contract: The root entry is named <c>nodeheim</c> and has exactly one child each named
+    /// Format contract: The root element is named <c>nodeheim</c> and has exactly one child each named
     /// <c>nodeheimFormat</c>, <c>stateId</c>, and <c>sections</c>, and no other children. The text of
-    /// <c>nodeheimFormat</c> is <c>0.2</c>; it is checked right after the name of the root entry, because another
+    /// <c>nodeheimFormat</c> is <c>0.2</c>; it is checked right after the name of the root element, because another
     /// format version may structure the document differently. <c>stateId</c> is a leaf with any text.
     /// <c>sections</c> has at least one child; the name of each child is its section type, and each section type
     /// occurs only once, checked before any section is read. Of a section, <c>contentVersion</c> and

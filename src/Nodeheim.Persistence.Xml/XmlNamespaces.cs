@@ -6,7 +6,7 @@
 internal static class XmlNamespaces
 {
     /// <summary>
-    /// The namespace of all elements in a Nodeheim document.
+    /// The namespace of all XML elements in a Nodeheim document.
     /// </summary>
     /// <remarks>
     /// Format contract: The namespace is compared ordinally and never changes; the year denotes when it was

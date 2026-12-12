@@ -10,8 +10,8 @@ namespace Nodeheim.Persistence.Xml;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Format contract: Each value is written as an element named after its field, in the Nodeheim namespace as
-/// the default namespace without a prefix; each value of a repeated field becomes an element with the name of
+/// Format contract: Each value is written as an XML element named after its field, in the Nodeheim namespace as
+/// the default namespace without a prefix; each value of a repeated field becomes an XML element with the name of
 /// the field. Text is escaped, without CDATA, and a carriage return is written as <c>&amp;#xD;</c>. An empty
 /// text, a group without fields, and a group whose repeated fields have no values are written as
 /// <c>&lt;x /&gt;</c>. The output starts with an XML declaration and is UTF-8 without a byte order mark,

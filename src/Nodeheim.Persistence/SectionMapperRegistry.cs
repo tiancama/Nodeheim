@@ -7,9 +7,10 @@ namespace Nodeheim.Persistence;
 /// </summary>
 /// <remarks>
 /// An owner is checked together with all its section mappers and taken over only if every check passes, so that a
-/// conflict surfaces at startup and a rejected owner leaves nothing behind. An owner name is a valid entry name and
-/// is registered at most once, with at least one section mapper. A section type belongs to at most one section
-/// mapper, is a valid entry name, and its owner part, the name up to its last dot, equals the name of its owner.
+/// conflict surfaces at startup and a rejected owner leaves nothing behind. An owner name is a valid tree element
+/// name and is registered at most once, with at least one section mapper. A section type belongs to at most one
+/// section mapper, is a valid tree element name, and its owner part, the name up to its last dot, equals the name of
+/// its owner.
 /// </remarks>
 internal sealed class SectionMapperRegistry
 {
@@ -30,9 +31,9 @@ internal sealed class SectionMapperRegistry
     /// <param name="mappers">The section mappers of the owner, in the order they were added.</param>
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="owner"/> is not a valid entry name or is already registered; <paramref name="mappers"/> is
-    /// empty; or a section type is not a valid entry name, its owner part is not <paramref name="owner"/>, or it is
-    /// already registered or occurs twice in <paramref name="mappers"/>.
+    /// <paramref name="owner"/> is not a valid tree element name or is already registered;
+    /// <paramref name="mappers"/> is empty; or a section type is not a valid tree element name, its owner part is not
+    /// <paramref name="owner"/>, or it is already registered or occurs twice in <paramref name="mappers"/>.
     /// </exception>
     internal void Add(string owner, IReadOnlyList<ISectionMapper> mappers)
     {

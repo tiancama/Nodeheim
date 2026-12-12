@@ -3,7 +3,7 @@
 namespace Nodeheim.Persistence.Documents;
 
 /// <summary>
-/// Provides methods for reading the entries of a document tree.
+/// Provides methods for reading the tree elements of a document tree.
 /// </summary>
 /// <remarks>
 /// <para>

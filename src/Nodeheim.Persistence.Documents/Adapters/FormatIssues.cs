@@ -30,8 +30,8 @@ public static class FormatIssues
     public static readonly IssueDefinition DuplicateKey = new("format.duplicateKey", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that an element of an XML document contains both child elements and text that is
-    /// not only whitespace.
+    /// Represents the rejection that an XML element contains both child XML elements and text that is not only
+    /// whitespace.
     /// </summary>
     public static readonly IssueDefinition MixedContent = new("format.mixedContent", IssueKind.Rejection);
 
@@ -42,15 +42,15 @@ public static class FormatIssues
     public static readonly IssueDefinition UnmappableArray = new("format.unmappableArray", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that the input is not a Nodeheim document, because the root entry is not named
-    /// <c>nodeheim</c> or has no single child named <c>nodeheimFormat</c>, or because the root element of an XML
+    /// Represents the rejection that the input is not a Nodeheim document, because the root element is not named
+    /// <c>nodeheim</c> or has no single child named <c>nodeheimFormat</c>, or because the root XML element of an XML
     /// document is not in the Nodeheim namespace.
     /// </summary>
     public static readonly IssueDefinition NotNodeheimDocument = new("format.notNodeheimDocument", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that an element below the root element of an XML document is in a foreign namespace
-    /// or in no namespace.
+    /// Represents the rejection that an XML element below the root XML element of an XML document is in a foreign
+    /// namespace or in no namespace.
     /// </summary>
     public static readonly IssueDefinition ForeignElement = new("format.foreignElement", IssueKind.Rejection);
 
@@ -61,7 +61,7 @@ public static class FormatIssues
     public static readonly IssueDefinition InvalidEncoding = new("format.invalidEncoding", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that the name of an entry is not permitted.
+    /// Represents the rejection that the name of a tree element is not permitted.
     /// </summary>
     public static readonly IssueDefinition InvalidEntryName =
         new("format.invalidEntryName", IssueKind.Rejection);

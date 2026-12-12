@@ -44,8 +44,8 @@ public sealed record Issue
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <see cref="string.Empty"/> is the root entry. Otherwise the path consists of the names below the root entry
-    /// down to the element, each preceded by <c>/</c>. A name that occurs more than once among its siblings is
+    /// <see cref="string.Empty"/> is the root element. Otherwise the path consists of the names below the root
+    /// element down to the element, each preceded by <c>/</c>. A name that occurs more than once among its siblings is
     /// followed by its position among the siblings of that name, counted from 1, such as
     /// <c>/sections/engine.graph/content/nodes/id/3</c>; a single <c>id</c> under <c>nodes</c> gives
     /// <c>/sections/engine.graph/content/nodes/id</c>.

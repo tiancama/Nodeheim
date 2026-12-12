@@ -23,10 +23,10 @@ internal static class EnvelopeIssues
         new("format.unknownFormat", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the discrepancy that a section contains an entry that the format does not expect.
+    /// Represents the discrepancy that a section contains a tree element that the format does not expect.
     /// </summary>
     /// <remarks>
-    /// The entry is left out; the rest of the document is still loaded.
+    /// The tree element is left out; the rest of the document is still loaded.
     /// </remarks>
     internal static readonly IssueDefinition UnexpectedEntry =
         new("format.unexpectedEntry", IssueKind.Discrepancy);
@@ -39,7 +39,7 @@ internal static class EnvelopeIssues
 
     /// <summary>
     /// Represents the rejection that the structure of the document does not match the format, such as a missing,
-    /// repeated, or unexpected entry, or a branch where a text is expected.
+    /// repeated, or unexpected tree element, or a branch where a text is expected.
     /// </summary>
     internal static readonly IssueDefinition InvalidStructure =
         new("format.invalidStructure", IssueKind.Rejection);

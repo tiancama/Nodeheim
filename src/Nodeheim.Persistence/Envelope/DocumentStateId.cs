@@ -10,8 +10,8 @@ namespace Nodeheim.Persistence;
 /// </summary>
 /// <remarks>
 /// Format contract: The state ID is computed over the document tree without the child <c>stateId</c> of the
-/// root entry. The tree is traversed depth-first from the root entry, each entry before its children, with
-/// children ordered ordinally by name and in their order within the same name. Each entry contributes its
+/// root element. The tree is traversed depth-first from the root element, each tree element before its children,
+/// with children ordered ordinally by name and in their order within the same name. Each tree element contributes its
 /// name, a type byte (0x00 for a leaf, 0x01 for a branch), and then either its text or the number of its
 /// children followed by the children. Texts and names are encoded as UTF-8 and preceded by their length in
 /// bytes; lengths and numbers are 4-byte unsigned big-endian integers. The state ID consists of the first 16

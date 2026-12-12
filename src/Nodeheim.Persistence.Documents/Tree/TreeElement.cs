@@ -6,7 +6,7 @@ using System.Xml;
 namespace Nodeheim.Persistence.Documents;
 
 /// <summary>
-/// Represents an entry of the document tree, either a leaf or a branch.
+/// Represents a tree element of the document tree, either a leaf or a branch.
 /// </summary>
 public sealed class TreeElement
 {
@@ -16,7 +16,7 @@ public sealed class TreeElement
     public const int MaxLevels = 32;
 
     /// <summary>
-    /// Represents the name of the root entry of every document.
+    /// Represents the name of the root element of every document.
     /// </summary>
     public const string RootName = "nodeheim";
 

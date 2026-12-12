@@ -26,11 +26,11 @@ internal static class EngineIssues
         new("engine.graph.invalidItem", IssueKind.Discrepancy);
 
     /// <summary>
-    /// Represents the discrepancy that the content of <c>engine.graph</c> contains an entry that the format does
-    /// not expect.
+    /// Represents the discrepancy that the content of <c>engine.graph</c> contains a tree element that the format
+    /// does not expect.
     /// </summary>
     /// <remarks>
-    /// The entry is left out; the rest of the section is still loaded.
+    /// The tree element is left out; the rest of the section is still loaded.
     /// </remarks>
     internal static readonly IssueDefinition UnexpectedEntry =
         new("engine.graph.unexpectedEntry", IssueKind.Discrepancy);

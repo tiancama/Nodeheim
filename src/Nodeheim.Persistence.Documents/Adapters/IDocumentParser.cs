@@ -13,7 +13,7 @@ public interface IDocumentParser
     /// <param name="bytes">The bytes of the document.</param>
     /// <param name="issues">The collector that receives the issues found while parsing.</param>
     /// <returns>
-    /// The root entry, or <see langword="null"/> if the document is rejected; the rejection is added to
+    /// The root element, or <see langword="null"/> if the document is rejected; the rejection is added to
     /// <paramref name="issues"/>.
     /// </returns>
     /// <remarks>

@@ -3,7 +3,7 @@
 namespace Nodeheim.Persistence.Documents.Adapters;
 
 /// <summary>
-/// Represents a receiver that builds a document tree from the reported entries.
+/// Represents a receiver that builds a document tree from the reported tree elements.
 /// </summary>
 public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 {
@@ -111,10 +111,10 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     }
 
     /// <summary>
-    /// Returns the root entry.
+    /// Returns the root element.
     /// </summary>
     /// <returns>
-    /// The root entry, or <see langword="null"/> if the document tree is rejected.
+    /// The root element, or <see langword="null"/> if the document tree is rejected.
     /// </returns>
     /// <exception cref="InvalidOperationException">
     /// The document tree is neither complete nor rejected.

@@ -13,8 +13,8 @@ namespace Nodeheim.Persistence.Json;
 /// </summary>
 internal sealed class JsonDocumentParser : IDocumentParser
 {
-    // An entry in a repetition needs two levels of syntax, so the builder always reports a document tree that is
-    // too deep before the reader does.
+    // A tree element in a repetition needs two levels of syntax, so the builder always reports a document tree that
+    // is too deep before the reader does.
     private static readonly JsonReaderOptions ReaderOptions = new() { MaxDepth = 2 * TreeElement.MaxLevels + 1 };
 
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];

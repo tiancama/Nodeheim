@@ -7,13 +7,18 @@ namespace Nodeheim.Persistence;
 /// <summary>
 /// Defines the port through which the application loads and saves documents.
 /// </summary>
+/// <remarks>
+/// Concurrent calls are allowed if the section mappers and the storage allow them. A
+/// <see cref="NodeheimDocument"/> is not thread-safe.
+/// </remarks>
 public interface IDocumentRepository
 {
     /// <summary>
     /// Gets the registered document formats, in the order of registration.
     /// </summary>
     /// <remarks>
-    /// These are the objects that <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/> accepts.
+    /// These are the objects that <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/> and
+    /// <see cref="SaveAsync(string, NodeheimDocument, IDocumentFormat, CancellationToken)"/> accept.
     /// </remarks>
     IReadOnlyList<IDocumentFormat> Formats { get; }
 
@@ -34,6 +39,9 @@ public interface IDocumentRepository
     /// <returns>
     /// The loaded document, or <see langword="null"/> if the document or one of its sections is rejected.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="location"/> or <paramref name="issues"/> is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
     /// More than one registered document format recognizes the content of the file.
     /// </exception>
@@ -48,6 +56,32 @@ public interface IDocumentRepository
     /// in <paramref name="issues"/>; a document never does.
     /// </remarks>
     NodeheimDocument? Load(string location, IIssueCollector issues);
+
+    /// <summary>
+    /// Loads the document at the specified location asynchronously.
+    /// </summary>
+    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="issues">The collector that receives the issues found while loading.</param>
+    /// <param name="cancellationToken">The token to cancel the load.</param>
+    /// <returns>
+    /// A task that gives the loaded document, or <see langword="null"/> if the document or one of its sections is
+    /// rejected.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="location"/> or <paramref name="issues"/> is <see langword="null"/>; thrown at the call.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// More than one registered document format recognizes the content of the file.
+    /// </exception>
+    /// <exception cref="StorageException">The storage fails to read the document.</exception>
+    /// <exception cref="OperationCanceledException">
+    /// The load is cancelled; the exception passes through unwrapped.
+    /// </exception>
+    /// <remarks>
+    /// The document is loaded as by <see cref="Load(string, IIssueCollector)"/>.
+    /// </remarks>
+    Task<NodeheimDocument?> LoadAsync(string location, IIssueCollector issues,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Saves the document to the specified location.
@@ -77,4 +111,37 @@ public interface IDocumentRepository
     /// replaces the document stored there.
     /// </remarks>
     void Save(string location, NodeheimDocument document, IDocumentFormat format);
+
+    /// <summary>
+    /// Saves the document to the specified location asynchronously.
+    /// </summary>
+    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="document">The document to save.</param>
+    /// <param name="format">
+    /// The document format to write with; one of the objects in <see cref="Formats"/>.
+    /// </param>
+    /// <param name="cancellationToken">The token to cancel the save before writing begins.</param>
+    /// <returns>A task that completes when the document is saved.</returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="location"/>, <paramref name="document"/>, or <paramref name="format"/> is
+    /// <see langword="null"/>; thrown at the call.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="format"/> is not one of the objects in <see cref="Formats"/>, even if it equals one of them;
+    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section type
+    /// that has no section mapper in this repository. Thrown at the call; nothing is written then.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// A section mapper returns no content or an unresolved repetition; nothing is written then.
+    /// </exception>
+    /// <exception cref="StorageException">The storage fails to write the document.</exception>
+    /// <exception cref="OperationCanceledException">
+    /// The save is cancelled before writing begins; nothing is written then.
+    /// </exception>
+    /// <remarks>
+    /// The document is saved as by <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/>. A write once
+    /// begun is not cancelled.
+    /// </remarks>
+    Task SaveAsync(string location, NodeheimDocument document, IDocumentFormat format,
+        CancellationToken cancellationToken = default);
 }

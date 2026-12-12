@@ -51,7 +51,61 @@ internal sealed class DocumentRepository : IDocumentRepository
     /// <inheritdoc />
     public NodeheimDocument? Load(string location, IIssueCollector issues)
     {
+        ArgumentNullException.ThrowIfNull(location);
+        ArgumentNullException.ThrowIfNull(issues);
+
         byte[] bytes = _storage.Read(location);
+        return ReadDocument(bytes, issues, CancellationToken.None);
+    }
+
+    /// <inheritdoc />
+    public Task<NodeheimDocument?> LoadAsync(string location, IIssueCollector issues,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(location);
+        ArgumentNullException.ThrowIfNull(issues);
+
+        return LoadCoreAsync(location, issues, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public void Save(string location, NodeheimDocument document, IDocumentFormat format)
+    {
+        ValidateSave(location, document, format);
+
+        byte[] bytes = WriteDocument(document, format, CancellationToken.None);
+        _storage.Write(location, bytes);
+    }
+
+    /// <inheritdoc />
+    public Task SaveAsync(string location, NodeheimDocument document, IDocumentFormat format,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateSave(location, document, format);
+
+        return SaveCoreAsync(location, document, format, cancellationToken);
+    }
+
+    private async Task<NodeheimDocument?> LoadCoreAsync(string location, IIssueCollector issues,
+        CancellationToken cancellationToken)
+    {
+        byte[] bytes = await _storage.ReadAsync(location, cancellationToken).ConfigureAwait(false);
+        return ReadDocument(bytes, issues, cancellationToken);
+    }
+
+    private async Task SaveCoreAsync(string location, NodeheimDocument document, IDocumentFormat format,
+        CancellationToken cancellationToken)
+    {
+        byte[] bytes = WriteDocument(document, format, cancellationToken);
+
+        // Last point of cancellation; a write once begun is not cancelled.
+        cancellationToken.ThrowIfCancellationRequested();
+        await _storage.WriteAsync(location, bytes, CancellationToken.None).ConfigureAwait(false);
+    }
+
+    private NodeheimDocument? ReadDocument(byte[] bytes, IIssueCollector issues, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
 
         List<IDocumentFormat> recognizing = [.. _formats.Where(format => format.Recognizes(bytes))];
         if (recognizing.Count == 0)
@@ -69,6 +123,8 @@ internal sealed class DocumentRepository : IDocumentRepository
         IDocumentFormat format = recognizing[0];
         TreeElement? root = format.Parser.Parse(bytes, issues);
         if (root is null) return null;
+
+        cancellationToken.ThrowIfCancellationRequested();
 
         Document? document = DocumentMapper.Read(root, issues);
         if (document is null) return null;
@@ -89,6 +145,7 @@ internal sealed class DocumentRepository : IDocumentRepository
                 continue;
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             object? model = mapper.Read(section,
                 new SectionIssues(mapper.SectionType, section.Content, issues));
 
@@ -102,8 +159,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         return loaded;
     }
 
-    /// <inheritdoc />
-    public void Save(string location, NodeheimDocument document, IDocumentFormat format)
+    private void ValidateSave(string location, NodeheimDocument document, IDocumentFormat format)
     {
         ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(document);
@@ -124,11 +180,18 @@ internal sealed class DocumentRepository : IDocumentRepository
                     $"The document holds a model of section type '{sectionType.Name}', which has no section mapper here.",
                     nameof(document));
         }
+    }
+
+    private byte[] WriteDocument(NodeheimDocument document, IDocumentFormat format,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
 
         List<(string SectionType, ContentVersion ContentVersion, TreeElement Content)> sections = [];
         foreach ((SectionType sectionType, object model) in document.Models)
         {
             ISectionMapper mapper = _mappersBySectionType[sectionType];
+            cancellationToken.ThrowIfCancellationRequested();
             TreeElement content = mapper.Write(model);
             if (content is null || content.IsStandIn)
                 throw new InvalidOperationException(
@@ -139,6 +202,6 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         using MemoryStream buffer = new();
         DocumentMapper.Write(format.CreateWriter(buffer), sections);
-        _storage.Write(location, buffer.ToArray());
+        return buffer.ToArray();
     }
 }

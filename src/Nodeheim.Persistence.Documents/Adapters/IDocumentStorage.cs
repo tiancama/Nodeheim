@@ -25,4 +25,28 @@ public interface IDocumentStorage
     /// <param name="bytes">The bytes of the document.</param>
     /// <exception cref="StorageException">The document cannot be written.</exception>
     void Write(string location, byte[] bytes);
+
+    /// <summary>
+    /// Reads the bytes of the document at the given location asynchronously.
+    /// </summary>
+    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="cancellationToken">The token to cancel the read.</param>
+    /// <returns>A task that gives the bytes of the document.</returns>
+    /// <exception cref="StorageException">The document cannot be read.</exception>
+    /// <exception cref="OperationCanceledException">The read is cancelled.</exception>
+    Task<byte[]> ReadAsync(string location, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Writes the bytes of a document to the given location asynchronously, replacing the document stored there.
+    /// </summary>
+    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="bytes">The bytes of the document.</param>
+    /// <param name="cancellationToken">The token to cancel the write before it begins.</param>
+    /// <returns>A task that completes when the document is written.</returns>
+    /// <exception cref="StorageException">The document cannot be written.</exception>
+    /// <exception cref="OperationCanceledException">The write is cancelled before it begins.</exception>
+    /// <remarks>
+    /// A write once begun is not cancelled.
+    /// </remarks>
+    Task WriteAsync(string location, byte[] bytes, CancellationToken cancellationToken = default);
 }

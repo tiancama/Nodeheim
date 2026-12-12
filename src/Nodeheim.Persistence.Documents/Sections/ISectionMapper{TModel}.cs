@@ -55,7 +55,9 @@ public interface ISectionMapper<TModel>
     /// The content of the section; its name is replaced when the content is placed in the document.
     /// </returns>
     /// <remarks>
-    /// Called once per save; the content is written in <see cref="ContentVersion"/>.
+    /// Called once per save; the content is written in <see cref="ContentVersion"/>. The content lies on level 4
+    /// of the document, so 3 + <see cref="TreeElement.Levels"/> of the content must not exceed
+    /// <see cref="TreeElement.MaxLevels"/>.
     /// </remarks>
     TreeElement Write(TModel model);
 }

@@ -101,7 +101,8 @@ public interface IDocumentRepository
     /// that has no section mapper in this repository. Nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no content or an unresolved repetition; nothing is written then.
+    /// A section mapper returns no content, an unresolved repetition, or content with too many levels; nothing is
+    /// written then.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <remarks>
@@ -132,7 +133,8 @@ public interface IDocumentRepository
     /// that has no section mapper in this repository. Thrown at the call; nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no content or an unresolved repetition; nothing is written then.
+    /// A section mapper returns no content, an unresolved repetition, or content with too many levels; nothing is
+    /// written then.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <exception cref="OperationCanceledException">

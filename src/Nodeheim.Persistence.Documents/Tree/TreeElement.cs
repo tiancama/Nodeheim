@@ -13,6 +13,10 @@ public sealed class TreeElement
     /// <summary>
     /// Represents the maximum number of levels of a document tree.
     /// </summary>
+    /// <remarks>
+    /// The content of a section lies on level 4 of a document, below the root element, <c>sections</c>, and the
+    /// section type, so 3 + <see cref="Levels"/> of the content must not exceed <see cref="MaxLevels"/>.
+    /// </remarks>
     public const int MaxLevels = 32;
 
     private static readonly SearchValues<char> NameCharacters =
@@ -78,6 +82,17 @@ public sealed class TreeElement
     /// Gets the children of a branch.
     /// </summary>
     public IReadOnlyList<TreeElement> Children { get; }
+
+    /// <summary>
+    /// Gets the number of levels of this element: 1 for a leaf, and 1 plus the levels of its deepest child for a
+    /// branch.
+    /// </summary>
+    /// <remarks>
+    /// An unplaced repetition, the result of <see cref="Leaves(string, IEnumerable{string})"/>,
+    /// <see cref="Leaves{T}(string, IEnumerable{T}, Func{T, string})"/>, or <see cref="Branches"/>, returns the
+    /// levels of its items, because it adds no level itself; without items, it returns 0.
+    /// </remarks>
+    public int Levels => _height;
 
     /// <summary>
     /// Creates a leaf.

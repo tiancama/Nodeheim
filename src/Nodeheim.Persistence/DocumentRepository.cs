@@ -197,6 +197,11 @@ internal sealed class DocumentRepository : IDocumentRepository
                 throw new InvalidOperationException(
                     $"Section '{mapper.SectionType.Name}': the mapper returned no content or an unresolved repetition.");
 
+            if (DocumentMapper.ContentLevel - 1 + content.Levels > TreeElement.MaxLevels)
+                throw new InvalidOperationException(
+                    $"Section '{mapper.SectionType.Name}': the mapper returned content with more than "
+                    + $"{TreeElement.MaxLevels - DocumentMapper.ContentLevel + 1} levels.");
+
             sections.Add((mapper.SectionType.Name, mapper.ContentVersion, content));
         }
 

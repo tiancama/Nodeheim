@@ -11,6 +11,12 @@ internal static class DocumentMapper
 {
     internal const string StateIdName = "stateId";
 
+    /// <summary>
+    /// The level on which the content of a section lies: below the root element, <c>sections</c>, and the section
+    /// type.
+    /// </summary>
+    internal const int ContentLevel = 4;
+
     private const string FormatName = "nodeheimFormat";
     private const string SupportedFormat = "0.2";
     private const string SectionsName = "sections";

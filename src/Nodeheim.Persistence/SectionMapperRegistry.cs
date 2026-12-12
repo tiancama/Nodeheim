@@ -39,7 +39,7 @@ internal sealed class SectionMapperRegistry
 
         if (!TreeElement.IsValidName(owner) || _ownerNames.Contains(owner))
             throw new ArgumentException(
-                $"Owner '{owner}': it is not a valid entry name or is already registered.", nameof(owner));
+                $"Owner '{owner}': it is not a valid name or is already registered.", nameof(owner));
 
         if (mappers.Count == 0)
             throw new ArgumentException($"Owner '{owner}': it registers no section mapper.", nameof(owner));
@@ -50,7 +50,7 @@ internal sealed class SectionMapperRegistry
             string sectionName = mapper.SectionKey.Name;
 
             if (!TreeElement.IsValidName(sectionName))
-                throw Conflict(owner, sectionName, "it is not a valid entry name", nameof(mappers));
+                throw Conflict(owner, sectionName, "it is not a valid name", nameof(mappers));
 
             if (!string.Equals(OwnerPart(sectionName), owner, StringComparison.Ordinal))
                 throw Conflict(owner, sectionName, "its owner part is not the owner name", nameof(mappers));

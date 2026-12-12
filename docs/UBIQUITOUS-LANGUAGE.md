@@ -53,22 +53,22 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 
 | Term | Note |
 |---|---|
-| `document tree` | format-neutral model of a `document`: tree of `entry`s. The kind of a value is decided by the `owner` when reading, not by the file |
-| `entry` | part of the `document tree`; has a `name` and either `text` or `child`ren; type `TreeElement` |
-| `root entry` | topmost `entry` |
-| `name` | name of an `entry`; may repeat among siblings |
+| `document tree` | format-neutral model of a `document`: tree of `tree element`s. The kind of a value is decided by the `owner` when reading, not by the file |
+| `tree element` | part of the `document tree`; has a `name` and either `text` or `child`ren; type `TreeElement` |
+| `root element` | topmost `tree element` |
+| `name` | name of a `tree element`; may repeat among siblings |
 | `allowed names` | rule for valid `name`s |
-| `branch` / `leaf` | `entry` with `child`ren / `entry` with `text` |
+| `branch` / `leaf` | `tree element` with `child`ren / `tree element` with `text` |
 | `text` | content of a `leaf` |
-| `child` | direct sub-`entry` of a `branch` |
+| `child` | direct sub-`tree element` of a `branch` |
 | `level` | depth in the `document tree`; upper limit `MaxLevels` |
-| `value kind` / `value` | kind as which an `owner` reads an `entry` (never `value type`) / result of that reading |
+| `value kind` / `value` | kind as which an `owner` reads a `tree element` (never `value type`) / result of that reading |
 | `value text` | agreed text form of a `value` in the `document tree`; converted by `TreeConvert` |
 | `build step` | call on the `IDocumentEntryBuilder` while building a `document tree` (GoF Builder: parser = director, `DocumentEntryBuilder` = concrete builder) |
 | `write call` | call on the `IDocumentWriter`, the write port |
 | `lexical form` | spelling in the file |
 | `lexical tolerance` | a feature of the `lexical form` is tolerated if correct writers, including general tools of the base format, vary in it and it carries no meaning in Nodeheim documents |
-| `lossless round-trip` | an `entry` survives writing and reading unchanged |
+| `lossless round-trip` | a `tree element` survives writing and reading unchanged |
 | JSON token / XML node | syntax unit of the `document format`; never for `build step`s or `write call`s |
 
 ## Text and encoding
@@ -93,5 +93,5 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 
 ## Language rules
 
-- "reference", "node", "type" and "format" never alone: object reference; `Node` / XML node / JSON node; `section type` / C# type; `document format` / `format version`.
+- "reference", "node", "type", "format" and "element" never alone: object reference; `Node` / XML node / JSON node; `section type` / C# type; `document format` / `format version`; `tree element` / XML element / array element.
 - `Edge` is not a term in use. Avoid `Entity` (DDD collision).

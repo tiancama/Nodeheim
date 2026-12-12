@@ -46,7 +46,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 
 | Term | Note |
 |---|---|
-| `document format` | JSON or XML: mapping between `document tree` and bytes; one `adapter` each; type `DocumentFormat` |
+| `document format` | JSON or XML: mapping between `document tree` and bytes; one `adapter` each; type `IDocumentFormat` |
 | `storage` | where the bytes of a `document` are kept; moves only bytes; port `IDocumentStorage` |
 
 ## Document tree

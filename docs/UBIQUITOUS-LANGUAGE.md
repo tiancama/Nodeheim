@@ -36,6 +36,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `document header` | the part of the `envelope` that identifies the `document`: `nodeheimFormat`, `stateId` |
 | `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `DocumentSection` |
 | `section type` | `name` of a `section`, for example `engine.graph`: the owner name, `.`, and a name without `.`; key type `SectionType<TModel>` |
+| `local name` | the part of a `section type` after its last `.`, for example `graph` in `engine.graph` |
 | `owner` | responsible for a `section`; defines the structure and meaning of its `content`, sets the prefix of the `section type`. An `owner` can have several `section`s. Identified by its name |
 | `section mapper` | port of an `owner` that turns one `section` into a model and back; type `ISectionMapper<TModel>` |
 | `engine` | `owner` of the engine itself (`engine.graph`); all other `owner`s belong to applications or mods |

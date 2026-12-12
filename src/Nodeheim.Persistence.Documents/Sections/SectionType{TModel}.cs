@@ -11,25 +11,25 @@ public sealed class SectionType<TModel> : SectionType
     /// Initializes a new instance of the <see cref="SectionType{TModel}"/> class.
     /// </summary>
     /// <param name="ownerName">The name of the owner.</param>
-    /// <param name="branchName">The name of the section within the owner.</param>
+    /// <param name="localName">The local name of the section type: its part after the owner name and the dot.</param>
     /// <exception cref="ArgumentException">
-    /// <paramref name="ownerName"/> is not a valid name, or <paramref name="branchName"/> is not a valid name or
+    /// <paramref name="ownerName"/> is not a valid name, or <paramref name="localName"/> is not a valid name or
     /// contains a <c>.</c>.
     /// </exception>
-    public SectionType(string ownerName, string branchName)
-        : base(ownerName + "." + branchName)
+    public SectionType(string ownerName, string localName)
+        : base(ownerName + "." + localName)
     {
         if (!TreeElement.IsValidName(ownerName))
             throw new ArgumentException("The owner name is not valid.", nameof(ownerName));
 
-        if (!TreeElement.IsValidName(branchName) || branchName.Contains('.'))
-            throw new ArgumentException("The branch name is not valid or contains a dot.", nameof(branchName));
+        if (!TreeElement.IsValidName(localName) || localName.Contains('.'))
+            throw new ArgumentException("The local name is not valid or contains a dot.", nameof(localName));
 
         OwnerName = ownerName;
-        BranchName = branchName;
+        LocalName = localName;
     }
 
     internal string OwnerName { get; }
 
-    internal string BranchName { get; }
+    internal string LocalName { get; }
 }

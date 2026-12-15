@@ -1,11 +1,10 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents a section key.
+/// Represents the key that identifies a section in code.
 /// </summary>
 /// <remarks>
-/// An application uses the instance that the owner offers rather than creating its own.
-/// Two instances are equal when their concrete types are equal and their names are ordinally equal.
+/// Two instances are equal if their C# types are the same and their names are ordinally equal.
 /// </remarks>
 public abstract class SectionKey
 {

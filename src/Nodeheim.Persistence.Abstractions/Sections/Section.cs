@@ -1,7 +1,7 @@
 ﻿namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents a named, versioned block of a document.
+/// Represents a section of a document, without its section name.
 /// </summary>
 /// <param name="ContentVersion">
 /// The content version, or <see langword="null"/> if <c>contentVersion</c> is missing, occurs more than once, is a

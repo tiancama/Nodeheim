@@ -3,30 +3,32 @@ using System.Globalization;
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Provides conversions between values of a document tree and .NET types.
+/// Provides conversions between values and .NET values, one pair per value kind.
 /// </summary>
 public static class TreeConvert
 {
     /// <summary>
-    /// Converts a number to its value in a document.
+    /// Converts a number to a value.
     /// </summary>
     /// <param name="number">The number.</param>
-    /// <returns>The number in the shortest form that reads back as the same value.</returns>
+    /// <returns>The number in the shortest form that reads back as the same number.</returns>
     public static string ToValue(double number) =>
         number == 0 ? "0" : number.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Converts a GUID to its value in a document.
+    /// Converts a GUID to a value.
     /// </summary>
     /// <param name="guid">The GUID.</param>
-    /// <returns>The GUID in format D with lowercase letters.</returns>
+    /// <returns>The GUID as 32 lowercase hexadecimal digits in groups separated by hyphens.</returns>
     public static string ToValue(Guid guid) => guid.ToString("D").ToLowerInvariant();
 
     /// <summary>
-    /// Tries to convert a value in a document to a number.
+    /// Tries to convert a value to a number.
     /// </summary>
-    /// <param name="value">The value to convert.</param>
-    /// <param name="number">The number if <paramref name="value"/> is valid; otherwise, zero.</param>
+    /// <param name="value">The value to convert; can be <see langword="null"/>.</param>
+    /// <param name="number">
+    /// When this method returns, contains the number if the conversion succeeded, or zero if it failed.
+    /// </param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="value"/> is a valid number; otherwise, <see langword="false"/>.
     /// </returns>
@@ -34,11 +36,12 @@ public static class TreeConvert
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
 
     /// <summary>
-    /// Tries to convert a value in a document to a GUID.
+    /// Tries to convert a value to a GUID.
     /// </summary>
-    /// <param name="value">The value to convert.</param>
+    /// <param name="value">The value to convert; can be <see langword="null"/>.</param>
     /// <param name="guid">
-    /// The GUID if <paramref name="value"/> is valid; otherwise, <see cref="Guid.Empty"/>.
+    /// When this method returns, contains the GUID if the conversion succeeded, or <see cref="Guid.Empty"/> if it
+    /// failed.
     /// </param>
     /// <returns>
     /// <see langword="true"/> if <paramref name="value"/> is a valid GUID; otherwise, <see langword="false"/>.

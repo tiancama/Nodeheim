@@ -6,6 +6,7 @@ namespace Nodeheim.Persistence;
 /// <summary>
 /// Defines a document format, such as JSON, with its parser and its writer.
 /// </summary>
+/// <remarks>Implementations hold no mutable state; a repository can use them concurrently.</remarks>
 public interface IDocumentFormat
 {
     /// <summary>
@@ -15,7 +16,7 @@ public interface IDocumentFormat
 
     /// <summary>
     /// Gets the default file extensions of the document format, each with a leading period, such as
-    /// <c>.json</c>; they serve file dialogs.
+    /// <c>.json</c>.
     /// </summary>
     IReadOnlyList<string> DefaultFileExtensions { get; }
 
@@ -26,25 +27,16 @@ public interface IDocumentFormat
     IDocumentParser Parser { get; }
 
     /// <summary>
-    /// Creates a writer of the document format that writes to the given stream.
+    /// Creates a writer of the document format that writes to the specified stream.
     /// </summary>
     /// <param name="stream">The stream that receives the document; it stays open.</param>
     /// <returns>A new writer of the document format.</returns>
     [Experimental("NODEHEIM_ADAPTERS")]
     IDocumentWriter CreateWriter(Stream stream);
 
-    /// <summary>
-    /// Determines whether the given bytes look like a document of this document format.
-    /// </summary>
-    /// <remarks>
-    /// The method gets all bytes of the file. It skips an optional UTF-8 byte order mark and whitespace (space, tab,
-    /// line feed, carriage return), then checks the first character. It does not parse the bytes and reports no
-    /// issue.
-    /// </remarks>
-    /// <param name="bytes">All bytes of the file.</param>
-    /// <returns>
-    /// <see langword="true"/> if the first character belongs to this document format; otherwise,
-    /// <see langword="false"/>.
-    /// </returns>
+    /// <summary>Determines whether the specified bytes belong to this document format.</summary>
+    /// <param name="bytes">All bytes of the document; can be empty.</param>
+    /// <returns><see langword="true"/> if the bytes belong to this document format, even if its parser rejects them; otherwise, <see langword="false"/>.</returns>
+    /// <remarks>Implementations do not throw for any bytes. If more than one registered document format recognizes the same bytes, loading fails.</remarks>
     bool Recognizes(ReadOnlySpan<byte> bytes);
 }

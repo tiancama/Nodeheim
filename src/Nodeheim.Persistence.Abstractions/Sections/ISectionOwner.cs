@@ -13,6 +13,6 @@ public interface ISectionOwner
     /// <summary>
     /// Registers the section mappers of the owner.
     /// </summary>
-    /// <param name="registration">The registration to which the section mappers are added.</param>
+    /// <param name="registration">The object to which the section mappers are added.</param>
     void RegisterMappers(IMapperRegistration registration);
 }

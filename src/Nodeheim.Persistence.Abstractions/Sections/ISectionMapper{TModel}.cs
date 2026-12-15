@@ -1,23 +1,22 @@
 ﻿namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Defines a section mapper, which maps one section to a model and the model back to that section.
+/// Defines a section mapper, which turns one section into a model and the model back into that section.
 /// </summary>
-/// <typeparam name="TModel">The type of the model.</typeparam>
+/// <typeparam name="TModel">The C# type of the model.</typeparam>
 /// <remarks>
-/// A section mapper holds no state between calls; one registered instance serves every document. A new section
-/// requires a new section mapper.
+/// A section mapper holds no state between calls; one registered instance serves every document.
 /// </remarks>
 public interface ISectionMapper<TModel>
     where TModel : class
 {
     /// <summary>
-    /// Gets the section key that this mapper maps.
+    /// Gets the section key of the section that this section mapper maps.
     /// </summary>
     SectionKey<TModel> SectionKey { get; }
 
     /// <summary>
-    /// Gets the content version that this mapper writes.
+    /// Gets the content version that this section mapper writes.
     /// </summary>
     ContentVersion ContentVersion { get; }
 
@@ -25,25 +24,17 @@ public interface ISectionMapper<TModel>
     /// Reads the model from the section.
     /// </summary>
     /// <param name="section">The section of <see cref="SectionKey"/> found in the document.</param>
-    /// <param name="issues">The receiver of the issues of reading, each naming the affected element.</param>
+    /// <param name="issues">The receiver of the issues of the section.</param>
     /// <returns>
     /// The model, possibly partial; or <see langword="null"/> if the section is rejected.
     /// </returns>
     /// <remarks>
-    /// <para>
-    /// The mapper is called only for a section present in the file.
-    /// </para>
-    /// <para>
-    /// The mapper reports issues only through <paramref name="issues"/>, with codes of the owner. It returns a
-    /// model only if it reported no rejection, and <see langword="null"/> only if it reported at least one
-    /// rejection. Any other result causes an <see cref="InvalidOperationException"/> that gives the section name.
-    /// </para>
-    /// <para>
-    /// <see cref="Section.Content"/> of <paramref name="section"/> may be <see langword="null"/>, as
-    /// described there; the mapper then rejects the section. <see cref="Section.ContentVersion"/> is
-    /// <see langword="null"/> if it is missing or not in the form; it is information for the owner, which decides
-    /// how to read the content, for example by ignoring it or by reading each version differently.
-    /// </para>
+    /// The section mapper is called only for a section present in the document. It reports issues only through
+    /// <paramref name="issues"/>, with issue codes of its owner. It returns a model only if it reported no rejection,
+    /// and <see langword="null"/> only if it reported at least one rejection; if <see cref="Section.Content"/> is
+    /// <see langword="null"/>, it rejects the section. Any other result causes an
+    /// <see cref="InvalidOperationException"/> that gives the section name. The owner decides how
+    /// <see cref="Section.ContentVersion"/> affects reading.
     /// </remarks>
     TModel? Read(Section section, SectionIssues issues);
 
@@ -55,9 +46,8 @@ public interface ISectionMapper<TModel>
     /// The content of the section; its name is replaced when the content is placed in the document.
     /// </returns>
     /// <remarks>
-    /// Called once per save; the content is written in <see cref="ContentVersion"/>. The content lies on level 4
-    /// of the document, so 3 + <see cref="TreeElement.Levels"/> of the content must not exceed
-    /// <see cref="TreeElement.MaxLevels"/>.
+    /// Called once per save; the content is written in <see cref="ContentVersion"/>. 3 +
+    /// <see cref="TreeElement.Levels"/> of the content must not exceed <see cref="TreeElement.MaxLevels"/>.
     /// </remarks>
     TreeElement Write(TModel model);
 }

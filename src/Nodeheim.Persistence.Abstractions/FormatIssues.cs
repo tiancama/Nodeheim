@@ -3,23 +3,24 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Provides the definitions of the issues that concern the format itself rather than the content of a section.
+/// Provides the definitions of the issues whose issue code has the place <c>format</c>.
 /// </summary>
+/// <remarks>New issue codes can be added.</remarks>
 public static class FormatIssues
 {
     /// <summary>
-    /// Represents the rejection that the input does not conform to the syntax of its format, such as JSON or XML.
+    /// Represents the rejection that the bytes do not follow the syntax of the document format, such as JSON or XML.
     /// </summary>
     public static readonly IssueDefinition InvalidSyntax = new("format:invalidSyntax", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that a text contains a character that is not permitted, such as a character that
-    /// XML 1.0 does not permit.
+    /// Represents the rejection that a name or value contains a character that is not permitted, such as a
+    /// character that XML 1.0 does not permit.
     /// </summary>
     public static readonly IssueDefinition InvalidCharacter = new("format:invalidCharacter", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that the document is nested too deeply.
+    /// Represents the rejection that the document tree has more than <see cref="TreeElement.MaxLevels"/> levels.
     /// </summary>
     public static readonly IssueDefinition MaxLevelsExceeded =
         new("format:maxLevelsExceeded", IssueKind.Rejection);
@@ -42,7 +43,7 @@ public static class FormatIssues
     public static readonly IssueDefinition UnmappableArray = new("format:unmappableArray", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that the input is not a Nodeheim document, because the root element is not named
+    /// Represents the rejection that the bytes are not a Nodeheim document, because the root element is not named
     /// <c>nodeheim</c> or has no single child named <c>nodeheimFormat</c>, or because the root XML element of an XML
     /// document is not in the Nodeheim namespace.
     /// </summary>
@@ -61,7 +62,7 @@ public static class FormatIssues
     public static readonly IssueDefinition InvalidEncoding = new("format:invalidEncoding", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that the name of a tree element is not permitted.
+    /// Represents the rejection that the name of a tree element is not a valid name.
     /// </summary>
     public static readonly IssueDefinition InvalidName = new("format:invalidName", IssueKind.Rejection);
 }

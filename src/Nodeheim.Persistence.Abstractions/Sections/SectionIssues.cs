@@ -4,7 +4,7 @@ using Nodeheim.Issues;
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Reports the issues of a section, each at the section or at an element of its content.
+/// Represents the receiver to which a section mapper adds the issues of one section.
 /// </summary>
 public sealed class SectionIssues
 {
@@ -32,7 +32,7 @@ public sealed class SectionIssues
     /// <summary>
     /// Adds an issue at the section.
     /// </summary>
-    /// <param name="definition">The definition that supplies the code and the kind.</param>
+    /// <param name="definition">The definition that supplies the issue code and the kind.</param>
     /// <param name="message">A description of the issue for developers and logs.</param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="definition"/> or <paramref name="message"/> is <see langword="null"/>.
@@ -46,17 +46,17 @@ public sealed class SectionIssues
     }
 
     /// <summary>
-    /// Adds an issue at an element of the content of the section.
+    /// Adds an issue at a tree element of the content of the section.
     /// </summary>
-    /// <param name="definition">The definition that supplies the code and the kind.</param>
+    /// <param name="definition">The definition that supplies the issue code and the kind.</param>
     /// <param name="message">A description of the issue for developers and logs.</param>
-    /// <param name="element">The affected element: the content of the section or an element within it.</param>
+    /// <param name="element">The affected tree element: the content of the section or a tree element in it.</param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="definition"/>, <paramref name="message"/>, or <paramref name="element"/> is
     /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// The section has no content, or <paramref name="element"/> is not an element of its content.
+    /// The section has no content, or <paramref name="element"/> is not part of its content.
     /// </exception>
     public void Add(IssueDefinition definition, string message, TreeElement element)
     {

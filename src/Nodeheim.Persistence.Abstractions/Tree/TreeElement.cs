@@ -13,10 +13,6 @@ public sealed class TreeElement
     /// <summary>
     /// Represents the maximum number of levels of a document tree.
     /// </summary>
-    /// <remarks>
-    /// The content of a section lies on level 4 of a document, below the root element, <c>sections</c>, and the
-    /// section, so 3 + <see cref="Levels"/> of the content must not exceed <see cref="MaxLevels"/>.
-    /// </remarks>
     public const int MaxLevels = 32;
 
     private static readonly SearchValues<char> NameCharacters =
@@ -74,23 +70,23 @@ public sealed class TreeElement
     public string Name { get; }
 
     /// <summary>
-    /// Gets the value of a leaf.
+    /// Gets the value of a leaf, or <see cref="string.Empty"/> for a branch.
     /// </summary>
     public string Value { get; }
 
     /// <summary>
-    /// Gets the children of a branch.
+    /// Gets the children of a branch, or an empty list for a leaf.
     /// </summary>
     public IReadOnlyList<TreeElement> Children { get; }
 
     /// <summary>
-    /// Gets the number of levels of this element: 1 for a leaf, and 1 plus the levels of its deepest child for a
-    /// branch.
+    /// Gets the number of levels of this tree element: 1 for a leaf, and 1 plus the levels of its deepest child for
+    /// a branch.
     /// </summary>
     /// <remarks>
-    /// An unplaced repetition, the result of <see cref="Leaves(string, IEnumerable{string})"/>,
-    /// <see cref="Leaves{T}(string, IEnumerable{T}, Func{T, string})"/>, or <see cref="Branches"/>, returns the
-    /// levels of its items, because it adds no level itself; without items, it returns 0.
+    /// A repetition from <see cref="Leaves(string, IEnumerable{string})"/>,
+    /// <see cref="Leaves{T}(string, IEnumerable{T}, Func{T, string})"/>, or <see cref="Branches"/> that is not yet
+    /// passed to <see cref="Branch"/> returns the levels of its items; without items, it returns 0.
     /// </remarks>
     public int Levels => _height;
 
@@ -104,8 +100,8 @@ public sealed class TreeElement
     /// <paramref name="name"/> or <paramref name="value"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not valid, or <paramref name="value"/> contains a character that XML 1.0 does
-    /// not permit.
+    /// <paramref name="name"/> is not a valid name, or <paramref name="value"/> contains a character that XML 1.0
+    /// does not permit.
     /// </exception>
     public static TreeElement Leaf(string name, string value) =>
         new(name, value, ReadOnlyCollection<TreeElement>.Empty, FrozenSet<string>.Empty, isStandIn: false);
@@ -114,13 +110,13 @@ public sealed class TreeElement
     /// Creates a repetition of leaves, one per value, for use in <see cref="Branch"/>.
     /// </summary>
     /// <param name="name">The name of the repetition and of each leaf.</param>
-    /// <param name="values">The values, in their order; may be empty.</param>
+    /// <param name="values">The values, in their order; can be empty.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="name"/> or a value is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not valid, or a value contains a character that XML 1.0 does not permit.
+    /// <paramref name="name"/> is not a valid name, or a value contains a character that XML 1.0 does not permit.
     /// </exception>
     public static TreeElement Leaves(string name, IEnumerable<string> values) =>
         Leaves(name, values, value => value);
@@ -128,16 +124,17 @@ public sealed class TreeElement
     /// <summary>
     /// Creates a repetition of leaves, one per item, for use in <see cref="Branch"/>.
     /// </summary>
-    /// <typeparam name="T">The type of the items.</typeparam>
+    /// <typeparam name="T">The C# type of the items.</typeparam>
     /// <param name="name">The name of the repetition and of each leaf.</param>
-    /// <param name="items">The items, in their order; may be empty.</param>
+    /// <param name="items">The items, in their order; can be empty.</param>
     /// <param name="map">The function that returns the value of the leaf for an item.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="name"/> or a mapped value is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not valid, or a mapped value contains a character that XML 1.0 does not permit.
+    /// <paramref name="name"/> is not a valid name, or a mapped value contains a character that XML 1.0 does not
+    /// permit.
     /// </exception>
     public static TreeElement Leaves<T>(string name, IEnumerable<T> items, Func<T, string> map)
     {
@@ -147,17 +144,20 @@ public sealed class TreeElement
     }
 
     /// <summary>
-    /// Creates a branch from elements and repetitions.
+    /// Creates a branch from tree elements and repetitions.
     /// </summary>
     /// <param name="name">The name.</param>
     /// <param name="elements">
-    /// The elements, in their order; may be empty. Each repetition is replaced by its items, and its name is
-    /// recorded as a repetition of the branch, even if it has no items.
+    /// The tree elements and repetitions, in their order; can be empty. Each repetition is replaced by its items,
+    /// and its name stays a repetition of the branch, even if it has no items.
     /// </param>
-    /// <returns>The branch, or an element without children and with the value <see cref="string.Empty"/>.</returns>
+    /// <returns>
+    /// The branch, or a tree element without children and with the value <see cref="string.Empty"/>.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not valid, or the branch would have more than <see cref="MaxLevels"/> levels.
+    /// <paramref name="name"/> is not a valid name, or the branch would have more than <see cref="MaxLevels"/>
+    /// levels.
     /// </exception>
     public static TreeElement Branch(string name, params TreeElement[] elements)
     {
@@ -184,14 +184,14 @@ public sealed class TreeElement
     /// <summary>
     /// Creates a repetition of branches, one per item, for use in <see cref="Branch"/>.
     /// </summary>
-    /// <typeparam name="T">The type of the items.</typeparam>
+    /// <typeparam name="T">The C# type of the items.</typeparam>
     /// <param name="name">The name of the repetition and of each branch.</param>
-    /// <param name="items">The items, in their order; may be empty.</param>
-    /// <param name="map">The function that returns the elements of the branch for an item.</param>
+    /// <param name="items">The items, in their order; can be empty.</param>
+    /// <param name="map">The function that returns the tree elements and repetitions of the branch for an item.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not valid, or a branch would have more than <see cref="MaxLevels"/> levels.
+    /// <paramref name="name"/> is not a valid name, or a branch would have more than <see cref="MaxLevels"/> levels.
     /// </exception>
     public static TreeElement Branches<T>(string name, IEnumerable<T> items, Func<T, IEnumerable<TreeElement>> map)
     {
@@ -201,9 +201,9 @@ public sealed class TreeElement
     }
 
     /// <summary>
-    /// Determines whether a name is a valid element name.
+    /// Determines whether the specified name is a valid name.
     /// </summary>
-    /// <param name="name">The name to check.</param>
+    /// <param name="name">The name to check; can be <see langword="null"/>.</param>
     /// <returns><see langword="true"/> if <paramref name="name"/> is valid; otherwise, <see langword="false"/>.</returns>
     public static bool IsValidName(string? name)
     {

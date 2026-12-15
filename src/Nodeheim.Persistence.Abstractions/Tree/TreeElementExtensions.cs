@@ -3,20 +3,12 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Provides methods for reading the tree elements of a document tree.
+/// Provides methods that read the children of a tree element.
 /// </summary>
 /// <remarks>
-/// <para>
-/// The methods report a mismatch only through their return value; the caller decides whether and how to report it.
-/// </para>
-/// <para>
-/// Each method expects children on the element it is called on and looks only at that level. Names are compared
-/// ordinally.
-/// </para>
-/// <para>
-/// Format contract: Where children are expected, an element whose value is empty or consists only of whitespace
-/// (space, tab, line feed, carriage return) has no children, so that indentation never makes a document invalid.
-/// </para>
+/// The methods report no issue; a mismatch shows only in the return value. Each method looks only at the children
+/// of the tree element it is called on, not further down. Names are compared ordinally. A tree element whose value
+/// is empty or consists only of whitespace (space, tab, line feed, carriage return) counts as having no children.
 /// </remarks>
 public static class TreeElementExtensions
 {
@@ -25,7 +17,7 @@ public static class TreeElementExtensions
     /// <summary>
     /// Gets the only child with the specified name.
     /// </summary>
-    /// <param name="element">The element whose children are searched.</param>
+    /// <param name="element">The tree element whose children are searched.</param>
     /// <param name="name">The name of the child.</param>
     /// <returns>
     /// The child, or <see langword="null"/> if <paramref name="element"/> has no child or more than one child with
@@ -43,7 +35,7 @@ public static class TreeElementExtensions
     /// <summary>
     /// Gets the children with the specified name, in their order.
     /// </summary>
-    /// <param name="element">The element whose children are read.</param>
+    /// <param name="element">The tree element whose children are read.</param>
     /// <param name="name">The name of the children.</param>
     /// <returns>
     /// The children with the name <paramref name="name"/>, possibly none; or <see langword="null"/> if
@@ -66,7 +58,7 @@ public static class TreeElementExtensions
     /// <summary>
     /// Gets the value of the only child with the specified name.
     /// </summary>
-    /// <param name="element">The element whose children are searched.</param>
+    /// <param name="element">The tree element whose children are searched.</param>
     /// <param name="name">The name of the child.</param>
     /// <returns>
     /// The value, unchanged; or <see langword="null"/> if <paramref name="element"/> has no child or more than one
@@ -85,7 +77,7 @@ public static class TreeElementExtensions
     /// <summary>
     /// Gets the values of the children with the specified name, in their order.
     /// </summary>
-    /// <param name="element">The element whose children are read.</param>
+    /// <param name="element">The tree element whose children are read.</param>
     /// <param name="name">The name of the children.</param>
     /// <returns>
     /// The values, unchanged, possibly none; or <see langword="null"/> if a child with the name
@@ -106,7 +98,7 @@ public static class TreeElementExtensions
     /// <summary>
     /// Gets the names of the children, each once, in order of first occurrence.
     /// </summary>
-    /// <param name="element">The element whose children are read.</param>
+    /// <param name="element">The tree element whose children are read.</param>
     /// <returns>
     /// The names, possibly none; or <see langword="null"/> if <paramref name="element"/> has a value that is not
     /// only whitespace.

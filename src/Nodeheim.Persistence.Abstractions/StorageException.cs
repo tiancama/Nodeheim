@@ -1,7 +1,7 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents the exception with which a storage reports its failure.
+/// Represents the exception with which a storage reports an environment error.
 /// </summary>
 /// <remarks>
 /// The original exception, if any, is in <see cref="Exception.InnerException"/>.
@@ -9,20 +9,19 @@ namespace Nodeheim.Persistence;
 public sealed class StorageException : Exception
 {
     /// <summary>
-    /// Initializes a new instance of the <see cref="StorageException"/> class with the specified message.
+    /// Initializes a new instance of the <see cref="StorageException"/> class.
     /// </summary>
-    /// <param name="message">The message that describes the failure.</param>
+    /// <param name="message">The message that describes the environment error.</param>
     public StorageException(string message)
         : base(message)
     {
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="StorageException"/> class with the specified message and the
-    /// original exception.
+    /// Initializes a new instance of the <see cref="StorageException"/> class.
     /// </summary>
-    /// <param name="message">The message that describes the failure.</param>
-    /// <param name="innerException">The original exception that caused the failure.</param>
+    /// <param name="message">The message that describes the environment error.</param>
+    /// <param name="innerException">The original exception.</param>
     public StorageException(string message, Exception innerException)
         : base(message, innerException)
     {

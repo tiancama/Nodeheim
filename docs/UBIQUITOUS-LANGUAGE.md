@@ -32,6 +32,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 |---|---|
 | `document` | stored unit of `envelope` and `section`s |
 | `NodeheimDocument` | a `document` as applications see it, loaded or new (`IDocumentRepository.Create`); holds the live model of every registered `section key`, keyed by `section key` · `ADR-0005` |
+| `model` | the object an application works with for one `section`, in memory; its C# type is given by the `section key` (`TModel`); created by the `section mapper` on load or attached with `NodeheimDocument.Set`; live: changes to it are saved; for the `engine` the `Graph`. One `model` per `section`, not per `owner` |
 | `envelope` | structure of a `document` up to and including the `section` level: `document header`, `sections`, and per `section` its `contentVersion` and `content`; read and written by the `application service`, never by an `owner` |
 | `document header` | the part of the `envelope` that identifies the `document`: `nodeheimFormat`, `stateId` |
 | `section` | self-contained area of one `owner` in the `document`, with its own `content version`; type `Section` |

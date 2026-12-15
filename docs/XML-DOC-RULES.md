@@ -2,6 +2,16 @@
 
 Rules for the XML doc comments of every public type and member in delivered projects. Basis: practice of the .NET API docs (github.com/dotnet/dotnet-api-docs/wiki). Words for engine concepts: `docs/UBIQUITOUS-LANGUAGE.md`.
 
+## Principle
+
+XML doc states what a member does on purpose; on an interface, what implementations must do. This includes every exception the member or engine code it calls throws deliberately. Check every statement against the code.
+
+- Outdated names, members, parameters: correct.
+- Stated behaviour the code does not show: report, change neither.
+- Undocumented behaviour that merely happens (an order, a `NullReferenceException`): report only.
+- Guide or specification content: move verbatim to the report; keep what the caller needs here.
+- Not covered by these rules: follow the .NET API docs, prefer the shorter text.
+
 ## Promise
 
 - Front part: `Nodeheim.Domain`, `Nodeheim.Issues`, `Nodeheim.Persistence`, and the shipped `JsonFormat`, `XmlFormat`, `FileStorage`. What its XML doc states is promised to consumers.
@@ -18,12 +28,12 @@ Only these tags; any other tag is forbidden (among others `<value>`, `<para>`, `
 | `<param>` | required per parameter | noun phrase; states only what name and type do not (`null` allowed, empty allowed, range); otherwise the shortest form |
 | `<typeparam>` | required per type parameter | as `<param>` |
 | `<returns>` | required unless `void` | states when `null` is returned |
-| `<exception>` | required per promised exception | half a sentence on its cause |
+| `<exception>` | required per exception the principle covers | half a sentence on its cause |
 | `<remarks>` | rare | only a promise or a trap the reader would otherwise get wrong; few sentences; nothing a guide or `docs/DOCUMENT-SPECIFICATION.md` holds |
 | `<see cref>`, `<paramref>`, `<typeparamref>` | | every reference to a type, member or parameter |
 | `<see langword>` | | C# keywords (`null`, `true`, `false`) |
 | `<c>` | | other code words without a target (an issue code) |
-| `<inheritdoc/>` | | implementations and overrides, unless they promise something of their own |
+| `<inheritdoc/>` | | implementations and overrides; own tags beside it only add what the inherited XML doc does not have; otherwise write the XML doc in full |
 
 ## Patterns
 
@@ -36,6 +46,9 @@ Only these tags; any other tag is forbidden (among others `<value>`, `<para>`, `
 | `bool` return | "`true` if ...; otherwise, `false`."; "`false` if ..." only where the second case must be named |
 | `bool` parameter | "`true` to ...; otherwise, `false`."; "`false` to ..." only where the second case must be named |
 | `out` parameter | "When this method returns, contains ..." |
+| constant, field | "Represents ..." |
+| enum value | one sentence on its meaning |
+| parameter of a positional record | noun phrase; the compiler uses it as the `<summary>` of the property |
 
 ## Forbidden content
 
@@ -49,4 +62,3 @@ Only these tags; any other tag is forbidden (among others `<value>`, `<para>`, `
 ## Existing XML doc
 
 - Shortened to these rules as well as completed.
-- Every statement is checked against the code; a statement the code contradicts is listed in the report.

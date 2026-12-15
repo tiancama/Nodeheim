@@ -1,4 +1,6 @@
-﻿namespace Nodeheim.Persistence.Adapters;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Represents the protocol of <see cref="IDocumentWriter"/>: it tracks the write calls, determines the name
@@ -8,6 +10,7 @@
 /// A writer forwards each of its calls to the method of the same name. The protocol checks only the order of
 /// the calls; it does not check names, texts, or levels.
 /// </remarks>
+[Experimental("NODEHEIM_ADAPTERS")]
 public sealed class DocumentWriterProtocol
 {
     private readonly Stack<Group> _groups = new();

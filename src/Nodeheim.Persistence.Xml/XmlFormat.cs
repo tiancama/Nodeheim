@@ -1,4 +1,5 @@
-﻿using Nodeheim.Persistence.Adapters;
+﻿using System.Diagnostics.CodeAnalysis;
+using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence.Xml;
 
@@ -24,11 +25,13 @@ public sealed class XmlFormat : IDocumentFormat
     public IReadOnlyList<string> DefaultFileExtensions { get; } = [".xml"];
 
     /// <inheritdoc />
+    [Experimental("NODEHEIM_ADAPTERS")]
     public IDocumentParser Parser { get; } = new XmlDocumentParser();
 
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
     /// <inheritdoc />
+    [Experimental("NODEHEIM_ADAPTERS")]
     public IDocumentWriter CreateWriter(Stream stream) => new XmlDocumentWriter(stream);
 
     /// <inheritdoc />

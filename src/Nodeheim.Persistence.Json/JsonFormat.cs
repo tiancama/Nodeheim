@@ -1,4 +1,5 @@
-﻿using Nodeheim.Persistence.Adapters;
+﻿using System.Diagnostics.CodeAnalysis;
+using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence.Json;
 
@@ -24,11 +25,13 @@ public sealed class JsonFormat : IDocumentFormat
     public IReadOnlyList<string> DefaultFileExtensions { get; } = [".json"];
 
     /// <inheritdoc />
+    [Experimental("NODEHEIM_ADAPTERS")]
     public IDocumentParser Parser { get; } = new JsonDocumentParser();
 
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
     /// <inheritdoc />
+    [Experimental("NODEHEIM_ADAPTERS")]
     public IDocumentWriter CreateWriter(Stream stream) => new JsonDocumentWriter(stream);
 
     /// <inheritdoc />

@@ -1,4 +1,5 @@
-﻿using Nodeheim.Persistence.Adapters;
+﻿using System.Diagnostics.CodeAnalysis;
+using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence;
 
@@ -21,6 +22,7 @@ public interface IDocumentFormat
     /// <summary>
     /// Gets the parser of the document format.
     /// </summary>
+    [Experimental("NODEHEIM_ADAPTERS")]
     IDocumentParser Parser { get; }
 
     /// <summary>
@@ -28,6 +30,7 @@ public interface IDocumentFormat
     /// </summary>
     /// <param name="stream">The stream that receives the document; it stays open.</param>
     /// <returns>A new writer of the document format.</returns>
+    [Experimental("NODEHEIM_ADAPTERS")]
     IDocumentWriter CreateWriter(Stream stream);
 
     /// <summary>

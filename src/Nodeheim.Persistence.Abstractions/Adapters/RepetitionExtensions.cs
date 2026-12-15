@@ -1,8 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Provides methods for reading which children of an element form a repetition.
 /// </summary>
+[Experimental("NODEHEIM_ADAPTERS")]
 public static class RepetitionExtensions
 {
     /// <summary>

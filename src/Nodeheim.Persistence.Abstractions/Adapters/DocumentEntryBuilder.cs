@@ -1,10 +1,12 @@
-﻿using Nodeheim.Issues;
+﻿using System.Diagnostics.CodeAnalysis;
+using Nodeheim.Issues;
 
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Represents a receiver that builds a document tree from the reported tree elements.
 /// </summary>
+[Experimental("NODEHEIM_ADAPTERS")]
 public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 {
     private TreeElement? _root;

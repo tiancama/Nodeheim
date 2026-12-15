@@ -1,4 +1,6 @@
-﻿namespace Nodeheim.Persistence.Adapters;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Defines a receiver for the tree elements of a document tree, reported in document order.
@@ -7,6 +9,7 @@
 /// A tree element is reported as <see cref="BeginEntry"/>, followed by its text or its children, and the matching
 /// <see cref="EndEntry"/>. A caller reports exactly one root element.
 /// </remarks>
+[Experimental("NODEHEIM_ADAPTERS")]
 public interface IDocumentEntryBuilder
 {
     /// <summary>

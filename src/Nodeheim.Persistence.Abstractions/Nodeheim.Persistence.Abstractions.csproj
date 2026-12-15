@@ -5,6 +5,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>Nodeheim.Persistence</RootNamespace>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);NODEHEIM_ADAPTERS</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>

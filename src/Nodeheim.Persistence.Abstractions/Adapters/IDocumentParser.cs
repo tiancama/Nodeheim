@@ -1,10 +1,12 @@
-﻿using Nodeheim.Issues;
+﻿using System.Diagnostics.CodeAnalysis;
+using Nodeheim.Issues;
 
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Defines a port that converts the bytes of a document into a document tree.
 /// </summary>
+[Experimental("NODEHEIM_ADAPTERS")]
 public interface IDocumentParser
 {
     /// <summary>

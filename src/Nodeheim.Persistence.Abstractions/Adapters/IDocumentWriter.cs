@@ -1,4 +1,6 @@
-﻿namespace Nodeheim.Persistence.Adapters;
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
 /// Defines a port that writes a document as a sequence of names and values.
@@ -8,6 +10,7 @@
 /// value, group, or repeated field is preceded by <see cref="Name"/>; the items of a repeated field have no name and
 /// are values or groups. A caller writes exactly one root: <see cref="Name"/> followed by a group.
 /// </remarks>
+[Experimental("NODEHEIM_ADAPTERS")]
 public interface IDocumentWriter
 {
     /// <summary>

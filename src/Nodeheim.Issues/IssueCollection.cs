@@ -3,8 +3,7 @@
 namespace Nodeheim.Issues;
 
 /// <summary>
-/// Represents a read-only collection of the collected issues that is also an <see cref="IIssueCollector"/>;
-/// it yields the issues in the order in which they were added.
+/// Represents an <see cref="IIssueCollector"/> that yields the issues in the order in which they were added.
 /// </summary>
 public sealed class IssueCollection : IIssueCollector, IReadOnlyCollection<Issue>
 {

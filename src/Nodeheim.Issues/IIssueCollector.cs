@@ -6,7 +6,7 @@
 public interface IIssueCollector
 {
     /// <summary>
-    /// Adds an issue.
+    /// Adds an <see cref="Issue"/>.
     /// </summary>
     /// <param name="issue">The issue to add; not <see langword="null"/>.</param>
     void Add(Issue issue);

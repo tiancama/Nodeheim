@@ -3,17 +3,17 @@ using Nodeheim.Domain;
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents the owner <c>engine</c>, which registers the section mapper of <c>engine.graph</c>.
+/// Represents the engine as the owner of the section <c>engine.graph</c>.
 /// </summary>
 public sealed class EngineOwner : ISectionOwner
 {
     /// <summary>
-    /// The name of the owner <c>engine</c>, as it stands in every document.
+    /// Represents the name of the engine as an owner.
     /// </summary>
     public const string OwnerName = "engine";
 
     /// <summary>
-    /// Gets the section key <c>engine.graph</c>, whose section is mapped to a <see cref="Domain.Graph"/>.
+    /// Gets the section key of <c>engine.graph</c>, whose model is a <see cref="Domain.Graph"/>.
     /// </summary>
     public static SectionKey<Graph> Graph { get; } = new(OwnerName, "graph");
 
@@ -21,6 +21,7 @@ public sealed class EngineOwner : ISectionOwner
     public string Name => OwnerName;
 
     /// <inheritdoc/>
+    /// <exception cref="ArgumentNullException"><paramref name="registration"/> is <see langword="null"/>.</exception>
     public void RegisterMappers(IMapperRegistration registration)
     {
         ArgumentNullException.ThrowIfNull(registration);

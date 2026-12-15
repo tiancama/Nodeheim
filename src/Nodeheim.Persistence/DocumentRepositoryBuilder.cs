@@ -1,8 +1,7 @@
 ﻿namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents a builder that composes the document repository from document formats, a storage, and the owners
-/// registered with it.
+/// Represents the builder of an <see cref="IDocumentRepository"/> from document formats, a storage, and owners.
 /// </summary>
 public sealed class DocumentRepositoryBuilder
 {
@@ -11,15 +10,14 @@ public sealed class DocumentRepositoryBuilder
     private readonly SectionMapperRegistry _registry = new();
 
     /// <summary>
-    /// Adds a document format.
+    /// Registers a document format.
     /// </summary>
     /// <remarks>
     /// <see cref="IDocumentRepository.Save(string, NodeheimDocument, IDocumentFormat)"/> accepts only the added
-    /// object: keep it to pass it there, or get it from <see cref="IDocumentRepository.Formats"/>, for example
-    /// <c>Formats.OfType&lt;JsonFormat&gt;().Single()</c>.
+    /// object, also available from <see cref="IDocumentRepository.Formats"/>.
     /// </remarks>
     /// <param name="format">The document format to add.</param>
-    /// <returns>This builder, to add further registrations.</returns>
+    /// <returns>This builder.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="format"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// A document format with the same name, compared without regard to case, is already registered.
@@ -38,7 +36,7 @@ public sealed class DocumentRepositoryBuilder
     /// Sets the storage that reads and writes the bytes of documents.
     /// </summary>
     /// <param name="storage">The storage to use; it replaces a storage set before.</param>
-    /// <returns>This builder, to add further registrations.</returns>
+    /// <returns>This builder.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="storage"/> is <see langword="null"/>.</exception>
     public DocumentRepositoryBuilder UseStorage(IDocumentStorage storage)
     {
@@ -48,22 +46,21 @@ public sealed class DocumentRepositoryBuilder
     }
 
     /// <summary>
-    /// Adds an owner, which registers the section mappers of its sections.
+    /// Registers an owner with the section mappers of its sections.
     /// </summary>
     /// <remarks>
-    /// The owner and its section mappers are taken over together, and only if all checks pass; if the call throws,
-    /// nothing of the owner is registered.
+    /// If the call throws, nothing of the owner is registered.
     /// </remarks>
     /// <param name="owner">The owner to add.</param>
-    /// <returns>This builder, to add further registrations.</returns>
+    /// <returns>This builder.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="owner"/>, its name, or a section mapper that it adds is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// The name of <paramref name="owner"/> is not a valid tree element name or is already registered;
-    /// <paramref name="owner"/> adds no section mapper; or the section name of a section mapper it adds is not a
-    /// valid tree element name, has an owner part (its name up to the last dot) other than the name of
-    /// <paramref name="owner"/>, or is already registered or added twice by <paramref name="owner"/>.
+    /// The name of <paramref name="owner"/> is not a valid name or is already registered; <paramref name="owner"/>
+    /// adds no section mapper; or the section name of a section mapper it adds is not a valid name, is not the name
+    /// of <paramref name="owner"/> followed by a dot and a local name, or is already registered or added twice by
+    /// <paramref name="owner"/>.
     /// </exception>
     public DocumentRepositoryBuilder AddOwner(ISectionOwner owner)
     {
@@ -85,9 +82,12 @@ public sealed class DocumentRepositoryBuilder
     }
 
     /// <summary>
-    /// Builds the document repository.
+    /// Builds an <see cref="IDocumentRepository"/>.
     /// </summary>
-    /// <returns>The document repository with the registrations made so far.</returns>
+    /// <returns>
+    /// A new <see cref="IDocumentRepository"/> with the storage set and the document formats and owners registered
+    /// so far.
+    /// </returns>
     /// <exception cref="InvalidOperationException">
     /// No storage is set, no document format is added, or no owner is added.
     /// </exception>

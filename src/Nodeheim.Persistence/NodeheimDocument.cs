@@ -3,13 +3,12 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Represents a document as the application holds it between loading and saving.
+/// Represents a document as an application sees it, loaded or new.
 /// </summary>
 /// <remarks>
-/// The models are live instances, at most one per registered section key: one read from the file, or one attached
-/// with <see cref="Set{TModel}(SectionKey{TModel}, TModel)"/>. Changes are made to the models themselves and are
-/// written when the document is saved. <see cref="Set{TModel}(SectionKey{TModel}, TModel)"/> attaches or replaces a
-/// model; the document holds the given instance, not a copy, and writes it when saved.
+/// The document holds at most one model per registered section key, read on load or attached with
+/// <see cref="Set{TModel}(SectionKey{TModel}, TModel)"/>. It holds the instance itself, not a copy, so changes to a
+/// model are saved with the document.
 /// </remarks>
 public sealed class NodeheimDocument
 {
@@ -29,7 +28,7 @@ public sealed class NodeheimDocument
     /// <summary>
     /// Gets the model of the specified section key.
     /// </summary>
-    /// <typeparam name="TModel">The type of the model.</typeparam>
+    /// <typeparam name="TModel">The C# type of the model.</typeparam>
     /// <param name="sectionKey">The section key whose model to get.</param>
     /// <returns>The model.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="sectionKey"/> is <see langword="null"/>.</exception>
@@ -48,10 +47,15 @@ public sealed class NodeheimDocument
     /// <summary>
     /// Tries to get the model of the specified section key.
     /// </summary>
-    /// <typeparam name="TModel">The type of the model.</typeparam>
+    /// <typeparam name="TModel">The C# type of the model.</typeparam>
     /// <param name="sectionKey">The section key whose model to get.</param>
-    /// <param name="model">The model, if one is available; otherwise, <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> if a model is available; otherwise, <see langword="false"/>.</returns>
+    /// <param name="model">
+    /// When this method returns, contains the model if the document holds one; otherwise, <see langword="null"/>.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> if the document holds a model of <paramref name="sectionKey"/>; otherwise,
+    /// <see langword="false"/>.
+    /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="sectionKey"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="sectionKey"/> is not registered.
@@ -69,7 +73,7 @@ public sealed class NodeheimDocument
     /// <summary>
     /// Replaces the model of the specified section key.
     /// </summary>
-    /// <typeparam name="TModel">The type of the model.</typeparam>
+    /// <typeparam name="TModel">The C# type of the model.</typeparam>
     /// <param name="sectionKey">The section key whose model to replace.</param>
     /// <param name="model">The model that replaces the current one.</param>
     /// <exception cref="ArgumentNullException">

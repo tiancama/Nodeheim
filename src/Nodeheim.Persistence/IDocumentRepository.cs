@@ -32,7 +32,7 @@ public interface IDocumentRepository
     /// <summary>
     /// Loads the document at the specified location.
     /// </summary>
-    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="location">The location of the document, such as a file path.</param>
     /// <param name="issues">The collector that receives the issues found while loading.</param>
     /// <returns>
     /// The loaded document, or <see langword="null"/> if the document or one of its sections is rejected.
@@ -41,24 +41,23 @@ public interface IDocumentRepository
     /// <paramref name="location"/> or <paramref name="issues"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// More than one registered document format recognizes the content of the file.
+    /// More than one registered document format recognizes the bytes of the document, or a section mapper violates
+    /// the contract of <see cref="ISectionMapper{TModel}.Read"/>.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to read the document.</exception>
     /// <remarks>
-    /// The document format is recognized from the content of the file; the file extension of
-    /// <paramref name="location"/> is ignored. If exactly one registered document format recognizes the content, its
-    /// parser reads it; if none does, the result is <see langword="null"/> with a rejection; if more than one does,
-    /// an exception is thrown. Sections
-    /// of an unknown section name are skipped and reported as discrepancies. Each section of a registered section
-    /// key that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with a rejection
-    /// in <paramref name="issues"/>; a document never does.
+    /// The document format is recognized from the bytes of the document, not from <paramref name="location"/>; if no
+    /// registered document format recognizes them, the result is <see langword="null"/> with a rejection. Sections
+    /// with an unknown section name are skipped and reported as discrepancies. Each section of a registered section
+    /// key that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with
+    /// a rejection in <paramref name="issues"/>; a returned document never does.
     /// </remarks>
     NodeheimDocument? Load(string location, IIssueCollector issues);
 
     /// <summary>
     /// Loads the document at the specified location asynchronously.
     /// </summary>
-    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="location">The location of the document, such as a file path.</param>
     /// <param name="issues">The collector that receives the issues found while loading.</param>
     /// <param name="cancellationToken">The token to cancel the load.</param>
     /// <returns>
@@ -69,7 +68,8 @@ public interface IDocumentRepository
     /// <paramref name="location"/> or <paramref name="issues"/> is <see langword="null"/>; thrown at the call.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// More than one registered document format recognizes the content of the file.
+    /// More than one registered document format recognizes the bytes of the document, or a section mapper violates
+    /// the contract of <see cref="ISectionMapper{TModel}.Read"/>.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to read the document.</exception>
     /// <exception cref="OperationCanceledException">
@@ -84,7 +84,7 @@ public interface IDocumentRepository
     /// <summary>
     /// Saves the document to the specified location.
     /// </summary>
-    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="location">The location of the document, such as a file path.</param>
     /// <param name="document">The document to save.</param>
     /// <param name="format">
     /// The document format to write with; one of the objects in <see cref="Formats"/>.
@@ -99,22 +99,20 @@ public interface IDocumentRepository
     /// that has no section mapper in this repository. Nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no content, an unresolved repetition, or content with too many levels; nothing is
-    /// written then.
+    /// A section mapper returns no content, a repetition not yet passed to <see cref="TreeElement.Branch"/>, or
+    /// content with too many levels; nothing is written then.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <remarks>
-    /// Each model that <paramref name="document"/> holds contributes its section; a section key whose model was
-    /// neither read from the file nor attached with
-    /// <see cref="NodeheimDocument.Set{TModel}(SectionKey{TModel}, TModel)"/> is not saved. The document
-    /// replaces the document stored there.
+    /// Each model that <paramref name="document"/> holds gives its section; no other section is saved. The document
+    /// replaces any document at <paramref name="location"/>.
     /// </remarks>
     void Save(string location, NodeheimDocument document, IDocumentFormat format);
 
     /// <summary>
     /// Saves the document to the specified location asynchronously.
     /// </summary>
-    /// <param name="location">The storage location of the document, such as a file path.</param>
+    /// <param name="location">The location of the document, such as a file path.</param>
     /// <param name="document">The document to save.</param>
     /// <param name="format">
     /// The document format to write with; one of the objects in <see cref="Formats"/>.
@@ -131,8 +129,8 @@ public interface IDocumentRepository
     /// that has no section mapper in this repository. Thrown at the call; nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no content, an unresolved repetition, or content with too many levels; nothing is
-    /// written then.
+    /// A section mapper returns no content, a repetition not yet passed to <see cref="TreeElement.Branch"/>, or
+    /// content with too many levels; nothing is written then.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <exception cref="OperationCanceledException">

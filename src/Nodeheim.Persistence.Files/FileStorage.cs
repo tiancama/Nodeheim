@@ -1,7 +1,7 @@
 ﻿namespace Nodeheim.Persistence.Files;
 
 /// <summary>
-/// Represents a storage that reads and writes documents as files.
+/// Represents a storage that keeps the bytes of each document in a file.
 /// </summary>
 public sealed class FileStorage : IDocumentStorage
 {
@@ -14,7 +14,7 @@ public sealed class FileStorage : IDocumentStorage
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="IOException"/> and its derived types, <see cref="UnauthorizedAccessException"/> and
+    /// <see cref="IOException"/> and the exceptions derived from it, <see cref="UnauthorizedAccessException"/>, and
     /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
     /// </remarks>
     public byte[] Read(string location)
@@ -31,7 +31,7 @@ public sealed class FileStorage : IDocumentStorage
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="IOException"/> and its derived types, <see cref="UnauthorizedAccessException"/> and
+    /// <see cref="IOException"/> and the exceptions derived from it, <see cref="UnauthorizedAccessException"/>, and
     /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
     /// </remarks>
     public void Write(string location, byte[] bytes)
@@ -48,7 +48,7 @@ public sealed class FileStorage : IDocumentStorage
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="IOException"/> and its derived types, <see cref="UnauthorizedAccessException"/> and
+    /// <see cref="IOException"/> and the exceptions derived from it, <see cref="UnauthorizedAccessException"/>, and
     /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
     /// </remarks>
     public async Task<byte[]> ReadAsync(string location, CancellationToken cancellationToken = default)
@@ -63,10 +63,19 @@ public sealed class FileStorage : IDocumentStorage
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Writes the bytes of a document to the specified location asynchronously, replacing any document there.
+    /// </summary>
+    /// <param name="location">The location of the document, such as a file path.</param>
+    /// <param name="bytes">The bytes of the document.</param>
+    /// <param name="cancellationToken">The token to cancel the write before it begins.</param>
+    /// <returns>A task that completes when the document is written.</returns>
+    /// <exception cref="StorageException">The document cannot be written.</exception>
+    /// <exception cref="OperationCanceledException">The write is cancelled before it begins.</exception>
     /// <remarks>
-    /// <see cref="IOException"/> and its derived types, <see cref="UnauthorizedAccessException"/> and
-    /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
+    /// A write once begun is not cancelled. <see cref="IOException"/> and the exceptions derived from it,
+    /// <see cref="UnauthorizedAccessException"/>, and <see cref="NotSupportedException"/> are wrapped in
+    /// <see cref="StorageException"/>.
     /// </remarks>
     public async Task WriteAsync(string location, byte[] bytes, CancellationToken cancellationToken = default)
     {

@@ -6,9 +6,6 @@ namespace Nodeheim.Persistence.Xml;
 /// <summary>
 /// Represents the XML document format.
 /// </summary>
-/// <remarks>
-/// It recognizes a document whose first character is <c>&lt;</c>.
-/// </remarks>
 public sealed class XmlFormat : IDocumentFormat
 {
     /// <summary>
@@ -31,6 +28,7 @@ public sealed class XmlFormat : IDocumentFormat
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [Experimental("NODEHEIM_ADAPTERS")]
     public IDocumentWriter CreateWriter(Stream stream) => new XmlDocumentWriter(stream);
 

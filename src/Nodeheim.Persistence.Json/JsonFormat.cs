@@ -6,9 +6,6 @@ namespace Nodeheim.Persistence.Json;
 /// <summary>
 /// Represents the JSON document format.
 /// </summary>
-/// <remarks>
-/// It recognizes a document whose first character is <c>{</c> or <c>[</c>.
-/// </remarks>
 public sealed class JsonFormat : IDocumentFormat
 {
     /// <summary>
@@ -31,6 +28,7 @@ public sealed class JsonFormat : IDocumentFormat
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [Experimental("NODEHEIM_ADAPTERS")]
     public IDocumentWriter CreateWriter(Stream stream) => new JsonDocumentWriter(stream);
 

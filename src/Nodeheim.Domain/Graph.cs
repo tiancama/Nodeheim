@@ -1,34 +1,33 @@
 ﻿namespace Nodeheim.Domain;
 
 /// <summary>
-/// Represents a set of nodes and manages the neighbor relations between them.
+/// Represents a space of <see cref="Node"/> objects that manages the connections between them.
 /// </summary>
 /// <remarks>
-/// The graph is the only place where topology changes, which keeps every
-/// neighbor relation mutual.
+/// Connections are mutual and change only through a <see cref="Graph"/>.
 /// </remarks>
 public sealed class Graph
 {
     private readonly HashSet<Node> _nodes = new();
 
     /// <summary>
-    /// Gets the nodes registered in this graph.
+    /// Gets the <see cref="Node"/> objects registered in this graph.
     /// </summary>
     public IReadOnlySet<Node> Nodes => _nodes;
 
     /// <summary>
-    /// Registers a node in this graph.
+    /// Registers a <see cref="Node"/> in this graph.
     /// </summary>
-    /// <param name="node">The node to register.</param>
+    /// <param name="node">The <see cref="Node"/> to register.</param>
     /// <remarks>
     /// Registering a node that is already registered has no effect.
     /// </remarks>
     public void AddNode(Node node) => _nodes.Add(node);
 
     /// <summary>
-    /// Removes a node from this graph and disconnects it from all of its neighbors.
+    /// Removes a <see cref="Node"/> from this graph and disconnects it from all its neighbors.
     /// </summary>
-    /// <param name="node">The node to remove.</param>
+    /// <param name="node">The <see cref="Node"/> to remove.</param>
     /// <remarks>
     /// Removing a node that is not registered has no effect.
     /// </remarks>
@@ -43,14 +42,12 @@ public sealed class Graph
     }
 
     /// <summary>
-    /// Connects two registered nodes as mutual neighbors.
+    /// Connects two registered <see cref="Node"/> objects as neighbors.
     /// </summary>
-    /// <param name="a">One endpoint of the connection.</param>
-    /// <param name="b">The other endpoint of the connection.</param>
+    /// <param name="a">The first <see cref="Node"/>.</param>
+    /// <param name="b">The second <see cref="Node"/>.</param>
     /// <returns>
-    /// <see langword="true"/> if the nodes were newly connected; otherwise, <see langword="false"/>,
-    /// for example when they were already connected or when <paramref name="a"/> and
-    /// <paramref name="b"/> are the same node.
+    /// <see langword="true"/> if the connection is new; otherwise, <see langword="false"/>.
     /// </returns>
     /// <exception cref="ArgumentException">
     /// <paramref name="a"/> or <paramref name="b"/> is not registered in this graph.
@@ -67,14 +64,12 @@ public sealed class Graph
     }
 
     /// <summary>
-    /// Disconnects two registered nodes, removing the mutual neighbor relation.
+    /// Disconnects two registered <see cref="Node"/> objects.
     /// </summary>
-    /// <param name="a">One endpoint of the connection.</param>
-    /// <param name="b">The other endpoint of the connection.</param>
+    /// <param name="a">The first <see cref="Node"/>.</param>
+    /// <param name="b">The second <see cref="Node"/>.</param>
     /// <returns>
-    /// <see langword="true"/> if the nodes were connected and are now disconnected;
-    /// otherwise, <see langword="false"/>, for example when they were already
-    /// disconnected or when <paramref name="a"/> and  <paramref name="b"/> are the same node.
+    /// <see langword="true"/> if the <see cref="Node"/> objects were connected; otherwise, <see langword="false"/>.
     /// </returns>
     /// <exception cref="ArgumentException">
     /// <paramref name="a"/> or <paramref name="b"/> is not registered in this graph.

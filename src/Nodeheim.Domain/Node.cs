@@ -1,26 +1,25 @@
 ﻿namespace Nodeheim.Domain;
 
 /// <summary>
-/// Represents a point in the graph that holds references to its neighbors.
+/// Represents a point in a <see cref="Graph"/> that holds its neighbors itself.
 /// </summary>
 /// <remarks>
-/// Neighbor relations are mutual and are changed only by <see cref="Graph"/>.
+/// Connections are mutual and change only through a <see cref="Graph"/>.
 /// </remarks>
 public sealed class Node
 {
     private readonly HashSet<Node> _neighbors = new();
 
     /// <summary>
-    /// Gets the nodes directly connected to this node.
+    /// Gets the <see cref="Node"/> objects connected to this one.
     /// </summary>
     public IReadOnlySet<Node> Neighbors => _neighbors;
 
     /// <summary>
-    /// Gets the unique identifier of this node.
+    /// Gets or initializes the unique identity of this <see cref="Node"/>.
     /// </summary>
     /// <remarks>
-    /// A new identifier is assigned on creation. It can be set on initialization,
-    /// for example when a node is restored from storage.
+    /// Unless initialized, a new identity is assigned on creation.
     /// </remarks>
     public Guid Id { get; init; } = Guid.NewGuid();
 

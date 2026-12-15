@@ -34,7 +34,8 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 - **Specification.** When a task changes behaviour that `docs/DOCUMENT-SPECIFICATION.md` describes, update the specification in the same commit. Report any other difference between code and specification; do not change either to match the other.
 - **Code style.** Follow `.editorconfig`. Loops always with braces; guard clauses (`if` + `return`/`throw`) without. `=>` at the end of the line.
 - **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.
-- **XML doc.** Public members: a short `summary`, plus `param`, `returns`, `exception` where needed. Internal members: only where the name is not enough. Document format rules belong in the specification, not in XML doc.
+- **XML doc.** When a task changes or adds a public member, including its behaviour, update its XML doc in the same commit, following `docs/XML-DOC-RULES.md`.
+- **XML doc.** Internal members: XML doc only where the name is not enough, as a `<summary>` of one sentence; keep existing comments true in the same commit.
 - **Existing code.** These rules apply to new code. Do not change existing code to match them unless the task says so.
 
 ## Git

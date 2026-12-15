@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
-/// Provides methods for reading which children of an element form a repetition.
+/// Provides methods that read which children of a tree element form a repetition.
 /// </summary>
 [Experimental("NODEHEIM_ADAPTERS")]
 public static class RepetitionExtensions
@@ -11,10 +11,10 @@ public static class RepetitionExtensions
     /// <summary>
     /// Determines whether the children with the specified name form a repetition.
     /// </summary>
-    /// <param name="parent">The element whose children are checked.</param>
+    /// <param name="parent">The tree element whose children are checked.</param>
     /// <param name="name">The name of the children.</param>
     /// <returns>
-    /// <see langword="true"/> if <paramref name="name"/> is recorded as a repetition of <paramref name="parent"/>;
+    /// <see langword="true"/> if <paramref name="name"/> was built as a repetition of <paramref name="parent"/>;
     /// otherwise, <see langword="false"/>.
     /// </returns>
     public static bool IsRepetition(this TreeElement parent, string name) =>
@@ -23,10 +23,10 @@ public static class RepetitionExtensions
     /// <summary>
     /// Returns the names of the children that form a repetition.
     /// </summary>
-    /// <param name="parent">The element whose repetitions are returned.</param>
+    /// <param name="parent">The tree element whose repetitions are returned.</param>
     /// <returns>
-    /// The names recorded as repetitions of <paramref name="parent"/>, including those without children, in
-    /// ordinal order.
+    /// The names built as repetitions of <paramref name="parent"/>, including those without children, in ordinal
+    /// order.
     /// </returns>
     public static IReadOnlyList<string> GetRepetitionNames(this TreeElement parent) =>
         parent.RepetitionNames.Order(StringComparer.Ordinal).ToArray();

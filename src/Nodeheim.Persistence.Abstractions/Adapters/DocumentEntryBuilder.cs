@@ -4,8 +4,11 @@ using Nodeheim.Issues;
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
-/// Represents a receiver that builds a document tree from the reported tree elements.
+/// Represents an <see cref="IDocumentEntryBuilder"/> that builds a document tree from the build steps.
 /// </summary>
+/// <remarks>
+/// After a rejection, the build steps have no effect; only a <see langword="null"/> argument still throws.
+/// </remarks>
 [Experimental("NODEHEIM_ADAPTERS")]
 public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 {
@@ -18,7 +21,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     /// <summary>
     /// Initializes a new instance of the <see cref="DocumentEntryBuilder"/> class.
     /// </summary>
-    /// <param name="issues">The collector that receives the issues found while building.</param>
+    /// <param name="issues">The collector that receives the rejection.</param>
     /// <exception cref="ArgumentNullException"><paramref name="issues"/> is <see langword="null"/>.</exception>
     public DocumentEntryBuilder(IIssueCollector issues)
     {
@@ -28,6 +31,10 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     }
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The root element is already complete, or the innermost open tree element already has a value.
+    /// </exception>
     public void BeginEntry(string name)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -65,6 +72,10 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     }
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// No tree element is open, or the innermost open tree element already has a value or children.
+    /// </exception>
     public void Text(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -91,6 +102,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     }
 
     /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">No tree element is open.</exception>
     public void EndEntry()
     {
         if (_hasFailed) return;

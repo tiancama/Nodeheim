@@ -3,45 +3,45 @@
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
-/// Defines a port that writes a document as a sequence of names and values.
+/// Defines the write port, which receives a document as write calls.
 /// </summary>
 /// <remarks>
-/// The writer receives a document as a sequence of names, values, groups, and repeated fields. In a group, each
-/// value, group, or repeated field is preceded by <see cref="Name"/>; the items of a repeated field have no name and
-/// are values or groups. A caller writes exactly one root: <see cref="Name"/> followed by a group.
+/// In a branch, each leaf, branch, or repetition begins with <see cref="Name"/>; the items of a repetition have no
+/// name and are leaves or branches. A caller writes exactly one root element: <see cref="Name"/> followed by a
+/// branch.
 /// </remarks>
 [Experimental("NODEHEIM_ADAPTERS")]
 public interface IDocumentWriter
 {
     /// <summary>
-    /// Writes the name of the next value.
+    /// Writes the name of the next leaf, branch, or repetition.
     /// </summary>
     /// <param name="name">The name.</param>
     void Name(string name);
 
     /// <summary>
-    /// Writes a value.
+    /// Writes the value of a leaf.
     /// </summary>
     /// <param name="value">The value.</param>
     void Value(string value);
 
     /// <summary>
-    /// Writes the beginning of a group.
+    /// Writes the beginning of a branch.
     /// </summary>
     void BeginGroup();
 
     /// <summary>
-    /// Writes the end of the innermost open group.
+    /// Writes the end of the innermost open branch.
     /// </summary>
     void EndGroup();
 
     /// <summary>
-    /// Writes the beginning of a repeated field.
+    /// Writes the beginning of a repetition.
     /// </summary>
     void BeginRepeated();
 
     /// <summary>
-    /// Writes the end of the innermost open repeated field.
+    /// Writes the end of the innermost open repetition.
     /// </summary>
     void EndRepeated();
 }

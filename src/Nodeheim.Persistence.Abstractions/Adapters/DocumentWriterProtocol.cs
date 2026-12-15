@@ -3,12 +3,12 @@
 namespace Nodeheim.Persistence.Adapters;
 
 /// <summary>
-/// Represents the protocol of <see cref="IDocumentWriter"/>: it tracks the write calls, determines the name
-/// of each value, and rejects calls in an invalid order.
+/// Represents the order of write calls that <see cref="IDocumentWriter"/> requires, and returns the name of each
+/// leaf and branch.
 /// </summary>
 /// <remarks>
-/// A writer forwards each of its calls to the method of the same name. The protocol checks only the order of
-/// the calls; it does not check names, texts, or levels.
+/// An implementation of <see cref="IDocumentWriter"/> forwards each write call to the method of the same name.
+/// Only the order is checked, not names, values, or levels.
 /// </remarks>
 [Experimental("NODEHEIM_ADAPTERS")]
 public sealed class DocumentWriterProtocol
@@ -18,7 +18,7 @@ public sealed class DocumentWriterProtocol
     private bool _isComplete;
 
     /// <summary>
-    /// Gets the number of open groups.
+    /// Gets the number of open branches.
     /// </summary>
     public int OpenGroupCount => _groups.Count;
 
@@ -28,7 +28,7 @@ public sealed class DocumentWriterProtocol
     /// <param name="name">The name.</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The document is complete, a name is already pending, or a repeated field is open in the innermost group.
+    /// The document is complete, a name is already pending, or a repetition is open in the innermost open branch.
     /// </exception>
     public void Name(string name)
     {
@@ -47,9 +47,9 @@ public sealed class DocumentWriterProtocol
     /// <summary>
     /// Records a call to <see cref="IDocumentWriter.Value"/>.
     /// </summary>
-    /// <returns>The name of the value.</returns>
+    /// <returns>The name of the leaf.</returns>
     /// <exception cref="InvalidOperationException">
-    /// The document is complete, no group is open, or no name applies to the value.
+    /// The document is complete, no branch is open, or no name applies to the leaf.
     /// </exception>
     public string Value()
     {
@@ -64,9 +64,9 @@ public sealed class DocumentWriterProtocol
     /// <summary>
     /// Records a call to <see cref="IDocumentWriter.BeginGroup"/>.
     /// </summary>
-    /// <returns>The name of the group.</returns>
+    /// <returns>The name of the branch.</returns>
     /// <exception cref="InvalidOperationException">
-    /// The document is complete, or no name applies to the value.
+    /// The document is complete, or no name applies to the branch.
     /// </exception>
     public string BeginGroup()
     {
@@ -81,10 +81,10 @@ public sealed class DocumentWriterProtocol
     /// Records a call to <see cref="IDocumentWriter.EndGroup"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// No group is open, a name is pending, or a repeated field is open in the innermost group.
+    /// No branch is open, a name is pending, or a repetition is open in the innermost open branch.
     /// </exception>
     /// <remarks>
-    /// Closing the root group completes the document; every later call throws.
+    /// Ending the root element completes the document; every later call throws.
     /// </remarks>
     public void EndGroup()
     {
@@ -106,7 +106,7 @@ public sealed class DocumentWriterProtocol
     /// Records a call to <see cref="IDocumentWriter.BeginRepeated"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// No group is open, a repeated field is already open in the innermost group, or no name is pending.
+    /// No branch is open, a repetition is already open in the innermost open branch, or no name is pending.
     /// </exception>
     public void BeginRepeated()
     {
@@ -123,7 +123,7 @@ public sealed class DocumentWriterProtocol
     /// Records a call to <see cref="IDocumentWriter.EndRepeated"/>.
     /// </summary>
     /// <exception cref="InvalidOperationException">
-    /// No group is open, or no repeated field is open in the innermost group.
+    /// No branch is open, or no repetition is open in the innermost open branch.
     /// </exception>
     public void EndRepeated()
     {

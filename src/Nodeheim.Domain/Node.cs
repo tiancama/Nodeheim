@@ -13,6 +13,10 @@ public sealed class Node
     /// <summary>
     /// Gets the <see cref="Node"/> objects connected to this one.
     /// </summary>
+    /// <remarks>
+    /// The order of the <see cref="Node"/> objects is not guaranteed.
+    /// Whether the collection reflects later changes is not guaranteed.
+    /// </remarks>
     public IReadOnlySet<Node> Neighbors => _neighbors;
 
     /// <summary>

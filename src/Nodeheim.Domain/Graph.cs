@@ -5,22 +5,27 @@
 /// </summary>
 /// <remarks>
 /// Connections are mutual and change only through a <see cref="Graph"/>.
+/// The behaviour of a <see cref="Node"/> added to more than one <see cref="Graph"/> is not guaranteed.
 /// </remarks>
 public sealed class Graph
 {
     private readonly HashSet<Node> _nodes = new();
 
     /// <summary>
-    /// Gets the <see cref="Node"/> objects registered in this graph.
+    /// Gets the <see cref="Node"/> objects in the graph.
     /// </summary>
+    /// <remarks>
+    /// The order of the <see cref="Node"/> objects is not guaranteed.
+    /// Whether the collection reflects later changes is not guaranteed.
+    /// </remarks>
     public IReadOnlySet<Node> Nodes => _nodes;
 
     /// <summary>
-    /// Registers a <see cref="Node"/> in this graph.
+    /// Adds a <see cref="Node"/> to the graph.
     /// </summary>
-    /// <param name="node">The <see cref="Node"/> to register.</param>
+    /// <param name="node">The <see cref="Node"/> to add.</param>
     /// <remarks>
-    /// Registering a node that is already registered has no effect.
+    /// Adding a node that is already in the graph has no effect.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
     public void AddNode(Node node)
@@ -34,7 +39,7 @@ public sealed class Graph
     /// </summary>
     /// <param name="node">The <see cref="Node"/> to remove.</param>
     /// <remarks>
-    /// Removing a node that is not registered has no effect.
+    /// Removing a node that is not in the graph has no effect.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
     public void RemoveNode(Node node)
@@ -50,7 +55,7 @@ public sealed class Graph
     }
 
     /// <summary>
-    /// Connects two registered <see cref="Node"/> objects as neighbors.
+    /// Connects two <see cref="Node"/> objects in the graph as neighbors.
     /// </summary>
     /// <param name="a">The first <see cref="Node"/>.</param>
     /// <param name="b">The second <see cref="Node"/>.</param>
@@ -77,7 +82,7 @@ public sealed class Graph
     }
 
     /// <summary>
-    /// Disconnects two registered <see cref="Node"/> objects.
+    /// Disconnects two <see cref="Node"/> objects in the graph.
     /// </summary>
     /// <param name="a">The first <see cref="Node"/>.</param>
     /// <param name="b">The second <see cref="Node"/>.</param>
@@ -88,7 +93,7 @@ public sealed class Graph
     /// <paramref name="a"/> or <paramref name="b"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="a"/> or <paramref name="b"/> is not registered in this graph.
+    /// <paramref name="a"/> or <paramref name="b"/> is not in the graph.
     /// </exception>
     public bool Disconnect(Node a, Node b)
     {

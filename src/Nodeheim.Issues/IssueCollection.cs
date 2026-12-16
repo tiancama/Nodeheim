@@ -5,6 +5,9 @@ namespace Nodeheim.Issues;
 /// <summary>
 /// Represents an <see cref="IIssueCollector"/> that yields the issues in the order in which they were added.
 /// </summary>
+/// <remarks>
+/// The behaviour of an enumeration during which issues are added is not guaranteed.
+/// </remarks>
 public sealed class IssueCollection : IIssueCollector, IReadOnlyCollection<Issue>
 {
     private readonly List<Issue> _issues = new();
@@ -13,7 +16,6 @@ public sealed class IssueCollection : IIssueCollector, IReadOnlyCollection<Issue
     public int Count => _issues.Count;
 
     /// <inheritdoc />
-    /// <exception cref="ArgumentNullException"><paramref name="issue"/> is <see langword="null"/>.</exception>
     public void Add(Issue issue)
     {
         ArgumentNullException.ThrowIfNull(issue);

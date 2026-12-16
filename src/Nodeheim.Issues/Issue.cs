@@ -1,7 +1,7 @@
 ﻿namespace Nodeheim.Issues;
 
 /// <summary>
-/// Represents an issue that a stage reports, together with its location.
+/// Represents an issue found while loading, with its location.
 /// </summary>
 public sealed record Issue
 {
@@ -52,10 +52,11 @@ public sealed record Issue
     /// has no location.
     /// </summary>
     /// <remarks>
-    /// <see cref="string.Empty"/> is the root element. Any other tree element is given by the names from below the
-    /// root element down to it, each preceded by <c>/</c>. A name that occurs more than once among its siblings is
-    /// followed by <c>/</c> and its position among the siblings of that name, counted from 1. The path is the same
-    /// for every document format.
+    /// <see langword="null"/> is possible for an issue of a document format or its parser, and if no document format
+    /// recognizes the document. Otherwise, <see cref="string.Empty"/> is the root element; below it, the path contains
+    /// the names of the tree elements, each preceded by <c>/</c>. The path is the same in JSON and XML. The path of
+    /// every issue of a section starts with the path of that section. For a missing tree element, the path names that
+    /// tree element or its parent.
     /// </remarks>
     public string? Path { get; }
 }

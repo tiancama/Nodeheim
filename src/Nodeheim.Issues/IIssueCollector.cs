@@ -9,5 +9,6 @@ public interface IIssueCollector
     /// Adds an <see cref="Issue"/>.
     /// </summary>
     /// <param name="issue">The issue to add; not <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="issue"/> is <see langword="null"/>.</exception>
     void Add(Issue issue);
 }

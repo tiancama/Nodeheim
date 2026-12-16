@@ -22,7 +22,12 @@ public sealed class Graph
     /// <remarks>
     /// Registering a node that is already registered has no effect.
     /// </remarks>
-    public void AddNode(Node node) => _nodes.Add(node);
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    public void AddNode(Node node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        _nodes.Add(node);
+    }
 
     /// <summary>
     /// Removes a <see cref="Node"/> from this graph and disconnects it from all its neighbors.
@@ -31,8 +36,11 @@ public sealed class Graph
     /// <remarks>
     /// Removing a node that is not registered has no effect.
     /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
     public void RemoveNode(Node node)
     {
+        ArgumentNullException.ThrowIfNull(node);
+
         foreach (Node n in node.Neighbors.ToList())
         {
             Disconnect(node, n);
@@ -49,14 +57,19 @@ public sealed class Graph
     /// <returns>
     /// <see langword="true"/> if the connection is new; otherwise, <see langword="false"/>.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="a"/> or <paramref name="b"/> is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="a"/> or <paramref name="b"/> is not registered in this graph.
+    /// <paramref name="a"/> or <paramref name="b"/> is not in the graph.
     /// </exception>
     public bool Connect(Node a, Node b)
     {
-        if (a.Equals(b)) return false;
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
         if (!_nodes.Contains(a) || !_nodes.Contains(b))
-            throw new ArgumentException("Only registered nodes can be connected");
+            throw new ArgumentException("Only nodes in the graph can be connected");
+        if (a.Equals(b)) return false;
 
         bool connected = a.AddNeighbor(b);
         b.AddNeighbor(a);
@@ -71,13 +84,18 @@ public sealed class Graph
     /// <returns>
     /// <see langword="true"/> if the <see cref="Node"/> objects were connected; otherwise, <see langword="false"/>.
     /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="a"/> or <paramref name="b"/> is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="a"/> or <paramref name="b"/> is not registered in this graph.
     /// </exception>
     public bool Disconnect(Node a, Node b)
     {
+        ArgumentNullException.ThrowIfNull(a);
+        ArgumentNullException.ThrowIfNull(b);
         if (!_nodes.Contains(a) || !_nodes.Contains(b))
-            throw new ArgumentException("Only registered nodes can be disconnected");
+            throw new ArgumentException("Only nodes in the graph can be disconnected");
 
         bool disconnected = a.RemoveNeighbor(b);
         b.RemoveNeighbor(a);

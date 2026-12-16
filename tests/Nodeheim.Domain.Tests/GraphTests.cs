@@ -23,6 +23,7 @@ public class GraphTests
     {
         var graph = new Graph();
         var a = new Node();
+        graph.AddNode(a);
 
         graph.Connect(a, a);
 

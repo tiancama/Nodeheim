@@ -18,15 +18,20 @@ public sealed class DocumentRepositoryBuilder
     /// </remarks>
     /// <param name="format">The document format to add.</param>
     /// <returns>This builder.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="format"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="format"/> or its name is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">
     /// A document format with the same name, compared without regard to case, is already registered.
     /// </exception>
     public DocumentRepositoryBuilder AddFormat(IDocumentFormat format)
     {
         ArgumentNullException.ThrowIfNull(format);
-        if (_formats.Exists(f => StringComparer.OrdinalIgnoreCase.Equals(f.Name, format.Name)))
-            throw new ArgumentException($"A document format named '{format.Name}' is already registered.", nameof(format));
+        string name = format.Name;
+        if (name is null)
+            throw new ArgumentNullException(nameof(format), "The name of the document format is null.");
+        if (_formats.Exists(f => StringComparer.OrdinalIgnoreCase.Equals(f.Name, name)))
+            throw new ArgumentException($"A document format named '{name}' is already registered.", nameof(format));
 
         _formats.Add(format);
         return this;
@@ -54,13 +59,15 @@ public sealed class DocumentRepositoryBuilder
     /// <param name="owner">The owner to add.</param>
     /// <returns>This builder.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="owner"/>, its name, or a section mapper that it adds is <see langword="null"/>.
+    /// <paramref name="owner"/> or its name is <see langword="null"/>, or <paramref name="owner"/> adds a section
+    /// mapper that is <see langword="null"/>, even if it catches the exception of
+    /// <see cref="IMapperRegistration.Add{TModel}(ISectionMapper{TModel})"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// The name of <paramref name="owner"/> is not a valid name or is already registered; <paramref name="owner"/>
-    /// adds no section mapper; or the section name of a section mapper it adds is not a valid name, is not the name
-    /// of <paramref name="owner"/> followed by a dot and a local name, or is already registered or added twice by
-    /// <paramref name="owner"/>.
+    /// adds no section mapper; the section key of a section mapper it adds is <see langword="null"/>; or the section
+    /// name of a section mapper it adds is not a valid name, is not the name of <paramref name="owner"/> followed by
+    /// a dot and a local name, or is already registered or added twice by <paramref name="owner"/>.
     /// </exception>
     public DocumentRepositoryBuilder AddOwner(ISectionOwner owner)
     {
@@ -76,6 +83,9 @@ public sealed class DocumentRepositoryBuilder
         {
             mappers = registration.Close();
         }
+
+        if (registration.ReceivedNullMapper)
+            throw new ArgumentNullException(nameof(owner), $"Owner '{name}': it added a section mapper that is null.");
 
         _registry.Add(name, mappers);
         return this;

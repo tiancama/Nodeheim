@@ -11,11 +11,22 @@ internal sealed class OwnerRegistration : IMapperRegistration
     private readonly List<IRegisteredSectionMapper> _mappers = new();
     private bool _isClosed;
 
+    /// <summary>
+    /// Gets whether a <see langword="null"/> section mapper was passed to <see cref="Add"/>, even if the owner caught
+    /// the exception.
+    /// </summary>
+    internal bool ReceivedNullMapper { get; private set; }
+
     /// <inheritdoc/>
     public void Add<TModel>(ISectionMapper<TModel> mapper)
         where TModel : class
     {
-        ArgumentNullException.ThrowIfNull(mapper);
+        if (mapper is null)
+        {
+            ReceivedNullMapper = true;
+            throw new ArgumentNullException(nameof(mapper));
+        }
+
         if (_isClosed)
             throw new InvalidOperationException("The registration of the owner is closed.");
 

@@ -30,8 +30,9 @@ internal sealed class SectionMapperRegistry
     /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="owner"/> is not a valid tree element name or is already registered;
-    /// <paramref name="mappers"/> is empty; or a section name is not a valid tree element name, its owner part is not
-    /// <paramref name="owner"/>, or it is already registered or occurs twice in <paramref name="mappers"/>.
+    /// <paramref name="mappers"/> is empty; a section mapper has no section key; or a section name is not a valid tree
+    /// element name, its owner part is not <paramref name="owner"/>, or it is already registered or occurs twice in
+    /// <paramref name="mappers"/>.
     /// </exception>
     internal void Add(string owner, IReadOnlyList<IRegisteredSectionMapper> mappers)
     {
@@ -47,6 +48,9 @@ internal sealed class SectionMapperRegistry
         HashSet<string> sectionNames = new(StringComparer.Ordinal);
         foreach (IRegisteredSectionMapper mapper in mappers)
         {
+            if (mapper.SectionKey is null)
+                throw new ArgumentException($"Owner '{owner}': a section mapper has no section key.", nameof(mappers));
+
             string sectionName = mapper.SectionKey.Name;
 
             if (!TreeElement.IsValidName(sectionName))

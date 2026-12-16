@@ -13,6 +13,10 @@ public sealed class FileStorage : IDocumentStorage
     }
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentException">
+    /// <see cref="File.ReadAllBytes(string)"/> rejects <paramref name="location"/> as a path, for example when it is
+    /// empty.
+    /// </exception>
     /// <remarks>
     /// <see cref="IOException"/> and the exceptions derived from it, <see cref="UnauthorizedAccessException"/>, and
     /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
@@ -30,9 +34,14 @@ public sealed class FileStorage : IDocumentStorage
     }
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentException">
+    /// <see cref="File.WriteAllBytes(string, byte[])"/> rejects <paramref name="location"/> as a path, for example
+    /// when it is empty.
+    /// </exception>
     /// <remarks>
     /// <see cref="IOException"/> and the exceptions derived from it, <see cref="UnauthorizedAccessException"/>, and
-    /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
+    /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>. That a failed write leaves
+    /// the previous document intact is not guaranteed.
     /// </remarks>
     public void Write(string location, byte[] bytes)
     {
@@ -47,6 +56,10 @@ public sealed class FileStorage : IDocumentStorage
     }
 
     /// <inheritdoc />
+    /// <exception cref="ArgumentException">
+    /// <see cref="File.ReadAllBytesAsync(string, CancellationToken)"/> rejects <paramref name="location"/> as a
+    /// path, for example when it is empty.
+    /// </exception>
     /// <remarks>
     /// <see cref="IOException"/> and the exceptions derived from it, <see cref="UnauthorizedAccessException"/>, and
     /// <see cref="NotSupportedException"/> are wrapped in <see cref="StorageException"/>.
@@ -72,10 +85,14 @@ public sealed class FileStorage : IDocumentStorage
     /// <returns>A task that completes when the document is written.</returns>
     /// <exception cref="StorageException">The document cannot be written.</exception>
     /// <exception cref="OperationCanceledException">The write is cancelled before it begins.</exception>
+    /// <exception cref="ArgumentException">
+    /// <see cref="File.WriteAllBytesAsync(string, byte[], CancellationToken)"/> rejects <paramref name="location"/>
+    /// as a path, for example when it is empty.
+    /// </exception>
     /// <remarks>
     /// A write once begun is not cancelled. <see cref="IOException"/> and the exceptions derived from it,
     /// <see cref="UnauthorizedAccessException"/>, and <see cref="NotSupportedException"/> are wrapped in
-    /// <see cref="StorageException"/>.
+    /// <see cref="StorageException"/>. That a failed write leaves the previous document intact is not guaranteed.
     /// </remarks>
     public async Task WriteAsync(string location, byte[] bytes, CancellationToken cancellationToken = default)
     {

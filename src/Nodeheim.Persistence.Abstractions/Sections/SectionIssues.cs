@@ -58,6 +58,10 @@ public sealed class SectionIssues
     /// <exception cref="InvalidOperationException">
     /// The section has no content, or <paramref name="element"/> is not part of its content.
     /// </exception>
+    /// <remarks>
+    /// Which location <see cref="Issue.Path"/> names for a tree element that occurs more than once in the content is
+    /// not guaranteed.
+    /// </remarks>
     public void Add(IssueDefinition definition, string message, TreeElement element)
     {
         ArgumentNullException.ThrowIfNull(definition);

@@ -43,9 +43,7 @@ public static class FormatIssues
     public static readonly IssueDefinition UnmappableArray = new("format:unmappableArray", IssueKind.Rejection);
 
     /// <summary>
-    /// Represents the rejection that the bytes are not a Nodeheim document, because the root element is not named
-    /// <c>nodeheim</c> or has no single child named <c>nodeheimFormat</c>, or because the root XML element of an XML
-    /// document is not in the Nodeheim namespace.
+    /// Represents the rejection that the bytes are not a Nodeheim document.
     /// </summary>
     public static readonly IssueDefinition NotNodeheimDocument = new("format:notNodeheimDocument", IssueKind.Rejection);
 

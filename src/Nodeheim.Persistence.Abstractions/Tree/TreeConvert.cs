@@ -30,7 +30,10 @@ public static class TreeConvert
     /// When this method returns, contains the number if the conversion succeeded, or zero if it failed.
     /// </param>
     /// <returns>
-    /// <see langword="true"/> if <paramref name="value"/> is a valid number; otherwise, <see langword="false"/>.
+    /// <see langword="true"/> if
+    /// <see cref="double.TryParse(string, NumberStyles, IFormatProvider, out double)"/> with
+    /// <see cref="NumberStyles.Float"/> and <see cref="CultureInfo.InvariantCulture"/> accepts
+    /// <paramref name="value"/>; otherwise, <see langword="false"/>.
     /// </returns>
     public static bool TryToNumber(string? value, out double number) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
@@ -44,7 +47,8 @@ public static class TreeConvert
     /// failed.
     /// </param>
     /// <returns>
-    /// <see langword="true"/> if <paramref name="value"/> is a valid GUID; otherwise, <see langword="false"/>.
+    /// <see langword="true"/> if <see cref="Guid.TryParse(string, out Guid)"/> accepts <paramref name="value"/>;
+    /// otherwise, <see langword="false"/>.
     /// </returns>
     public static bool TryToGuid(string? value, out Guid guid) => Guid.TryParse(value, out guid);
 }

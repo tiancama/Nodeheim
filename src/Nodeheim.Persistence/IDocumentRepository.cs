@@ -50,7 +50,8 @@ public interface IDocumentRepository
     /// registered document format recognizes them, the result is <see langword="null"/> with a rejection. Sections
     /// with an unknown section name are skipped and reported as discrepancies. Each section of a registered section
     /// key that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with
-    /// a rejection in <paramref name="issues"/>; a returned document never does.
+    /// a rejection in <paramref name="issues"/>; a returned document never does. The order in which sections are read
+    /// is not guaranteed.
     /// </remarks>
     NodeheimDocument? Load(string location, IIssueCollector issues);
 

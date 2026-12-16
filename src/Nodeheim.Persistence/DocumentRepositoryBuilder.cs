@@ -95,8 +95,7 @@ public sealed class DocumentRepositoryBuilder
     /// Builds an <see cref="IDocumentRepository"/>.
     /// </summary>
     /// <returns>
-    /// A new <see cref="IDocumentRepository"/> with the storage set and the document formats and owners registered
-    /// so far.
+    /// A new <see cref="IDocumentRepository"/> with the storage set and the document formats and owners registered.
     /// </returns>
     /// <exception cref="InvalidOperationException">
     /// No storage is set, no document format is added, or no owner is added.

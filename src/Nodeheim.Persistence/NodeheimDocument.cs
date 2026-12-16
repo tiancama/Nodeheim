@@ -71,11 +71,11 @@ public sealed class NodeheimDocument
     }
 
     /// <summary>
-    /// Replaces the model of the specified section key.
+    /// Attaches or replaces the model of the specified section key.
     /// </summary>
     /// <typeparam name="TModel">The C# type of the model.</typeparam>
-    /// <param name="sectionKey">The section key whose model to replace.</param>
-    /// <param name="model">The model that replaces the current one.</param>
+    /// <param name="sectionKey">The section key whose model to attach or replace.</param>
+    /// <param name="model">The model to attach; it replaces any current one.</param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="sectionKey"/> or <paramref name="model"/> is <see langword="null"/>.
     /// </exception>

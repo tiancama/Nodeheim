@@ -113,13 +113,19 @@ public sealed class TreeElement
     /// <param name="values">The values, in their order; can be empty.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="name"/> or a value is <see langword="null"/>.
+    /// <paramref name="name"/> or <paramref name="values"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not a valid name, or a value contains a character that XML 1.0 does not permit.
+    /// <paramref name="name"/> is not a valid name, or a value is <see langword="null"/> or contains a character that
+    /// XML 1.0 does not permit.
     /// </exception>
-    public static TreeElement Leaves(string name, IEnumerable<string> values) =>
-        Leaves(name, values, value => value);
+    public static TreeElement Leaves(string name, IEnumerable<string> values)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(values);
+
+        return CreateLeaves(name, values, value => value, "A value is null.", nameof(values));
+    }
 
     /// <summary>
     /// Creates a repetition of leaves, one per item, for use in <see cref="Branch"/>.
@@ -130,17 +136,19 @@ public sealed class TreeElement
     /// <param name="map">The function that returns the value of the leaf for an item.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">
-    /// <paramref name="name"/> or a mapped value is <see langword="null"/>.
+    /// <paramref name="name"/>, <paramref name="items"/> or <paramref name="map"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not a valid name, or a mapped value contains a character that XML 1.0 does not
-    /// permit.
+    /// <paramref name="name"/> is not a valid name, or <paramref name="map"/> returns <see langword="null"/> or a
+    /// value that contains a character that XML 1.0 does not permit.
     /// </exception>
     public static TreeElement Leaves<T>(string name, IEnumerable<T> items, Func<T, string> map)
     {
-        TreeElement[] leaves = items.Select(item => Leaf(name, map(item))).ToArray();
-        return new TreeElement(name, string.Empty, Array.AsReadOnly(leaves), FrozenSet<string>.Empty,
-            isStandIn: true);
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(map);
+
+        return CreateLeaves(name, items, map, "The map function returned null.", nameof(map));
     }
 
     /// <summary>
@@ -154,18 +162,26 @@ public sealed class TreeElement
     /// <returns>
     /// The branch, or a tree element without children and with the value <see cref="string.Empty"/>.
     /// </returns>
-    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="name"/> or <paramref name="elements"/> is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not a valid name, or the branch would have more than <see cref="MaxLevels"/>
-    /// levels.
+    /// <paramref name="name"/> is not a valid name, <paramref name="elements"/> contains <see langword="null"/>, or
+    /// the branch would have more than <see cref="MaxLevels"/> levels.
     /// </exception>
     public static TreeElement Branch(string name, params TreeElement[] elements)
     {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(elements);
+
         List<TreeElement> children = new();
         HashSet<string> repetitionNames = new(StringComparer.Ordinal);
 
         foreach (TreeElement element in elements)
         {
+            if (element is null)
+                throw new ArgumentException("An element is null.", nameof(elements));
+
             if (element.IsStandIn)
             {
                 children.AddRange(element.Children);
@@ -189,14 +205,33 @@ public sealed class TreeElement
     /// <param name="items">The items, in their order; can be empty.</param>
     /// <param name="map">The function that returns the tree elements and repetitions of the branch for an item.</param>
     /// <returns>The repetition.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="name"/>, <paramref name="items"/> or <paramref name="map"/> is <see langword="null"/>.
+    /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="name"/> is not a valid name, or a branch would have more than <see cref="MaxLevels"/> levels.
+    /// <paramref name="name"/> is not a valid name, <paramref name="map"/> returns <see langword="null"/> or a
+    /// sequence that contains <see langword="null"/>, or a branch would have more than <see cref="MaxLevels"/>
+    /// levels.
     /// </exception>
     public static TreeElement Branches<T>(string name, IEnumerable<T> items, Func<T, IEnumerable<TreeElement>> map)
     {
-        TreeElement[] branches = items.Select(item => Branch(name, map(item).ToArray())).ToArray();
-        return new TreeElement(name, string.Empty, Array.AsReadOnly(branches), FrozenSet<string>.Empty,
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(map);
+
+        List<TreeElement> branches = new();
+        foreach (T item in items)
+        {
+            IEnumerable<TreeElement> mapped = map(item)
+                ?? throw new ArgumentException("The map function returned null.", nameof(map));
+            TreeElement[] elements = mapped.ToArray();
+            if (elements.Any(element => element is null))
+                throw new ArgumentException("The map function returned a null element.", nameof(map));
+
+            branches.Add(Branch(name, elements));
+        }
+
+        return new TreeElement(name, string.Empty, Array.AsReadOnly(branches.ToArray()), FrozenSet<string>.Empty,
             isStandIn: true);
     }
 
@@ -244,5 +279,23 @@ public sealed class TreeElement
             throw new InvalidOperationException("A repetition cannot be renamed.");
 
         return new TreeElement(name, Value, Children, RepetitionNames, isStandIn: false);
+    }
+
+    /// <summary>
+    /// Creates a repetition of leaves and reports a <see langword="null"/> value as an
+    /// <see cref="ArgumentException"/> for the parameter that the caller passed.
+    /// </summary>
+    private static TreeElement CreateLeaves<T>(string name, IEnumerable<T> items, Func<T, string> map,
+        string nullMessage, string paramName)
+    {
+        List<TreeElement> leaves = new();
+        foreach (T item in items)
+        {
+            string value = map(item) ?? throw new ArgumentException(nullMessage, paramName);
+            leaves.Add(Leaf(name, value));
+        }
+
+        return new TreeElement(name, string.Empty, Array.AsReadOnly(leaves.ToArray()), FrozenSet<string>.Empty,
+            isStandIn: true);
     }
 }

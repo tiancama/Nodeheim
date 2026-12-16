@@ -17,8 +17,16 @@ public static class RepetitionExtensions
     /// <see langword="true"/> if <paramref name="name"/> was built as a repetition of <paramref name="parent"/>;
     /// otherwise, <see langword="false"/>.
     /// </returns>
-    public static bool IsRepetition(this TreeElement parent, string name) =>
-        parent.RepetitionNames.Contains(name);
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="parent"/> or <paramref name="name"/> is <see langword="null"/>.
+    /// </exception>
+    public static bool IsRepetition(this TreeElement parent, string name)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(name);
+
+        return parent.RepetitionNames.Contains(name);
+    }
 
     /// <summary>
     /// Returns the names of the children that form a repetition.
@@ -28,6 +36,11 @@ public static class RepetitionExtensions
     /// The names built as repetitions of <paramref name="parent"/>, including those without children, in ordinal
     /// order.
     /// </returns>
-    public static IReadOnlyList<string> GetRepetitionNames(this TreeElement parent) =>
-        parent.RepetitionNames.Order(StringComparer.Ordinal).ToArray();
+    /// <exception cref="ArgumentNullException"><paramref name="parent"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<string> GetRepetitionNames(this TreeElement parent)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+
+        return parent.RepetitionNames.Order(StringComparer.Ordinal).ToArray();
+    }
 }

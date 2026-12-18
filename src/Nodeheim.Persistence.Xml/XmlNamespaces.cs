@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Xml;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Provides the XML namespaces of Nodeheim documents.

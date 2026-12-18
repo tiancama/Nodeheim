@@ -1,4 +1,4 @@
-﻿namespace Nodeheim.Persistence.Files;
+﻿namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a storage that keeps the bytes of each document in a file.

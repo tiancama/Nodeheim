@@ -4,7 +4,7 @@ using System.Xml;
 using Nodeheim.Issues;
 using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Xml;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a parser for documents in XML.

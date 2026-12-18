@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Json;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the JSON document format.

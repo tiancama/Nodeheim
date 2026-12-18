@@ -2,7 +2,7 @@
 using System.Text.Json;
 using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Json;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a writer for documents in JSON.

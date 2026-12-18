@@ -2,7 +2,7 @@
 using System.Xml;
 using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Xml;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a writer for documents in XML.

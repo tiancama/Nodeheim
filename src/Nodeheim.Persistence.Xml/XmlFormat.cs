@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Xml;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents the XML document format.

@@ -5,7 +5,7 @@ using System.Text.Unicode;
 using Nodeheim.Issues;
 using Nodeheim.Persistence.Adapters;
 
-namespace Nodeheim.Persistence.Json;
+namespace Nodeheim.Persistence;
 
 /// <summary>
 /// Represents a parser for documents in JSON.

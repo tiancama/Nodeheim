@@ -10,6 +10,7 @@
 public sealed class Graph
 {
     private readonly HashSet<Node> _nodes = new();
+    private readonly HashSet<Guid> _ids = new();
 
     /// <summary>
     /// Gets the <see cref="Node"/> objects in the graph.
@@ -26,12 +27,21 @@ public sealed class Graph
     /// <param name="node">The <see cref="Node"/> to add.</param>
     /// <remarks>
     /// Adding a node that is already in the graph has no effect.
+    /// The <see cref="Node.Id"/> of each <see cref="Node"/> must be unique within a <see cref="Graph"/>.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// Another <see cref="Node"/> in the graph has the same <see cref="Node.Id"/> as <paramref name="node"/>.
+    /// </exception>
     public void AddNode(Node node)
     {
         ArgumentNullException.ThrowIfNull(node);
+        if (ContainsSameObject(node)) return;
+        if (_ids.Contains(node.Id))
+            throw new ArgumentException("Another node in the graph has the same ID.", nameof(node));
+
         _nodes.Add(node);
+        _ids.Add(node.Id);
     }
 
     /// <summary>
@@ -45,6 +55,7 @@ public sealed class Graph
     public void RemoveNode(Node node)
     {
         ArgumentNullException.ThrowIfNull(node);
+        if (!ContainsSameObject(node)) return;
 
         foreach (Node n in node.Neighbors.ToList())
         {
@@ -52,6 +63,7 @@ public sealed class Graph
         }
 
         _nodes.Remove(node);
+        _ids.Remove(node.Id);
     }
 
     /// <summary>
@@ -106,4 +118,7 @@ public sealed class Graph
         b.RemoveNeighbor(a);
         return disconnected;
     }
+
+    private bool ContainsSameObject(Node node) =>
+        _nodes.TryGetValue(node, out Node? existing) && ReferenceEquals(existing, node);
 }

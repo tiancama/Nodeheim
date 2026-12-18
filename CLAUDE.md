@@ -15,7 +15,7 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
    | Project | Role | Content |
    |---|---|---|
    | `Domain` | `domain` | graph |
-   | `Persistence.Documents` | `persistence contract` | `document tree`, `section`, value texts (main namespace) · ports of `document format`s and `storage` (`.Adapters`) |
+   | `Persistence.Abstractions` | `persistence contract` | `document tree`, `section`, `section mapper`, value conversions, ports of `document format`s and `storage` (main namespace) · parser and `write call`s for `document format` authors (`.Adapters`) |
    | `Persistence` | `application service` | create, load, save; `envelope`; registration · `engine` owner |
    | `Persistence.Json`, `Persistence.Xml` | `adapter` | `document format` |
    | `Persistence.Files` | `adapter` | `storage` |

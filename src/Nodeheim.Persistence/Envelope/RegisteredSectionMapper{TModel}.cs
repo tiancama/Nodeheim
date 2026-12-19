@@ -41,7 +41,7 @@ internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
         return model;
     }
 
-    public TreeElement Write(object model)
+    public IEnumerable<TreeElement> Write(object model)
     {
         ArgumentNullException.ThrowIfNull(model);
 

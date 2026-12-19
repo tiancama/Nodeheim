@@ -185,22 +185,34 @@ internal sealed class DocumentRepository : IDocumentRepository
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        List<(string SectionName, ContentVersion ContentVersion, TreeElement Content)> sections = [];
+        const int maxChildLevels = TreeElement.MaxLevels - DocumentMapper.ContentLevel;
+
+        List<(string SectionName, ContentVersion ContentVersion, IReadOnlyList<TreeElement> Children)> sections = [];
         foreach ((SectionKey sectionKey, object model) in document.Models)
         {
             IRegisteredSectionMapper mapper = _mappersBySectionKey[sectionKey];
             cancellationToken.ThrowIfCancellationRequested();
-            TreeElement content = mapper.Write(model);
-            if (content is null || content.IsStandIn)
+            IEnumerable<TreeElement>? written = mapper.Write(model);
+            if (written is null)
                 throw new InvalidOperationException(
-                    $"Section '{mapper.SectionKey.Name}': the mapper returned no content or an unresolved repetition.");
+                    $"Section '{mapper.SectionKey.Name}': the mapper returned no children.");
 
-            if (DocumentMapper.ContentLevel - 1 + content.Levels > TreeElement.MaxLevels)
-                throw new InvalidOperationException(
-                    $"Section '{mapper.SectionKey.Name}': the mapper returned content with more than "
-                    + $"{TreeElement.MaxLevels - DocumentMapper.ContentLevel + 1} levels.");
+            List<TreeElement> children = [];
+            foreach (TreeElement? child in written)
+            {
+                if (child is null)
+                    throw new InvalidOperationException(
+                        $"Section '{mapper.SectionKey.Name}': the mapper returned a child that is null.");
 
-            sections.Add((mapper.SectionKey.Name, mapper.ContentVersion, content));
+                if (child.Levels > maxChildLevels)
+                    throw new InvalidOperationException(
+                        $"Section '{mapper.SectionKey.Name}': the mapper returned a child with more than "
+                        + $"{maxChildLevels} levels.");
+
+                children.Add(child);
+            }
+
+            sections.Add((mapper.SectionKey.Name, mapper.ContentVersion, children));
         }
 
         using MemoryStream buffer = new();

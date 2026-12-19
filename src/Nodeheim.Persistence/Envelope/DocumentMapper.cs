@@ -135,8 +135,8 @@ internal static class DocumentMapper
     /// </summary>
     /// <param name="writer">The writer that receives the document.</param>
     /// <param name="sections">
-    /// The sections, each with its section name, content version, and content; at least one, each with a
-    /// different section name.
+    /// The sections, each with its section name, content version, and the children of its content; at least one,
+    /// each with a different section name.
     /// </param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="writer"/> or <paramref name="sections"/> is <see langword="null"/>.
@@ -150,7 +150,7 @@ internal static class DocumentMapper
     /// yields the state ID; the tree with the state ID is then written to <paramref name="writer"/>.
     /// </remarks>
     public static void Write(IDocumentWriter writer,
-        IReadOnlyList<(string SectionName, ContentVersion ContentVersion, TreeElement Content)> sections)
+        IReadOnlyList<(string SectionName, ContentVersion ContentVersion, IReadOnlyList<TreeElement> Children)> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(sections);
@@ -158,7 +158,7 @@ internal static class DocumentMapper
         if (sections.Count == 0)
             throw new ArgumentException("At least one section is required.", nameof(sections));
 
-        (string SectionName, ContentVersion ContentVersion, TreeElement Content)[] ordered = sections
+        (string SectionName, ContentVersion ContentVersion, IReadOnlyList<TreeElement> Children)[] ordered = sections
             .OrderBy(section => section.SectionName, StringComparer.Ordinal)
             .ToArray();
 
@@ -173,7 +173,7 @@ internal static class DocumentMapper
         TreeElement sectionsEntry = TreeElement.Branch(SectionsName, ordered
             .Select(section => TreeElement.Branch(section.SectionName,
                 TreeElement.Leaf(ContentVersionName, section.ContentVersion.ToString()),
-                section.Content.WithName(ContentName)))
+                TreeElement.Branch(ContentName, section.Children.ToArray())))
             .ToArray());
 
         string stateId = DocumentStateId.Compute(TreeElement.Branch(IDocumentParser.RootName, format, sectionsEntry));

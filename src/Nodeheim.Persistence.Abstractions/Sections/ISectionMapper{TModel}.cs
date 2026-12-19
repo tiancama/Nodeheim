@@ -43,11 +43,15 @@ public interface ISectionMapper<TModel>
     /// </summary>
     /// <param name="model">The model.</param>
     /// <returns>
-    /// The content of the section; its name is replaced when the content is placed in the document.
+    /// The children of the content; can be empty. Repetitions from
+    /// <see cref="TreeElement.Leaves(string, IEnumerable{string})"/>,
+    /// <see cref="TreeElement.Leaves{T}(string, IEnumerable{T}, Func{T, string})"/>, or
+    /// <see cref="TreeElement.Branches"/> are allowed.
     /// </returns>
     /// <remarks>
-    /// Called once per save; the content is written in <see cref="ContentVersion"/>. 3 +
-    /// <see cref="TreeElement.Levels"/> of the content must not exceed <see cref="TreeElement.MaxLevels"/>.
+    /// Called once per save; the children are written in <see cref="ContentVersion"/>. The engine places them in the
+    /// branch that <see cref="Read"/> receives as <see cref="Section.Content"/>. 4 + <see cref="TreeElement.Levels"/>
+    /// of each returned tree element must not exceed <see cref="TreeElement.MaxLevels"/>.
     /// </remarks>
-    TreeElement Write(TModel model);
+    IEnumerable<TreeElement> Write(TModel model);
 }

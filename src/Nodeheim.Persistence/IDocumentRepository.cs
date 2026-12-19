@@ -101,8 +101,8 @@ public interface IDocumentRepository
     /// that has no section mapper in this repository. Nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no content, a repetition not yet passed to <see cref="TreeElement.Branch"/>, or
-    /// content with too many levels; nothing is written then.
+    /// A section mapper returns <see langword="null"/>, a sequence that contains <see langword="null"/>, or a tree
+    /// element with too many levels; nothing is written then.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <remarks>
@@ -131,8 +131,8 @@ public interface IDocumentRepository
     /// that has no section mapper in this repository. Thrown at the call; nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// A section mapper returns no content, a repetition not yet passed to <see cref="TreeElement.Branch"/>, or
-    /// content with too many levels; nothing is written then.
+    /// A section mapper returns <see langword="null"/>, a sequence that contains <see langword="null"/>, or a tree
+    /// element with too many levels; nothing is written then.
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <exception cref="OperationCanceledException">

@@ -145,15 +145,15 @@ internal static class GraphMapper
     }
 
     /// <summary>
-    /// Writes the content of the <c>engine.graph</c> section.
+    /// Writes the children of the content of the <c>engine.graph</c> section.
     /// </summary>
     /// <param name="graph">The graph to write.</param>
-    /// <returns>The content, named <c>graph</c>.</returns>
+    /// <returns>The children of the content: <c>nodes</c>, then <c>connections</c>.</returns>
     /// <remarks>
     /// Format contract: Node IDs are written in ascending order of their text. Each connection is written
     /// once, with the smaller ID first; connections are ordered by their first, then their second ID.
     /// </remarks>
-    internal static TreeElement Write(Graph graph)
+    internal static IEnumerable<TreeElement> Write(Graph graph)
     {
         List<Guid> ids = [];
         List<(Guid A, Guid B)> connections = [];
@@ -174,11 +174,13 @@ internal static class GraphMapper
         ids.Sort(NodeIdValueComparer.Instance);
         connections.Sort(CompareConnections);
 
-        return TreeElement.Branch("graph",
+        return
+        [
             TreeElement.Branch(NodesName, TreeElement.Leaves(IdName, ids, TreeConvert.ToValue)),
             TreeElement.Branch(ConnectionsName,
                 TreeElement.Branches(ConnectionName, connections,
-                    c => [TreeElement.Leaves(IdName, [c.A, c.B], TreeConvert.ToValue)])));
+                    c => [TreeElement.Leaves(IdName, [c.A, c.B], TreeConvert.ToValue)])),
+        ];
     }
 
     private static int CompareConnections((Guid A, Guid B) x, (Guid A, Guid B) y)

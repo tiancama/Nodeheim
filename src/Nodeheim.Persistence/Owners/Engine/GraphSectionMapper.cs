@@ -35,5 +35,5 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
         return GraphMapper.Read(section.Content, issues);
     }
 
-    public TreeElement Write(Graph model) => GraphMapper.Write(model);
+    public IEnumerable<TreeElement> Write(Graph model) => GraphMapper.Write(model);
 }

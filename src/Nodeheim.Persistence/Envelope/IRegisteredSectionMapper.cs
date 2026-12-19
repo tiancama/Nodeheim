@@ -23,5 +23,5 @@ internal interface IRegisteredSectionMapper
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Write" />
     /// <exception cref="ArgumentException"><paramref name="model"/> is not of the model type of the mapper.</exception>
-    TreeElement Write(object model);
+    IEnumerable<TreeElement> Write(object model);
 }

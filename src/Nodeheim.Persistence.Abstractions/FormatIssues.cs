@@ -3,9 +3,11 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Provides the definitions of the issues whose issue code has the place <c>format</c>.
+/// Provides definitions of issues whose issue code has the place <c>format</c>.
 /// </summary>
-/// <remarks>New issue codes can be added.</remarks>
+/// <remarks>
+/// New issue codes can be added. The issue code <c>format:unknownFormat</c> has no definition here.
+/// </remarks>
 public static class FormatIssues
 {
     /// <summary>

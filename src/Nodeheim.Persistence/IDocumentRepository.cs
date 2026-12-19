@@ -3,7 +3,8 @@
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Defines the port through which the application loads and saves documents.
+/// Defines the port, built by <see cref="DocumentRepositoryBuilder"/>, through which the application loads and saves
+/// documents.
 /// </summary>
 /// <remarks>
 /// Concurrent calls are allowed if the section mappers and the storage allow them. A

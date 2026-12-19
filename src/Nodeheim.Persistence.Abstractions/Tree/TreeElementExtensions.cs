@@ -9,6 +9,7 @@ namespace Nodeheim.Persistence;
 /// The methods report no issue; a mismatch shows only in the return value. Each method looks only at the children
 /// of the tree element it is called on, not further down. Names are compared ordinally. A tree element whose value
 /// is empty or consists only of whitespace (space, tab, line feed, carriage return) counts as having no children.
+/// The order of the returned children, values, and names is not guaranteed.
 /// </remarks>
 public static class TreeElementExtensions
 {
@@ -33,7 +34,7 @@ public static class TreeElementExtensions
     }
 
     /// <summary>
-    /// Gets the children with the specified name, in their order.
+    /// Gets the children with the specified name.
     /// </summary>
     /// <param name="element">The tree element whose children are read.</param>
     /// <param name="name">The name of the children.</param>
@@ -75,7 +76,7 @@ public static class TreeElementExtensions
     }
 
     /// <summary>
-    /// Gets the values of the children with the specified name, in their order.
+    /// Gets the values of the children with the specified name.
     /// </summary>
     /// <param name="element">The tree element whose children are read.</param>
     /// <param name="name">The name of the children.</param>
@@ -96,7 +97,7 @@ public static class TreeElementExtensions
     }
 
     /// <summary>
-    /// Gets the names of the children, each once, in order of first occurrence.
+    /// Gets the names of the children, each once.
     /// </summary>
     /// <param name="element">The tree element whose children are read.</param>
     /// <returns>

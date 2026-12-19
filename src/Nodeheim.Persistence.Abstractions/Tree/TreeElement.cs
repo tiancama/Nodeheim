@@ -77,6 +77,7 @@ public sealed class TreeElement
     /// <summary>
     /// Gets the children of a branch, or an empty list for a leaf.
     /// </summary>
+    /// <remarks>The order of the children is not guaranteed.</remarks>
     public IReadOnlyList<TreeElement> Children { get; }
 
     /// <summary>
@@ -110,7 +111,7 @@ public sealed class TreeElement
     /// Creates a repetition of leaves, one per value, for use in <see cref="Branch"/>.
     /// </summary>
     /// <param name="name">The name of the repetition and of each leaf.</param>
-    /// <param name="values">The values, in their order; can be empty.</param>
+    /// <param name="values">The values; can be empty.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="name"/> or <paramref name="values"/> is <see langword="null"/>.
@@ -132,7 +133,7 @@ public sealed class TreeElement
     /// </summary>
     /// <typeparam name="T">The C# type of the items.</typeparam>
     /// <param name="name">The name of the repetition and of each leaf.</param>
-    /// <param name="items">The items, in their order; can be empty.</param>
+    /// <param name="items">The items; can be empty.</param>
     /// <param name="map">The function that returns the value of the leaf for an item.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">
@@ -156,7 +157,7 @@ public sealed class TreeElement
     /// </summary>
     /// <param name="name">The name.</param>
     /// <param name="elements">
-    /// The tree elements and repetitions, in their order; can be empty. Each repetition is replaced by its items,
+    /// The tree elements and repetitions; can be empty. Each repetition is replaced by its items,
     /// and its name stays a repetition of the branch, even if it has no items.
     /// </param>
     /// <returns>
@@ -202,7 +203,7 @@ public sealed class TreeElement
     /// </summary>
     /// <typeparam name="T">The C# type of the items.</typeparam>
     /// <param name="name">The name of the repetition and of each branch.</param>
-    /// <param name="items">The items, in their order; can be empty.</param>
+    /// <param name="items">The items; can be empty.</param>
     /// <param name="map">The function that returns the tree elements and repetitions of the branch for an item.</param>
     /// <returns>The repetition.</returns>
     /// <exception cref="ArgumentNullException">

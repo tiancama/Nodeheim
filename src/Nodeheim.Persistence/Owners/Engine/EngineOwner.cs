@@ -5,6 +5,10 @@ namespace Nodeheim.Persistence;
 /// <summary>
 /// Represents the engine as the owner of the section <c>engine.graph</c>.
 /// </summary>
+/// <remarks>
+/// A graph under <see cref="Graph"/> is saved and loaded only if this owner is added with
+/// <see cref="DocumentRepositoryBuilder.AddOwner"/>.
+/// </remarks>
 public sealed class EngineOwner : ISectionOwner
 {
     /// <summary>

@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Issues that Nodeheim reports while loading, such as rejections and discrepancies.</Description>
   </PropertyGroup>
 
 </Project>

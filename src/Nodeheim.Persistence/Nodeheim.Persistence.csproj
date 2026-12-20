@@ -11,6 +11,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>Creates, loads, and saves Nodeheim documents; the entry point for applications.</Description>
     <NoWarn>$(NoWarn);NODEHEIM_ADAPTERS</NoWarn>
   </PropertyGroup>
 

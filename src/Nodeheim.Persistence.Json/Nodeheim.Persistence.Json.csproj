@@ -11,6 +11,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Nodeheim.Persistence</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>JSON document format for Nodeheim documents.</Description>
     <NoWarn>$(NoWarn);NODEHEIM_ADAPTERS</NoWarn>
   </PropertyGroup>
 

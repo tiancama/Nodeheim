@@ -11,6 +11,7 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Nodeheim.Persistence</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Description>File storage for Nodeheim documents.</Description>
   </PropertyGroup>
 
 </Project>

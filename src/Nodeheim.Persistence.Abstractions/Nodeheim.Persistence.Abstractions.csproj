@@ -6,6 +6,7 @@
         <Nullable>enable</Nullable>
         <RootNamespace>Nodeheim.Persistence</RootNamespace>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <Description>Types shared by the Nodeheim persistence packages, such as the document tree and section mappers; referenced through Nodeheim.Persistence.</Description>
         <NoWarn>$(NoWarn);NODEHEIM_ADAPTERS</NoWarn>
     </PropertyGroup>
 

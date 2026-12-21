@@ -12,7 +12,7 @@ internal interface IRegisteredSectionMapper
     SectionKey SectionKey { get; }
 
     /// <inheritdoc cref="ISectionMapper{TModel}.ContentVersion" />
-    ContentVersion ContentVersion { get; }
+    ContentVersion? ContentVersion { get; }
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Read" />
     /// <exception cref="InvalidOperationException">

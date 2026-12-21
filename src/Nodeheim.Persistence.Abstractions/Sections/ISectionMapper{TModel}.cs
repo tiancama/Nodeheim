@@ -16,9 +16,13 @@ public interface ISectionMapper<TModel>
     SectionKey<TModel> SectionKey { get; }
 
     /// <summary>
-    /// Gets the content version that this section mapper writes.
+    /// Gets the content version that this section mapper writes, or <see langword="null"/> to write none.
     /// </summary>
-    ContentVersion ContentVersion { get; }
+    /// <remarks>
+    /// With <see langword="null"/>, no content version is written, and the owner decides which content versions it
+    /// accepts when reading.
+    /// </remarks>
+    ContentVersion? ContentVersion { get; }
 
     /// <summary>
     /// Reads the model from the section.
@@ -48,8 +52,9 @@ public interface ISectionMapper<TModel>
     /// <see cref="TreeElement.Branches"/> are allowed.
     /// </returns>
     /// <remarks>
-    /// Called once per save; the children are written in <see cref="ContentVersion"/>. The engine places them in the
-    /// branch that <see cref="Read"/> receives as <see cref="Section.Content"/>. 4 + <see cref="TreeElement.Levels"/>
+    /// Called once per save. The engine places the children in the branch that <see cref="Read"/> receives as
+    /// <see cref="Section.Content"/>, and writes <see cref="ContentVersion"/> beside them if it is not
+    /// <see langword="null"/>. 4 + <see cref="TreeElement.Levels"/>
     /// of each returned tree element must not exceed <see cref="TreeElement.MaxLevels"/>.
     /// </remarks>
     IEnumerable<TreeElement> Write(TModel model);

@@ -112,8 +112,8 @@ internal static class DocumentMapper
     /// </summary>
     /// <param name="writer">The writer that receives the document.</param>
     /// <param name="sections">
-    /// The sections, each with its section name, content version, and the children of its content; at least one,
-    /// each with a different section name.
+    /// The sections, each with its section name, its content version or <see langword="null"/> to write none, and
+    /// the children of its content; at least one, each with a different section name.
     /// </param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="writer"/> or <paramref name="sections"/> is <see langword="null"/>.
@@ -127,7 +127,7 @@ internal static class DocumentMapper
     /// yields the state ID; the tree with the state ID is then written to <paramref name="writer"/>.
     /// </remarks>
     public static void Write(IDocumentWriter writer,
-        IReadOnlyList<(string SectionName, ContentVersion ContentVersion, IReadOnlyList<TreeElement> Children)> sections)
+        IReadOnlyList<(string SectionName, ContentVersion? ContentVersion, IReadOnlyList<TreeElement> Children)> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(sections);
@@ -135,7 +135,7 @@ internal static class DocumentMapper
         if (sections.Count == 0)
             throw new ArgumentException("At least one section is required.", nameof(sections));
 
-        (string SectionName, ContentVersion ContentVersion, IReadOnlyList<TreeElement> Children)[] ordered = sections
+        (string SectionName, ContentVersion? ContentVersion, IReadOnlyList<TreeElement> Children)[] ordered = sections
             .OrderBy(section => section.SectionName, StringComparer.Ordinal)
             .ToArray();
 
@@ -148,9 +148,7 @@ internal static class DocumentMapper
 
         TreeElement format = TreeElement.Leaf(FormatName, SupportedFormat);
         TreeElement sectionsEntry = TreeElement.Branch(SectionsName, ordered
-            .Select(section => TreeElement.Branch(section.SectionName,
-                TreeElement.Leaf(ContentVersionName, section.ContentVersion.ToString()),
-                TreeElement.Branch(ContentName, section.Children.ToArray())))
+            .Select(section => SectionBranch(section.SectionName, section.ContentVersion, section.Children))
             .ToArray());
 
         string stateId = DocumentStateId.Compute(TreeElement.Branch(IDocumentParser.RootName, format, sectionsEntry));
@@ -174,15 +172,17 @@ internal static class DocumentMapper
     /// <remarks>
     /// <para>
     /// <see langword="null"/> comes with exactly one <see cref="EnvelopeIssues.InvalidSectionStructure"/> and no other
-    /// issue of the section. A returned section may come with <see cref="EnvelopeIssues.UnexpectedChild"/>
-    /// discrepancies. The content version and the inside of the content are not checked; that is up to the owner.
+    /// issue of the section. A returned section may come with <see cref="EnvelopeIssues.UnexpectedChild"/> and
+    /// <see cref="EnvelopeIssues.InvalidContentVersion"/> discrepancies. Which content versions are accepted and the
+    /// inside of the content are not checked; that is up to the owner.
     /// </para>
     /// <para>
     /// Format contract: <c>content</c> occurs exactly once, as a leaf or a branch; a leaf with text rejects the
-    /// section, a leaf without text is passed on unchanged as empty content. <c>contentVersion</c> is passed on, or
-    /// <see langword="null"/> if it is missing, occurs more than once, is a branch, or is not in the form
-    /// <c>major.minor</c>. Every other child of a section is not passed to the owner and is reported as
-    /// <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
+    /// section, a leaf without text is passed on unchanged as empty content. <c>contentVersion</c> is optional; a
+    /// missing one is passed on as <see langword="null"/> without an issue. One that occurs more than once, is a
+    /// branch, or is not in the form <c>major.minor</c> is not passed to the owner and is reported once as
+    /// <see cref="EnvelopeIssues.InvalidContentVersion"/>. Every other child of a section is not passed to the owner
+    /// and is reported as <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
     /// </para>
     /// </remarks>
     internal static Section? ReadSection(TreeElement sectionEntry, IIssueCollector issues)
@@ -206,12 +206,7 @@ internal static class DocumentMapper
 
         ReportUnexpectedEntries(sectionEntry, path, issues);
 
-        ContentVersion? contentVersion =
-            ContentVersion.TryParse(sectionEntry.GetValue(ContentVersionName), out ContentVersion parsed)
-                ? parsed
-                : null;
-
-        return new Section(contentVersion, contents[0]);
+        return new Section(ReadContentVersion(sectionEntry, path, issues), contents[0]);
     }
 
     /// <summary>
@@ -288,6 +283,26 @@ internal static class DocumentMapper
         writer.EndGroup();
     }
 
+    /// <summary>
+    /// Reads the content version of a section and reports one that is present but not usable.
+    /// </summary>
+    private static ContentVersion? ReadContentVersion(TreeElement sectionEntry, string path, IIssueCollector issues)
+    {
+        TreeElement[] versions = sectionEntry.Children.Where(child => child.Name == ContentVersionName).ToArray();
+        if (versions.Length == 0)
+            return null;
+
+        if (versions.Length == 1
+            && versions[0].Children.Count == 0
+            && ContentVersion.TryParse(versions[0].Value, out ContentVersion parsed))
+            return parsed;
+
+        issues.Add(new Issue(EnvelopeIssues.InvalidContentVersion,
+            $"Invalid content version in section '{sectionEntry.Name}': it occurs more than once, is a branch, or is "
+            + "not in the form major.minor, and is not passed to the owner.", $"{path}/{ContentVersionName}"));
+        return null;
+    }
+
     private static void ReportUnexpectedEntries(TreeElement sectionEntry, string path, IIssueCollector issues)
     {
         Dictionary<string, int> counts = new(StringComparer.Ordinal);
@@ -313,6 +328,19 @@ internal static class DocumentMapper
                 $"Unexpected child '{child.Name}' in section '{sectionEntry.Name}' is not passed to the owner.",
                 childPath));
         }
+    }
+
+    /// <summary>
+    /// Builds the branch of a section, with <c>contentVersion</c> only if a content version is given.
+    /// </summary>
+    private static TreeElement SectionBranch(string sectionName, ContentVersion? contentVersion,
+        IReadOnlyList<TreeElement> children)
+    {
+        TreeElement content = TreeElement.Branch(ContentName, children.ToArray());
+
+        return contentVersion is { } version
+            ? TreeElement.Branch(sectionName, TreeElement.Leaf(ContentVersionName, version.ToString()), content)
+            : TreeElement.Branch(sectionName, content);
     }
 
     private static Document? Reject(IIssueCollector issues, IssueDefinition definition, string message, string path)

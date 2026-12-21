@@ -20,7 +20,7 @@ internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
 
     public SectionKey SectionKey { get; }
 
-    public ContentVersion ContentVersion { get; }
+    public ContentVersion? ContentVersion { get; }
 
     public object? Read(Section section, SectionIssues issues)
     {

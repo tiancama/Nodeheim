@@ -186,7 +186,7 @@ IDocumentRepository appRepository = new DocumentRepositoryBuilder()
 
 ### Define the section mapper
 
-`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The owner defines its own issue codes as `IssueDefinition`s; by convention, an issue code starts with the section name, such as `myApp.labels:invalid`.
+`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. A section mapper that returns `null` saves no version; `Read` then receives `null` as `section.ContentVersion`. The owner defines its own issue codes as `IssueDefinition`s; by convention, an issue code starts with the section name, such as `myApp.labels:invalid`.
 
 ```csharp
 using Nodeheim.Issues;
@@ -198,7 +198,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
     public SectionKey<NodeLabels> SectionKey => MyAppOwner.Labels;
 
-    public ContentVersion ContentVersion => new(1, 0);
+    public ContentVersion? ContentVersion => new(1, 0);
 
     // Write: see "Write the section" below.
 

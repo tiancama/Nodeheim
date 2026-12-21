@@ -13,7 +13,7 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 {
     public SectionKey<Graph> SectionKey => EngineOwner.Graph;
 
-    public ContentVersion ContentVersion => new(0, 2);
+    public ContentVersion? ContentVersion => new(0, 2);
 
     public Graph? Read(Section section, SectionIssues issues)
     {

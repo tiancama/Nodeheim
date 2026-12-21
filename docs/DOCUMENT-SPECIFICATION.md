@@ -24,9 +24,9 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `nodeheimFormat`: `leaf` with `value` `0.2`. Checked before the rest of the structure. Missing or more than once → `rejection` "not a Nodeheim document"; another version → `rejection`.
 - `stateId`: `leaf`, any `value`.
 - `sections`: `branch` with at least one `child`; each `child` is a `section`, its `name` is the `section name`, each at most once. Checked before any `section` is read.
-- `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`. A `contentVersion` that is missing, occurs more than once or has the wrong form is no `document rejection`; the `owner` decides.
+- `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`.
 - `content`: exactly once, `leaf` or `branch`. An empty `content` counts as present: a `leaf` without text, where text is a `value` that is not empty and not only whitespace (space, tab, LF, CR). Missing, more than once, or a `leaf` with text → `section rejection`; the rest of the document is loaded.
-- `contentVersion`: `leaf`; two parts of digits `0–9`, separated by `.`; leading zeros allowed. Compared as a pair of numbers: `0.02` equals `0.2`. Not in this form counts as missing; the `owner` decides.
+- `contentVersion`: optional; at most once, as a `leaf`; two parts, each of one or more digits `0–9`, separated by `.`. Each part is a whole number; leading zeros are allowed and change nothing: `015.2` equals `15.2`, `0.015` equals `0.15`. Not a decimal number: `0.15` and `0.150` differ. Missing → no issue. More than once, a `branch` or another form → `discrepancy`; it is not passed to the `owner`. The `owner` decides which versions it accepts.
 - Any other `child` of a `section` → `discrepancy`; it is not passed to the `owner`.
 - A violation of the rules for the `root element`, `nodeheimFormat`, `stateId` or `sections`, another `child` of the `root element`, or a repeated `section name` → `rejection`. Each comes before any `discrepancy`.
 - Known `section name`: `engine.graph`. An unknown `section` is not processed → `discrepancy`.
@@ -71,7 +71,7 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 
 The intended form of a Nodeheim document; this is how Nodeheim writes. Every canonical file is valid.
 
-- Order of the `child`s: `nodeheimFormat`, `stateId`, `sections`; `section`s ordinally by `section name`; within a `section`, `contentVersion`, `content`.
+- Order of the `child`s: `nodeheimFormat`, `stateId`, `sections`; `section`s ordinally by `section name`; within a `section`, `contentVersion` if the `owner` states one, then `content`.
 - `child`s with the same `name` stand together, at the place of the first of them, in their order. The `document tree` keeps its content: the `stateId` does not depend on this order.
 - `stateId`: the first 16 bytes of the SHA-256 hash over the `document tree` without the `child` `stateId` of the `root element`, as lowercase hex. Depth-first traversal, each `tree element` before its `child`s, `child`s ordinally by `name`, those with the same name in their order. Per `tree element`: `name`, type byte (`0x00` `leaf`, `0x01` `branch`), then `value`, or the number of `child`s followed by the `child`s. `name` and `value` in UTF-8, preceded by their length in bytes; lengths and counts as 4 bytes, unsigned, big-endian.
 - `engine.graph`: `nodes` before `connections`. Node ID as written per Value kinds. One `id` per node, ascending ordinally. Each connection once, smaller ID first; `connection`s ordinally by first, then second ID.

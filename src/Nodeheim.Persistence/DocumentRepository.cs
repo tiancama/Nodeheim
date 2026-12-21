@@ -183,7 +183,7 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         const int maxChildLevels = TreeElement.MaxLevels - DocumentMapper.ContentLevel;
 
-        List<(string SectionName, ContentVersion ContentVersion, IReadOnlyList<TreeElement> Children)> sections = [];
+        List<(string SectionName, ContentVersion? ContentVersion, IReadOnlyList<TreeElement> Children)> sections = [];
         foreach ((SectionKey sectionKey, object model) in document.Models)
         {
             IRegisteredSectionMapper mapper = _mappersBySectionKey[sectionKey];

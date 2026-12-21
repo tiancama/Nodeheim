@@ -32,6 +32,16 @@ internal static class EnvelopeIssues
         new("document:unexpectedChild", IssueKind.Discrepancy);
 
     /// <summary>
+    /// Represents the discrepancy that the content version of a section occurs more than once, is a branch, or is
+    /// not in the form <c>major.minor</c>.
+    /// </summary>
+    /// <remarks>
+    /// The content version is not passed to the owner; the section is still read.
+    /// </remarks>
+    internal static readonly IssueDefinition InvalidContentVersion =
+        new("document:invalidContentVersion", IssueKind.Discrepancy);
+
+    /// <summary>
     /// Represents the rejection that a section does not have exactly one <c>content</c>, or has one with text.
     /// </summary>
     /// <remarks>

@@ -269,6 +269,12 @@ public sealed class TreeElement
     }
 
     /// <summary>
+    /// Creates a repetition from finished items, each a leaf or a branch with the name of the repetition.
+    /// </summary>
+    internal static TreeElement CreateRepetition(string name, IEnumerable<TreeElement> items) =>
+        new(name, string.Empty, Array.AsReadOnly(items.ToArray()), FrozenSet<string>.Empty, isStandIn: true);
+
+    /// <summary>
     /// Creates a repetition of leaves and reports a <see langword="null"/> value as an
     /// <see cref="ArgumentException"/> for the parameter that the caller passed.
     /// </summary>

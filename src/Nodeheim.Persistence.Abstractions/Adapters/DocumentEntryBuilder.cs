@@ -16,6 +16,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     private readonly IIssueCollector _issues;
     private readonly Stack<Frame> _frames = new();
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
+    private int _openRepetitions;
     private bool _hasFailed;
 
     /// <summary>
@@ -33,7 +34,8 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The root element is already complete, or the innermost open tree element already has a value.
+    /// The root element is already complete, the innermost open tree element already has a value, or
+    /// <paramref name="name"/> differs from the name of the innermost open repetition.
     /// </exception>
     public void BeginEntry(string name)
     {
@@ -47,13 +49,17 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         if (_frames.TryPeek(out Frame? parent) && parent.Text is not null)
             throw new InvalidOperationException("The open entry already has text.");
 
+        if (parent is { IsRepetition: true } && !string.Equals(parent.Name, name, StringComparison.Ordinal))
+            throw new InvalidOperationException("An item of a repetition must have the name of the repetition.");
+
         if (!TreeElement.IsValidName(name))
         {
             Fail(FormatIssues.InvalidName, "A name is not valid.");
             return;
         }
 
-        int depth = _frames.Count;
+        // A repetition adds no level of its own: its items take its place in the parent.
+        int depth = _frames.Count - _openRepetitions;
 
         if (depth >= TreeElement.MaxLevels)
         {
@@ -62,19 +68,14 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
             return;
         }
 
-        if (!_names.TryGetValue(name, out string? shared))
-        {
-            _names.Add(name);
-            shared = name;
-        }
-
-        _frames.Push(new Frame(shared));
+        _frames.Push(new Frame(Intern(name), isRepetition: false));
     }
 
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// No tree element is open, or the innermost open tree element already has a value or children.
+    /// No tree element is open, a repetition is open in the innermost open tree element, or the innermost open tree
+    /// element already has a value or children.
     /// </exception>
     public void Text(string text)
     {
@@ -84,6 +85,9 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
 
         if (!_frames.TryPeek(out Frame? frame))
             throw new InvalidOperationException("No entry is open.");
+
+        if (frame.IsRepetition)
+            throw new InvalidOperationException("A repetition is open.");
 
         if (frame.Text is not null)
             throw new InvalidOperationException("The open entry already has text.");
@@ -102,13 +106,20 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
     }
 
     /// <inheritdoc />
-    /// <exception cref="InvalidOperationException">No tree element is open.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// No tree element is open, or a repetition is open in the innermost open tree element.
+    /// </exception>
     public void EndEntry()
     {
         if (_hasFailed) return;
 
-        if (!_frames.TryPop(out Frame? frame))
+        if (!_frames.TryPeek(out Frame? frame))
             throw new InvalidOperationException("No entry is open.");
+
+        if (frame.IsRepetition)
+            throw new InvalidOperationException("A repetition is still open.");
+
+        _frames.Pop();
 
         TreeElement entry = frame.Text is not null
             ? TreeElement.Leaf(frame.Name, frame.Text)
@@ -122,6 +133,53 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         {
             _root = entry;
         }
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// No tree element is open, a repetition is open in the innermost open tree element, or the innermost open tree
+    /// element already has a value.
+    /// </exception>
+    public void BeginRepeated(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        if (_hasFailed) return;
+
+        if (!_frames.TryPeek(out Frame? parent))
+            throw new InvalidOperationException("No entry is open.");
+
+        if (parent.IsRepetition)
+            throw new InvalidOperationException("A repetition is already open.");
+
+        if (parent.Text is not null)
+            throw new InvalidOperationException("The open entry already has text.");
+
+        if (!TreeElement.IsValidName(name))
+        {
+            Fail(FormatIssues.InvalidName, "A name is not valid.");
+            return;
+        }
+
+        _frames.Push(new Frame(Intern(name), isRepetition: true));
+        _openRepetitions++;
+    }
+
+    /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">No repetition is open in the innermost open tree element.</exception>
+    public void EndRepeated()
+    {
+        if (_hasFailed) return;
+
+        if (!_frames.TryPeek(out Frame? frame) || !frame.IsRepetition)
+            throw new InvalidOperationException("No repetition is open.");
+
+        _frames.Pop();
+        _openRepetitions--;
+
+        // A repetition is only begun inside an open entry, so a parent exists.
+        _frames.Peek().Children.Add(TreeElement.CreateRepetition(frame.Name, frame.Children));
     }
 
     /// <summary>
@@ -149,15 +207,29 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         _hasFailed = true;
     }
 
+    /// <summary>
+    /// Returns the instance of the name that the tree elements built so far share.
+    /// </summary>
+    private string Intern(string name)
+    {
+        if (_names.TryGetValue(name, out string? shared))
+            return shared;
+
+        _names.Add(name);
+        return name;
+    }
+
     private sealed class Frame
     {
-        public Frame(string name)
+        public Frame(string name, bool isRepetition)
         {
             Name = name;
+            IsRepetition = isRepetition;
         }
 
         public List<TreeElement> Children { get; } = new();
 
+        public bool IsRepetition { get; }
         public string Name { get; }
         public string? Text { get; set; }
     }

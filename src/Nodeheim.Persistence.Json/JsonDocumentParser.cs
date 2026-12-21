@@ -115,12 +115,15 @@ internal sealed class JsonDocumentParser : IDocumentParser
         if (reader.TokenType != JsonTokenType.StartArray)
             return ReadValue(ref reader, name, entryBuilder, issues);
 
+        entryBuilder.BeginRepeated(name);
+
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
             if (!ReadValue(ref reader, name, entryBuilder, issues))
                 return false;
         }
 
+        entryBuilder.EndRepeated();
         return true;
     }
 

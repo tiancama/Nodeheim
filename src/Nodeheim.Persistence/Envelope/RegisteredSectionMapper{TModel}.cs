@@ -34,10 +34,6 @@ internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
             throw new InvalidOperationException(
                 $"Section '{SectionKey.Name}': the mapper returned a model after reporting a rejection.");
 
-        if (model is not null && section.Content is null)
-            throw new InvalidOperationException(
-                $"Section '{SectionKey.Name}': the mapper returned a model for a section without content.");
-
         return model;
     }
 

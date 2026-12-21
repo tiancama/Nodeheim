@@ -16,8 +16,7 @@ internal interface IRegisteredSectionMapper
 
     /// <inheritdoc cref="ISectionMapper{TModel}.Read" />
     /// <exception cref="InvalidOperationException">
-    /// The mapper returned a model after a rejection or for a section without content, or <see langword="null"/>
-    /// without a rejection.
+    /// The mapper returned a model after a rejection, or <see langword="null"/> without a rejection.
     /// </exception>
     object? Read(Section section, SectionIssues issues);
 

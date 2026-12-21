@@ -25,13 +25,6 @@ internal sealed class GraphSectionMapper : ISectionMapper<Graph>
             return null;
         }
 
-        if (section.Content is null)
-        {
-            issues.Add(EngineIssues.InvalidStructure,
-                "Invalid structure: 'content' is missing or occurs more than once.");
-            return null;
-        }
-
         return GraphMapper.Read(section.Content, issues);
     }
 

@@ -80,7 +80,7 @@ repository.Save(path, document, repository.Formats.OfType<JsonFormat>().Single()
 
 ### Load a document
 
-`Load` reads a document and adds each problem in the file content to the `IssueCollection` as an issue. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document or one of its sections is rejected, `Load` returns `null`, and the reason is found only in the issues. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`.
+`Load` reads a document and adds each problem in the file content to the `IssueCollection` as an issue. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`.
 
 ```csharp
 using Nodeheim.Issues;
@@ -223,7 +223,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Read the section: check the content
 
-`Read` knows what `Write` wrote and expects exactly that. At each place, it uses the method that matches the tree elements that `Write` put there: `GetValue` for one leaf, `GetValues` for several leaves with the same name, `GetElement` for one branch, and `GetElements` for several branches with the same name. A result of `null` means that the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. If there is no tree element of that name, `GetValues` and `GetElements` return an empty list, not `null`. Here, `Read` first checks the content version, then expects the branches `label` and reads them with `GetElements`; `section.Content` is `null` if the section has no usable content. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so `Load` returns `null` as well (see *Load a document*).
+`Read` knows what `Write` wrote and expects exactly that. At each place, it uses the method that matches the tree elements that `Write` put there: `GetValue` for one leaf, `GetValues` for several leaves with the same name, `GetElement` for one branch, and `GetElements` for several branches with the same name. A result of `null` means that the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. If there is no tree element of that name, `GetValues` and `GetElements` return an empty list, not `null`. Here, `Read` first checks the content version, then expects the branches `label` and reads them with `GetElements`. `section.Content` is never `null`: a section without exactly one usable content is rejected before `Read` is called. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so the document that `Load` returns has no model for this section (see *Load a document*).
 
 ```csharp
     public NodeLabels? Read(Section section, SectionIssues issues)
@@ -234,10 +234,10 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
             return null;
         }
 
-        IReadOnlyList<TreeElement>? items = section.Content?.GetElements("label");
+        IReadOnlyList<TreeElement>? items = section.Content.GetElements("label");
         if (items is null)
         {
-            issues.Add(Invalid, "The content is missing or is a leaf, not a branch.");
+            issues.Add(Invalid, "The content has text instead of children.");
             return null;
         }
 ```

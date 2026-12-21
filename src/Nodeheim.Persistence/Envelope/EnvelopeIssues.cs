@@ -26,10 +26,19 @@ internal static class EnvelopeIssues
     /// Represents the discrepancy that a section contains a tree element that the format does not expect.
     /// </summary>
     /// <remarks>
-    /// The tree element is left out; the rest of the document is still loaded.
+    /// The tree element is not passed to the owner; the rest of the document is still loaded.
     /// </remarks>
     internal static readonly IssueDefinition UnexpectedChild =
         new("document:unexpectedChild", IssueKind.Discrepancy);
+
+    /// <summary>
+    /// Represents the rejection that a section does not have exactly one <c>content</c>, or has one with text.
+    /// </summary>
+    /// <remarks>
+    /// The section gives no model; the rest of the document is still loaded.
+    /// </remarks>
+    internal static readonly IssueDefinition InvalidSectionStructure =
+        new("document:invalidSectionStructure", IssueKind.Rejection);
 
     /// <summary>
     /// Represents the rejection that the document has a format version that is not supported.

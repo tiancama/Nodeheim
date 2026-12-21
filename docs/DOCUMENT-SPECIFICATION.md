@@ -24,19 +24,21 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `nodeheimFormat`: `leaf` with `value` `0.2`. Checked before the rest of the structure. Missing or more than once → `rejection` "not a Nodeheim document"; another version → `rejection`.
 - `stateId`: `leaf`, any `value`.
 - `sections`: `branch` with at least one `child`; each `child` is a `section`, its `name` is the `section name`, each at most once. Checked before any `section` is read.
-- `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`. One that is missing, occurs more than once or has the wrong form is no `rejection` of the document; the `owner` decides.
+- `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`. A `contentVersion` that is missing, occurs more than once or has the wrong form is no `document rejection`; the `owner` decides.
+- `content`: exactly once, `leaf` or `branch`. An empty `content` counts as present: a `leaf` without text, where text is a `value` that is not empty and not only whitespace (space, tab, LF, CR). Missing, more than once, or a `leaf` with text → `section rejection`; the rest of the document is loaded.
 - `contentVersion`: `leaf`; two parts of digits `0–9`, separated by `.`; leading zeros allowed. Compared as a pair of numbers: `0.02` equals `0.2`. Not in this form counts as missing; the `owner` decides.
-- Any other `child` of a `section` → `discrepancy`; it is left out.
+- Any other `child` of a `section` → `discrepancy`; it is not passed to the `owner`.
 - A violation of the rules for the `root element`, `nodeheimFormat`, `stateId` or `sections`, another `child` of the `root element`, or a repeated `section name` → `rejection`. Each comes before any `discrepancy`.
 - Known `section name`: `engine.graph`. An unknown `section` is not processed → `discrepancy`.
+- A `section` with a `section rejection` for its `content` reports only that `rejection`; an unknown `section` reports only its `discrepancy`.
 
 **`engine.graph`**
 
-- `contentVersion`: Must equal `0.2`. Otherwise or missing → `rejection`.
-- `content`: missing → `rejection`.
-- `content`: exactly one each of `nodes` and `connections`. Otherwise `rejection`.
+- `contentVersion`: Must equal `0.2`. Otherwise or missing → `section rejection`.
+- `content`: exactly one each of `nodes` and `connections`. Otherwise → `section rejection`.
+- A `section rejection` leaves the rest of the document loaded.
 - `child`s of `content` not named `nodes` or `connections`, of `nodes` not named `id`, of `connections` not named `connection`, and of a `connection` not named `id` → `discrepancy`; they are left out.
-- `nodes`, `connections`, `connection`: a `leaf` with an empty `value` or only whitespace (space, tab, LF, CR) counts as having no `child`s. `nodes` or `connections` as a `leaf` with any other `value` → `rejection`.
+- `nodes`, `connections`, `connection`: a `leaf` with an empty `value` or only whitespace (space, tab, LF, CR) counts as having no `child`s. `nodes` or `connections` as a `leaf` with any other `value` → `section rejection`.
 - Node ID: GUID (→ Value kinds).
 - `id` in `nodes`: `leaf` with a node ID.
 - `connection`: exactly two `child`s `id`, each a `leaf`, with different node IDs from `nodes`; undirected.

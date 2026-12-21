@@ -88,8 +88,10 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 |---|---|
 | `issue` | anything a stage reports; type `Issue` |
 | `issue code` | identifies an `issue`; form `<place>:<code>`, for example `engine.graph:invalidItem`. A place with a dot is the `section name` of a `section`; a place without a dot belongs to the engine (`format`, `document`). Compared ordinally; the form is not validated |
-| `rejection` | data not accepted because of its content, including syntax errors; `Issue` with `Kind = Rejection` |
-| `discrepancy` | deviation while loading that does not prevent loading, for example an invalid item or an unknown `section`; always reported. Counterpart of `rejection` |
+| `rejection` | data not accepted because of its content, including syntax errors; prevents loading of the unit it belongs to: `document rejection` or `section rejection`; `Issue` with `Kind = Rejection` |
+| `document rejection` | `rejection` after which nothing is loaded; `Load` returns `null`; no type of its own |
+| `section rejection` | `rejection` after which that `section` gets no `model`; the rest of the `document` is loaded; no type of its own |
+| `discrepancy` | deviation while loading; the affected part is not turned into a model, the unit it belongs to is loaded, for example an invalid item or an unknown `section`. Counterpart of `rejection`; `Issue` with `Kind = Discrepancy` |
 | `finding` | `rejection` or `discrepancy` |
 | `environment error` | error outside the code and the data, for example I/O; surfaces as an exception, from a `storage` as `StorageException`; distinguishable from a `contract violation`; no type `…Error` |
 | `contract violation` | error in code → exception (Design by Contract) |

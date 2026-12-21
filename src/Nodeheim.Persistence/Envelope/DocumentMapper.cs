@@ -36,12 +36,11 @@ internal static class DocumentMapper
     /// </exception>
     /// <remarks>
     /// <para>
-    /// Reading stops at the first rejection, and every rejection is found before any discrepancy is reported, so
-    /// <see langword="null"/> comes with exactly one rejection and no other issue in <paramref name="issues"/>:
-    /// <see cref="FormatIssues.NotNodeheimDocument"/>, <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or
-    /// <see cref="EnvelopeIssues.InvalidStructure"/>. A returned document may come with
-    /// <see cref="EnvelopeIssues.UnexpectedChild"/> discrepancies. Section names, content versions, and the content
-    /// of the sections are not checked; that is up to the owner of each section.
+    /// Reading stops at the first document rejection, so <see langword="null"/> comes with exactly one rejection and
+    /// no other issue in <paramref name="issues"/>: <see cref="FormatIssues.NotNodeheimDocument"/>,
+    /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>. A
+    /// returned document comes with no issue. The inside of the sections is not checked; that is up to
+    /// <see cref="ReadSection"/>.
     /// </para>
     /// <para>
     /// Format contract: The root element is named <c>nodeheim</c> and has exactly one child each named
@@ -49,10 +48,7 @@ internal static class DocumentMapper
     /// <c>nodeheimFormat</c> is <c>0.2</c>; it is checked right after the name of the root element, because another
     /// format version may structure the document differently. <c>stateId</c> is a leaf with any text.
     /// <c>sections</c> has at least one child; the name of each child is its section name, and each section name
-    /// occurs only once, checked before any section is read. Of a section, <c>contentVersion</c> and
-    /// <c>content</c> are passed on; each is <see langword="null"/> if it is missing or occurs more than once, and
-    /// <c>contentVersion</c> also if it is a branch or not in the form <c>major.minor</c>. Every other child of a
-    /// section is left out and reported as <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
+    /// occurs only once, checked before any section is read.
     /// </para>
     /// </remarks>
     public static Document? Read(TreeElement root, IIssueCollector issues)
@@ -99,32 +95,13 @@ internal static class DocumentMapper
             return Reject(issues, EnvelopeIssues.InvalidStructure,
                 "Invalid structure: 'sections' has no sections.", "/sections");
 
-        HashSet<string> sectionNames = new(StringComparer.Ordinal);
+        Dictionary<string, TreeElement> sections = new(StringComparer.Ordinal);
         foreach (TreeElement sectionEntry in sectionsEntry.Children)
         {
-            if (!sectionNames.Add(sectionEntry.Name))
+            if (!sections.TryAdd(sectionEntry.Name, sectionEntry))
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: section '{sectionEntry.Name}' occurs more than once.",
                     $"/sections/{sectionEntry.Name}");
-        }
-
-        // No rejection follows from here on, so every rejection comes before any discrepancy.
-        Dictionary<string, Section> sections = new(StringComparer.Ordinal);
-
-        foreach (TreeElement sectionEntry in sectionsEntry.Children)
-        {
-            string name = sectionEntry.Name;
-            string path = $"/sections/{name}";
-
-            ReportUnexpectedEntries(sectionEntry, path, issues);
-
-            ContentVersion? contentVersion =
-                ContentVersion.TryParse(sectionEntry.GetValue(ContentVersionName), out ContentVersion parsed)
-                    ? parsed
-                    : null;
-            TreeElement? content = sectionEntry.GetElement(ContentName);
-
-            sections.Add(name, new Section(contentVersion, content));
         }
 
         return new Document(stateId, sections);
@@ -181,6 +158,60 @@ internal static class DocumentMapper
             format, TreeElement.Leaf(StateIdName, stateId), sectionsEntry);
 
         WriteTree(new ValidatingDocumentWriter(writer), root);
+    }
+
+    /// <summary>
+    /// Reads a section from its tree element.
+    /// </summary>
+    /// <param name="sectionEntry">The tree element of the section, named with its section name.</param>
+    /// <param name="issues">The collector that receives the issues of the section.</param>
+    /// <returns>
+    /// The section, or <see langword="null"/> if the section is rejected.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="sectionEntry"/> or <paramref name="issues"/> is <see langword="null"/>.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// <see langword="null"/> comes with exactly one <see cref="EnvelopeIssues.InvalidSectionStructure"/> and no other
+    /// issue of the section. A returned section may come with <see cref="EnvelopeIssues.UnexpectedChild"/>
+    /// discrepancies. The content version and the inside of the content are not checked; that is up to the owner.
+    /// </para>
+    /// <para>
+    /// Format contract: <c>content</c> occurs exactly once, as a leaf or a branch; a leaf with text rejects the
+    /// section, a leaf without text is passed on unchanged as empty content. <c>contentVersion</c> is passed on, or
+    /// <see langword="null"/> if it is missing, occurs more than once, is a branch, or is not in the form
+    /// <c>major.minor</c>. Every other child of a section is not passed to the owner and is reported as
+    /// <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
+    /// </para>
+    /// </remarks>
+    internal static Section? ReadSection(TreeElement sectionEntry, IIssueCollector issues)
+    {
+        ArgumentNullException.ThrowIfNull(sectionEntry);
+        ArgumentNullException.ThrowIfNull(issues);
+
+        string path = $"/sections/{sectionEntry.Name}";
+
+        // Counted directly: GetElements is meant for branches, and content may be a leaf.
+        TreeElement[] contents = sectionEntry.Children.Where(child => child.Name == ContentName).ToArray();
+
+        // GetNames is null exactly for a leaf with text.
+        if (contents.Length != 1 || contents[0].GetNames() is null)
+        {
+            issues.Add(new Issue(EnvelopeIssues.InvalidSectionStructure,
+                $"Invalid section structure: 'content' in section '{sectionEntry.Name}' is missing, occurs more "
+                + "than once, or has text.", path));
+            return null;
+        }
+
+        ReportUnexpectedEntries(sectionEntry, path, issues);
+
+        ContentVersion? contentVersion =
+            ContentVersion.TryParse(sectionEntry.GetValue(ContentVersionName), out ContentVersion parsed)
+                ? parsed
+                : null;
+
+        return new Section(contentVersion, contents[0]);
     }
 
     /// <summary>
@@ -279,7 +310,8 @@ internal static class DocumentMapper
                 : $"{path}/{child.Name}";
 
             issues.Add(new Issue(EnvelopeIssues.UnexpectedChild,
-                $"Unexpected child '{child.Name}' in section '{sectionEntry.Name}' is left out.", childPath));
+                $"Unexpected child '{child.Name}' in section '{sectionEntry.Name}' is not passed to the owner.",
+                childPath));
         }
     }
 

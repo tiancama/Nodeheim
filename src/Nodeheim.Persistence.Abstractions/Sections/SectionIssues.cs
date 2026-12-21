@@ -9,14 +9,15 @@ namespace Nodeheim.Persistence;
 public sealed class SectionIssues
 {
     private readonly SectionKey _sectionKey;
-    private readonly TreeElement? _content;
+    private readonly TreeElement _content;
     private readonly IIssueCollector _issues;
     private bool _hasRejection;
     private Dictionary<TreeElement, IndexEntry>? _index;
 
-    internal SectionIssues(SectionKey sectionKey, TreeElement? content, IIssueCollector issues)
+    internal SectionIssues(SectionKey sectionKey, TreeElement content, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(sectionKey);
+        ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(issues);
 
         _sectionKey = sectionKey;
@@ -56,7 +57,7 @@ public sealed class SectionIssues
     /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// The section has no content, or <paramref name="element"/> is not part of its content.
+    /// <paramref name="element"/> is not part of the content of the section.
     /// </exception>
     /// <remarks>
     /// Which location <see cref="Issue.Path"/> names for a tree element that occurs more than once in the content is
@@ -67,9 +68,6 @@ public sealed class SectionIssues
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(element);
-
-        if (_content is null)
-            throw NotInContent();
 
         _index ??= BuildIndex(_content);
 

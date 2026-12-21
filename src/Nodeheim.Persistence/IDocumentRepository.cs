@@ -36,7 +36,7 @@ public interface IDocumentRepository
     /// <param name="location">The location of the document, such as a file path.</param>
     /// <param name="issues">The collector that receives the issues found while loading.</param>
     /// <returns>
-    /// The loaded document, or <see langword="null"/> if the document or one of its sections is rejected.
+    /// The loaded document, or <see langword="null"/> if the document is rejected.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="location"/> or <paramref name="issues"/> is <see langword="null"/>.
@@ -50,9 +50,9 @@ public interface IDocumentRepository
     /// The document format is recognized from the bytes of the document, not from <paramref name="location"/>; if no
     /// registered document format recognizes them, the result is <see langword="null"/> with a rejection. Sections
     /// with an unknown section name are skipped and reported as discrepancies. Each section of a registered section
-    /// key that the document contains gives a model; a missing section gives none. <see langword="null"/> comes with
-    /// a rejection in <paramref name="issues"/>; a returned document never does. The order in which sections are read
-    /// is not guaranteed.
+    /// key that the document contains gives a model; a missing or rejected section gives none.
+    /// <see langword="null"/> comes with a document rejection in <paramref name="issues"/>; a returned document may
+    /// come with section rejections. The order in which sections are read is not guaranteed.
     /// </remarks>
     NodeheimDocument? Load(string location, IIssueCollector issues);
 
@@ -63,8 +63,7 @@ public interface IDocumentRepository
     /// <param name="issues">The collector that receives the issues found while loading.</param>
     /// <param name="cancellationToken">The token to cancel the load.</param>
     /// <returns>
-    /// A task that gives the loaded document, or <see langword="null"/> if the document or one of its sections is
-    /// rejected.
+    /// A task that gives the loaded document, or <see langword="null"/> if the document is rejected.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="location"/> or <paramref name="issues"/> is <see langword="null"/>; thrown at the call.

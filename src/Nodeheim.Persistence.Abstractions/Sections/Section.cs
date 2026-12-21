@@ -7,6 +7,20 @@
 /// The content version, or <see langword="null"/> if the section has no usable one.
 /// </param>
 /// <param name="Content">
-/// The content, or <see langword="null"/> if the section has no usable one.
+/// The content: a branch, or a leaf whose value is empty or only whitespace if the content has no children.
 /// </param>
-public sealed record Section(ContentVersion? ContentVersion, TreeElement? Content);
+/// <exception cref="ArgumentNullException"><paramref name="Content"/> is <see langword="null"/>.</exception>
+public sealed record Section(ContentVersion? ContentVersion, TreeElement Content)
+{
+    private readonly TreeElement _content = Content ?? throw new ArgumentNullException(nameof(Content));
+
+    /// <summary>
+    /// Gets the content: a branch, or a leaf whose value is empty or only whitespace if the content has no children.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value to initialize is <see langword="null"/>.</exception>
+    public TreeElement Content
+    {
+        get => _content;
+        init => _content = value ?? throw new ArgumentNullException(nameof(value));
+    }
+}

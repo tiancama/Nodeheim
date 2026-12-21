@@ -14,7 +14,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     private readonly IReadOnlyList<IRegisteredSectionMapper> _mappers;
     private readonly Dictionary<SectionKey, IRegisteredSectionMapper> _mappersBySectionKey;
     private readonly HashSet<SectionKey> _registeredSectionKeys;
-    private readonly HashSet<string> _knownSectionNames;
+    private readonly Dictionary<string, IRegisteredSectionMapper> _mappersBySectionName;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DocumentRepository"/> class.
@@ -35,9 +35,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         _mappers = [.. sectionMappers.Mappers];
         _mappersBySectionKey = _mappers.ToDictionary(mapper => mapper.SectionKey);
         _registeredSectionKeys = [.. _mappersBySectionKey.Keys];
-        _knownSectionNames = new HashSet<string>(
-            _mappers.Select(mapper => mapper.SectionKey.Name),
-            StringComparer.Ordinal);
+        _mappersBySectionName = _mappers.ToDictionary(mapper => mapper.SectionKey.Name, StringComparer.Ordinal);
     }
 
     /// <inheritdoc />
@@ -127,29 +125,27 @@ internal sealed class DocumentRepository : IDocumentRepository
         Document? document = DocumentMapper.Read(root, issues);
         if (document is null) return null;
 
-        foreach (string sectionName in document.Sections.Keys)
-        {
-            if (!_knownSectionNames.Contains(sectionName))
-                issues.Add(new Issue(EnvelopeIssues.UnknownSection,
-                    $"Unknown section '{sectionName}' is skipped.", $"/sections/{sectionName}"));
-        }
-
         NodeheimDocument loaded = new(_registeredSectionKeys);
 
-        foreach (IRegisteredSectionMapper mapper in _mappers)
+        // A rejected section gives no model; the rest of the document is still loaded.
+        foreach ((string sectionName, TreeElement sectionEntry) in document.Sections)
         {
-            if (!document.Sections.TryGetValue(mapper.SectionKey.Name, out Section? section))
+            if (!_mappersBySectionName.TryGetValue(sectionName, out IRegisteredSectionMapper? mapper))
             {
+                issues.Add(new Issue(EnvelopeIssues.UnknownSection,
+                    $"Unknown section '{sectionName}' is skipped.", $"/sections/{sectionName}"));
                 continue;
             }
+
+            Section? section = DocumentMapper.ReadSection(sectionEntry, issues);
+            if (section is null)
+                continue;
 
             cancellationToken.ThrowIfCancellationRequested();
             object? model = mapper.Read(section,
                 new SectionIssues(mapper.SectionKey, section.Content, issues));
-
-            // Provisional until the memento keeps the sections of a mapper that fails.
             if (model is null)
-                return null;
+                continue;
 
             loaded.Set(mapper.SectionKey, model);
         }

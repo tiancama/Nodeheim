@@ -8,12 +8,14 @@ namespace Nodeheim.Persistence;
 /// <remarks>
 /// The document holds at most one model per registered section key, read on load or attached with
 /// <see cref="Set{TModel}(SectionKey{TModel}, TModel)"/>. It holds the instance itself, not a copy, so changes to a
-/// model are saved with the document.
+/// model are saved with the document. It also keeps the sections read on load that gave no model, so that saving
+/// writes them back.
 /// </remarks>
 public sealed class NodeheimDocument
 {
     private readonly IReadOnlySet<SectionKey> _registeredSectionKeys;
     private readonly Dictionary<SectionKey, object> _models = new();
+    private readonly Dictionary<string, TreeElement> _keptSections = new(StringComparer.Ordinal);
 
     internal NodeheimDocument(IReadOnlySet<SectionKey> registeredSectionKeys)
     {
@@ -24,6 +26,11 @@ public sealed class NodeheimDocument
     /// Gets the held models by their section key.
     /// </summary>
     internal IReadOnlyDictionary<SectionKey, object> Models => _models;
+
+    /// <summary>
+    /// Gets the tree elements of the sections kept from loading, by section name.
+    /// </summary>
+    internal IReadOnlyDictionary<string, TreeElement> KeptSections => _keptSections;
 
     /// <summary>
     /// Gets the model of the specified section key.
@@ -82,6 +89,9 @@ public sealed class NodeheimDocument
     /// <exception cref="InvalidOperationException">
     /// <paramref name="sectionKey"/> is not registered.
     /// </exception>
+    /// <remarks>
+    /// A section kept from loading under the same section name is not written back anymore.
+    /// </remarks>
     public void Set<TModel>(SectionKey<TModel> sectionKey, TModel model)
         where TModel : class
     {
@@ -89,7 +99,7 @@ public sealed class NodeheimDocument
         ArgumentNullException.ThrowIfNull(model);
         ThrowIfNotRegistered(sectionKey);
 
-        _models[sectionKey] = model;
+        Set((SectionKey)sectionKey, model);
     }
 
     internal void Set(SectionKey sectionKey, object model)
@@ -98,6 +108,17 @@ public sealed class NodeheimDocument
         ArgumentNullException.ThrowIfNull(model);
 
         _models[sectionKey] = model;
+        _keptSections.Remove(sectionKey.Name);
+    }
+
+    /// <summary>
+    /// Keeps the tree element of a section that gave no model, so that saving writes it back.
+    /// </summary>
+    internal void Keep(TreeElement section)
+    {
+        ArgumentNullException.ThrowIfNull(section);
+
+        _keptSections[section.Name] = section;
     }
 
     private void ThrowIfNotRegistered(SectionKey sectionKey)

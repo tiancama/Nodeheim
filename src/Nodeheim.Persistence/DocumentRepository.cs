@@ -127,25 +127,32 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         NodeheimDocument loaded = new(_registeredSectionKeys);
 
-        // A rejected section gives no model; the rest of the document is still loaded.
+        // A section that gives no model is kept, so that saving writes it back; the rest is still loaded.
         foreach ((string sectionName, TreeElement sectionEntry) in document.Sections)
         {
             if (!_mappersBySectionName.TryGetValue(sectionName, out IRegisteredSectionMapper? mapper))
             {
                 issues.Add(new Issue(EnvelopeIssues.UnknownSection,
-                    $"Unknown section '{sectionName}' is skipped.", $"/sections/{sectionName}"));
+                    $"Unknown section '{sectionName}' is kept.", $"/sections/{sectionName}"));
+                loaded.Keep(sectionEntry);
                 continue;
             }
 
             Section? section = DocumentMapper.ReadSection(sectionEntry, issues);
             if (section is null)
+            {
+                loaded.Keep(sectionEntry);
                 continue;
+            }
 
             cancellationToken.ThrowIfCancellationRequested();
             object? model = mapper.Read(section,
                 new SectionIssues(mapper.SectionKey, section.Content, issues));
             if (model is null)
+            {
+                loaded.Keep(sectionEntry);
                 continue;
+            }
 
             loaded.Set(mapper.SectionKey, model);
         }
@@ -164,8 +171,8 @@ internal sealed class DocumentRepository : IDocumentRepository
                 $"The document format '{format.Name}' is not one of the registered objects; pass one from {nameof(Formats)}.",
                 nameof(format));
 
-        if (document.Models.Count == 0)
-            throw new ArgumentException("The document holds no model to save.", nameof(document));
+        if (document.Models.Count == 0 && document.KeptSections.Count == 0)
+            throw new ArgumentException("The document holds neither a model nor a kept section.", nameof(document));
 
         foreach (SectionKey sectionKey in document.Models.Keys)
         {
@@ -209,6 +216,17 @@ internal sealed class DocumentRepository : IDocumentRepository
             }
 
             sections.Add(DocumentMapper.CreateSection(mapper.SectionKey.Name, mapper.ContentVersion, children));
+        }
+
+        // Kept sections are written as read; a model of the same section name wins.
+        HashSet<string> modelSectionNames = new(
+            document.Models.Keys.Select(sectionKey => sectionKey.Name), StringComparer.Ordinal);
+        foreach ((string sectionName, TreeElement kept) in document.KeptSections)
+        {
+            if (!modelSectionNames.Contains(sectionName))
+            {
+                sections.Add(kept);
+            }
         }
 
         using MemoryStream buffer = new();

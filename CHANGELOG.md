@@ -5,6 +5,7 @@
 ### Added
 
 - First delivery as NuGet packages.
+- Unknown and rejected sections are kept and written back on save.
 - Issue code `document:invalidContentVersion` for a content version that occurs more than once, is a branch, or is malformed.
 
 ### Changed

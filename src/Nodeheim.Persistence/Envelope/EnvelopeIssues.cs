@@ -11,7 +11,7 @@ internal static class EnvelopeIssues
     /// Represents the discrepancy that a document contains a section of an unknown section name.
     /// </summary>
     /// <remarks>
-    /// The section is skipped; the rest of the document is still loaded.
+    /// The section is kept and written back on save; the rest of the document is still loaded.
     /// </remarks>
     internal static readonly IssueDefinition UnknownSection =
         new("document:unknownSection", IssueKind.Discrepancy);

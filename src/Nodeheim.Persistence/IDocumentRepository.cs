@@ -49,8 +49,9 @@ public interface IDocumentRepository
     /// <remarks>
     /// The document format is recognized from the bytes of the document, not from <paramref name="location"/>; if no
     /// registered document format recognizes them, the result is <see langword="null"/> with a rejection. Sections
-    /// with an unknown section name are skipped and reported as discrepancies. Each section of a registered section
-    /// key that the document contains gives a model; a missing or rejected section gives none.
+    /// with an unknown section name are not read and are reported as discrepancies. Each section of a registered
+    /// section key that the document contains gives a model; a missing or rejected section gives none. A section that
+    /// gives no model is kept, and <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/> writes it back.
     /// <see langword="null"/> comes with a document rejection in <paramref name="issues"/>; a returned document may
     /// come with section rejections. The order in which sections are read is not guaranteed.
     /// </remarks>
@@ -96,8 +97,9 @@ public interface IDocumentRepository
     /// </exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="format"/> is not one of the objects in <see cref="Formats"/>, even if it equals one of them;
-    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section key
-    /// that has no section mapper in this repository. Nothing is written then.
+    /// <paramref name="document"/> holds neither a model nor a section kept from loading; or
+    /// <paramref name="document"/> holds a model of a section key that has no section mapper in this repository.
+    /// Nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// A section mapper returns <see langword="null"/>, a sequence that contains <see langword="null"/>, or a tree
@@ -105,8 +107,10 @@ public interface IDocumentRepository
     /// </exception>
     /// <exception cref="StorageException">The storage fails to write the document.</exception>
     /// <remarks>
-    /// Each model that <paramref name="document"/> holds gives its section; no other section is saved. The document
-    /// replaces any document at <paramref name="location"/>.
+    /// Each model that <paramref name="document"/> holds gives its section. A section kept from loading, because it
+    /// was unknown or rejected, is written back with unchanged content unless <paramref name="document"/> holds a
+    /// model of the same section name. No other section is saved. The document replaces any document at
+    /// <paramref name="location"/>.
     /// </remarks>
     void Save(string location, NodeheimDocument document, IDocumentFormat format);
 
@@ -126,8 +130,9 @@ public interface IDocumentRepository
     /// </exception>
     /// <exception cref="ArgumentException">
     /// <paramref name="format"/> is not one of the objects in <see cref="Formats"/>, even if it equals one of them;
-    /// <paramref name="document"/> holds no model; or <paramref name="document"/> holds a model of a section key
-    /// that has no section mapper in this repository. Thrown at the call; nothing is written then.
+    /// <paramref name="document"/> holds neither a model nor a section kept from loading; or
+    /// <paramref name="document"/> holds a model of a section key that has no section mapper in this repository.
+    /// Thrown at the call; nothing is written then.
     /// </exception>
     /// <exception cref="InvalidOperationException">
     /// A section mapper returns <see langword="null"/>, a sequence that contains <see langword="null"/>, or a tree

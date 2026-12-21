@@ -6,7 +6,7 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 **Document tree**
 
 - A file forms a `document tree` of `tree element`s. Each `tree element` has a `name` and is either a `leaf` with a `value` (possibly empty) or a `branch` with at least one `child`.
-- `name`s may repeat among siblings; `child`s with the same name keep their order. Comparison is ordinal.
+- `name`s may repeat among siblings. The order of the `child`s carries no meaning; Nodeheim writes them in canonical order (→ Canonical form). Comparison is ordinal.
 - `valid name`s: first character `A–Z a–z _`, further characters `A–Z a–z 0–9 . - _`; must not begin with `xml` in any combination of upper and lower case.
 - `value`: character set of XML 1.0, no lone surrogates.
 - At most 32 levels; the `root element` is level 1.
@@ -71,9 +71,15 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 
 The intended form of a Nodeheim document; this is how Nodeheim writes. Every canonical file is valid.
 
-- Order of the `child`s: `nodeheimFormat`, `stateId`, `sections`; `section`s ordinally by `section name`; within a `section`, `contentVersion` if the `owner` states one, then `content`.
-- `child`s with the same `name` stand together, at the place of the first of them, in their order. The `document tree` keeps its content: the `stateId` does not depend on this order.
-- `stateId`: the first 16 bytes of the SHA-256 hash over the `document tree` without the `child` `stateId` of the `root element`, as lowercase hex. Depth-first traversal, each `tree element` before its `child`s, `child`s ordinally by `name`, those with the same name in their order. Per `tree element`: `name`, type byte (`0x00` `leaf`, `0x01` `branch`), then `value`, or the number of `child`s followed by the `child`s. `name` and `value` in UTF-8, preceded by their length in bytes; lengths and counts as 4 bytes, unsigned, big-endian.
-- `engine.graph`: `nodes` before `connections`. Node ID as written per Value kinds. One `id` per node, ascending ordinally. Each connection once, smaller ID first; `connection`s ordinally by first, then second ID.
+- Fixed order: in the `root element` `nodeheimFormat`, `stateId`, `sections`; within a `section`, `contentVersion` if the `owner` states one, then `content`, then any other `child`s.
+- All other `child`s on every level, including the `section`s and all of `content`, are ordered by one rule, the same for every `owner`:
+  - by `name`;
+  - same `name`: `leaf` before `branch`;
+  - `leaf`s by their `value`;
+  - `branch`es by comparing their ordered `child`s in turn by this rule; a `branch` whose `child`s are a prefix of the other's comes first.
+- `name`s and `value`s are compared as UTF-8 bytes. A `tree element` without `child`s counts as a `leaf`, also when it has a stated repetition; a stated repetition takes no part in the comparison. An empty repetition stands at the place of its `name`.
+- The order of `child`s with the same `name` is not kept; an `owner` that needs an order writes it as data. The `stateId` does not depend on the order in the file.
+- `stateId`: the first 16 bytes of the SHA-256 hash over the `document tree` without the `child` `stateId` of the `root element`, as lowercase hex. Depth-first traversal, each `tree element` before its `child`s, `child`s in canonical order. Per `tree element`: `name`, type byte (`0x00` `leaf`, `0x01` `branch`), then `value`, or the number of `child`s followed by the `child`s. `name` and `value` in UTF-8, preceded by their length in bytes; lengths and counts as 4 bytes, unsigned, big-endian.
+- `engine.graph`: Node ID as written per Value kinds. One `id` per node; each connection once. By the rule: `connections` before `nodes`; `id`s ascending; in a `connection` the smaller ID first; `connection`s by first, then second ID.
 - JSON: root as an object. A `branch` as an object. A `name` that occurs more than once among the `child`s of a `tree element`, or that the `owner` of the `section` states as a repetition, as one property with an array, also with zero or one array element; in `engine.graph` these are `id` in `nodes`, `connection`, and `id` in `connection`. A `tree element` with a stated repetition is an object also without `child`s, the repetition as an empty array (`"nodes": { "id": [] }`). Every other `leaf` as a string. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.
 - XML: XML declaration; the Nodeheim namespace as the default namespace without a prefix. `value`s escaped, without CDATA sections, CR as `&#xD;`. A `leaf` with an empty `value` as an empty XML element. UTF-8 without BOM, indentation of two spaces, LF, LF at the end.

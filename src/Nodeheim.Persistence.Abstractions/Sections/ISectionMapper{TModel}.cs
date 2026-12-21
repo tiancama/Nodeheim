@@ -54,7 +54,8 @@ public interface ISectionMapper<TModel>
     /// <remarks>
     /// Called once per save. The engine places the children in the branch that <see cref="Read"/> receives as
     /// <see cref="Section.Content"/>, and writes <see cref="ContentVersion"/> beside them if it is not
-    /// <see langword="null"/>. 4 + <see cref="TreeElement.Levels"/>
+    /// <see langword="null"/>. The order of children with the same name is not kept; an owner that needs an order
+    /// writes it as data, for example a counter per item. 4 + <see cref="TreeElement.Levels"/>
     /// of each returned tree element must not exceed <see cref="TreeElement.MaxLevels"/>.
     /// </remarks>
     IEnumerable<TreeElement> Write(TModel model);

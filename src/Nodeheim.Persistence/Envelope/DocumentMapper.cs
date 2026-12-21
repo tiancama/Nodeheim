@@ -9,17 +9,17 @@ namespace Nodeheim.Persistence;
 internal static class DocumentMapper
 {
     internal const string StateIdName = "stateId";
+    internal const string FormatName = "nodeheimFormat";
+    internal const string SectionsName = "sections";
+    internal const string ContentVersionName = "contentVersion";
+    internal const string ContentName = "content";
 
     /// <summary>
     /// The level on which the content of a section lies: below the root element, <c>sections</c>, and the section.
     /// </summary>
     internal const int ContentLevel = 4;
 
-    private const string FormatName = "nodeheimFormat";
     private const string SupportedFormat = "0.2";
-    private const string SectionsName = "sections";
-    private const string ContentVersionName = "contentVersion";
-    private const string ContentName = "content";
 
     /// <summary>
     /// Reads a document from the root element of the input.
@@ -112,22 +112,22 @@ internal static class DocumentMapper
     /// </summary>
     /// <param name="writer">The writer that receives the document.</param>
     /// <param name="sections">
-    /// The sections, each with its section name, its content version or <see langword="null"/> to write none, and
-    /// the children of its content; at least one, each with a different section name.
+    /// The tree elements of the sections, as built by <see cref="CreateSection"/>; at least one, each with a
+    /// different section name.
     /// </param>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="writer"/> or <paramref name="sections"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// <paramref name="sections"/> is empty or contains a section name more than once.
+    /// <paramref name="sections"/> is empty, contains <see langword="null"/>, or contains a section name more than
+    /// once.
     /// </exception>
     /// <remarks>
-    /// Format contract: Sections are written in ordinal order of their section name. The state ID is a hash of
-    /// the document without the state ID. The document is built once as a tree without the state ID, whose hash
+    /// Format contract: The document is written in the order of <see cref="CanonicalOrder"/>. The state ID is a hash
+    /// of the document without the state ID. The document is built once as a tree without the state ID, whose hash
     /// yields the state ID; the tree with the state ID is then written to <paramref name="writer"/>.
     /// </remarks>
-    public static void Write(IDocumentWriter writer,
-        IReadOnlyList<(string SectionName, ContentVersion? ContentVersion, IReadOnlyList<TreeElement> Children)> sections)
+    public static void Write(IDocumentWriter writer, IReadOnlyList<TreeElement> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(sections);
@@ -135,27 +135,42 @@ internal static class DocumentMapper
         if (sections.Count == 0)
             throw new ArgumentException("At least one section is required.", nameof(sections));
 
-        (string SectionName, ContentVersion? ContentVersion, IReadOnlyList<TreeElement> Children)[] ordered = sections
-            .OrderBy(section => section.SectionName, StringComparer.Ordinal)
-            .ToArray();
-
-        for (int i = 1; i < ordered.Length; i++)
+        HashSet<string> sectionNames = new(StringComparer.Ordinal);
+        foreach (TreeElement? section in sections)
         {
-            if (ordered[i].SectionName == ordered[i - 1].SectionName)
+            if (section is null)
+                throw new ArgumentException("A section is null.", nameof(sections));
+
+            if (!sectionNames.Add(section.Name))
                 throw new ArgumentException(
-                    $"The section name '{ordered[i].SectionName}' occurs more than once.", nameof(sections));
+                    $"The section name '{section.Name}' occurs more than once.", nameof(sections));
         }
 
         TreeElement format = TreeElement.Leaf(FormatName, SupportedFormat);
-        TreeElement sectionsEntry = TreeElement.Branch(SectionsName, ordered
-            .Select(section => SectionBranch(section.SectionName, section.ContentVersion, section.Children))
-            .ToArray());
+        TreeElement sectionsEntry = TreeElement.Branch(SectionsName, sections.ToArray());
 
         string stateId = DocumentStateId.Compute(TreeElement.Branch(IDocumentParser.RootName, format, sectionsEntry));
-        TreeElement root = TreeElement.Branch(IDocumentParser.RootName,
-            format, TreeElement.Leaf(StateIdName, stateId), sectionsEntry);
+        TreeElement root = CanonicalOrder.OrderDocument(TreeElement.Branch(IDocumentParser.RootName,
+            format, TreeElement.Leaf(StateIdName, stateId), sectionsEntry));
 
         WriteTree(new ValidatingDocumentWriter(writer), root);
+    }
+
+    /// <summary>
+    /// Builds the tree element of a section, with <c>contentVersion</c> only if a content version is given.
+    /// </summary>
+    /// <param name="sectionName">The section name.</param>
+    /// <param name="contentVersion">The content version, or <see langword="null"/> to write none.</param>
+    /// <param name="children">The children of the content.</param>
+    /// <returns>The tree element of the section.</returns>
+    internal static TreeElement CreateSection(string sectionName, ContentVersion? contentVersion,
+        IReadOnlyList<TreeElement> children)
+    {
+        TreeElement content = TreeElement.Branch(ContentName, children.ToArray());
+
+        return contentVersion is { } version
+            ? TreeElement.Branch(sectionName, TreeElement.Leaf(ContentVersionName, version.ToString()), content)
+            : TreeElement.Branch(sectionName, content);
     }
 
     /// <summary>
@@ -244,9 +259,20 @@ internal static class DocumentMapper
                 repeatedNames.Add(child.Name);
         }
 
+        // A repetition without items stands where its name falls among the names of the children.
+        Queue<string> emptyRepetitions = new(repetitionNames
+            .Where(name => !seenNames.Contains(name))
+            .Order(Comparer<string>.Create(CanonicalOrder.CompareNames)));
+
         HashSet<string> writtenRepetitions = new(StringComparer.Ordinal);
         foreach (TreeElement child in element.Children)
         {
+            while (emptyRepetitions.Count > 0
+                && CanonicalOrder.CompareNames(emptyRepetitions.Peek(), child.Name) < 0)
+            {
+                WriteEmptyRepetition(writer, emptyRepetitions.Dequeue());
+            }
+
             if (!element.IsRepetition(child.Name) && !repeatedNames.Contains(child.Name))
             {
                 writer.Name(child.Name);
@@ -270,17 +296,19 @@ internal static class DocumentMapper
             writer.EndRepeated();
         }
 
-        foreach (string name in repetitionNames)
+        while (emptyRepetitions.Count > 0)
         {
-            if (writtenRepetitions.Contains(name))
-                continue;
-
-            writer.Name(name);
-            writer.BeginRepeated();
-            writer.EndRepeated();
+            WriteEmptyRepetition(writer, emptyRepetitions.Dequeue());
         }
 
         writer.EndGroup();
+    }
+
+    private static void WriteEmptyRepetition(IDocumentWriter writer, string name)
+    {
+        writer.Name(name);
+        writer.BeginRepeated();
+        writer.EndRepeated();
     }
 
     /// <summary>
@@ -328,19 +356,6 @@ internal static class DocumentMapper
                 $"Unexpected child '{child.Name}' in section '{sectionEntry.Name}' is not passed to the owner.",
                 childPath));
         }
-    }
-
-    /// <summary>
-    /// Builds the branch of a section, with <c>contentVersion</c> only if a content version is given.
-    /// </summary>
-    private static TreeElement SectionBranch(string sectionName, ContentVersion? contentVersion,
-        IReadOnlyList<TreeElement> children)
-    {
-        TreeElement content = TreeElement.Branch(ContentName, children.ToArray());
-
-        return contentVersion is { } version
-            ? TreeElement.Branch(sectionName, TreeElement.Leaf(ContentVersionName, version.ToString()), content)
-            : TreeElement.Branch(sectionName, content);
     }
 
     private static Document? Reject(IIssueCollector issues, IssueDefinition definition, string message, string path)

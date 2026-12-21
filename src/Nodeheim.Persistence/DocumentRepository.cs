@@ -183,7 +183,7 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         const int maxChildLevels = TreeElement.MaxLevels - DocumentMapper.ContentLevel;
 
-        List<(string SectionName, ContentVersion? ContentVersion, IReadOnlyList<TreeElement> Children)> sections = [];
+        List<TreeElement> sections = [];
         foreach ((SectionKey sectionKey, object model) in document.Models)
         {
             IRegisteredSectionMapper mapper = _mappersBySectionKey[sectionKey];
@@ -208,7 +208,7 @@ internal sealed class DocumentRepository : IDocumentRepository
                 children.Add(child);
             }
 
-            sections.Add((mapper.SectionKey.Name, mapper.ContentVersion, children));
+            sections.Add(DocumentMapper.CreateSection(mapper.SectionKey.Name, mapper.ContentVersion, children));
         }
 
         using MemoryStream buffer = new();

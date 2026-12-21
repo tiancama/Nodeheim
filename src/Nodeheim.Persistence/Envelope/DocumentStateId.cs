@@ -10,8 +10,8 @@ namespace Nodeheim.Persistence;
 /// <remarks>
 /// Format contract: The state ID is computed over the document tree without the child <c>stateId</c> of the
 /// root element. The tree is traversed depth-first from the root element, each tree element before its children,
-/// with children ordered ordinally by name and in their order within the same name. Each tree element contributes its
-/// name, a type byte (0x00 for a leaf, 0x01 for a branch), and then either its text or the number of its
+/// with children in the order of <see cref="CanonicalOrder"/>; repetitions do not count. Each tree element
+/// contributes its name, a type byte (0x00 for a leaf, 0x01 for a branch), and then either its text or the number of its
 /// children followed by the children. Texts and names are encoded as UTF-8 and preceded by their length in
 /// bytes; lengths and numbers are 4-byte unsigned big-endian integers. The state ID consists of the first 16
 /// bytes of the SHA-256 hash of this sequence, written as lowercase hexadecimal.
@@ -30,7 +30,7 @@ internal static class DocumentStateId
         ArgumentNullException.ThrowIfNull(root);
 
         using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        AppendEntry(hash, root, isRoot: true);
+        AppendEntry(hash, CanonicalOrder.OrderDocument(root), isRoot: true);
 
         Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
         hash.GetHashAndReset(digest);
@@ -54,7 +54,7 @@ internal static class DocumentStateId
             children = children.Where(child => child.Name != DocumentMapper.StateIdName);
         }
 
-        List<TreeElement> ordered = children.OrderBy(child => child.Name, StringComparer.Ordinal).ToList();
+        List<TreeElement> ordered = children.ToList();
 
         AppendByte(hash, BranchType);
         AppendNumber(hash, ordered.Count);

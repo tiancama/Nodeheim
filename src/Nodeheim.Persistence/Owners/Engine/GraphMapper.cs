@@ -148,10 +148,10 @@ internal static class GraphMapper
     /// Writes the children of the content of the <c>engine.graph</c> section.
     /// </summary>
     /// <param name="graph">The graph to write.</param>
-    /// <returns>The children of the content: <c>nodes</c>, then <c>connections</c>.</returns>
+    /// <returns>The children of the content: <c>nodes</c> and <c>connections</c>.</returns>
     /// <remarks>
-    /// Format contract: Node IDs are written in ascending order of their text. Each connection is written
-    /// once, with the smaller ID first; connections are ordered by their first, then their second ID.
+    /// Format contract: Each connection is written once. The order of IDs and connections is left to the canonical
+    /// order of the document.
     /// </remarks>
     internal static IEnumerable<TreeElement> Write(Graph graph)
     {
@@ -171,9 +171,6 @@ internal static class GraphMapper
             }
         }
 
-        ids.Sort(NodeIdValueComparer.Instance);
-        connections.Sort(CompareConnections);
-
         return
         [
             TreeElement.Branch(NodesName, TreeElement.Leaves(IdName, ids, TreeConvert.ToValue)),
@@ -181,12 +178,6 @@ internal static class GraphMapper
                 TreeElement.Branches(ConnectionName, connections,
                     c => [TreeElement.Leaves(IdName, [c.A, c.B], TreeConvert.ToValue)])),
         ];
-    }
-
-    private static int CompareConnections((Guid A, Guid B) x, (Guid A, Guid B) y)
-    {
-        int result = NodeIdValueComparer.Instance.Compare(x.A, y.A);
-        return result != 0 ? result : NodeIdValueComparer.Instance.Compare(x.B, y.B);
     }
 
     private static void ReportUnexpectedEntries(TreeElement parent, SectionIssues issues,

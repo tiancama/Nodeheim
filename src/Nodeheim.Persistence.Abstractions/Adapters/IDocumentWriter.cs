@@ -8,7 +8,7 @@ namespace Nodeheim.Persistence.Adapters;
 /// <remarks>
 /// In a branch, each leaf, branch, or repetition begins with <see cref="Name"/>; the items of a repetition have no
 /// name and are leaves or branches. A caller writes exactly one root element: <see cref="Name"/> followed by a
-/// branch.
+/// branch. A document format does not sort; it writes the calls in the order it receives them.
 /// </remarks>
 [Experimental("NODEHEIM_ADAPTERS")]
 public interface IDocumentWriter

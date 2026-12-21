@@ -12,4 +12,7 @@
 - `Load` returns the document despite a section rejection, without the model of that section.
 - `Section.Content` is never `null`.
 - New issue code `document:invalidSectionStructure` for a section without exactly one usable `content`.
+- Documents are written in a canonical order of their own, so equal content gives equal bytes.
+- State ids of existing files change once, on their next save.
+- The order of same-named children is not kept; an owner that needs an order writes it as data.
 - `ISectionMapper<TModel>.ContentVersion` is optional (`ContentVersion?`); with `null`, no content version is written. Breaking: implementations must change the property type.

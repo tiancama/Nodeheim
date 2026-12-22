@@ -36,6 +36,7 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 - **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.
 - **XML doc.** When a task changes or adds a public member, including its behaviour, update its XML doc in the same commit, following `docs/XML-DOC-RULES.md`.
 - **XML doc.** Internal members: XML doc only where the name is not enough, as a `<summary>` of one sentence; keep existing comments true in the same commit.
+- **Package README.** When a task changes or adds a public member, including its behaviour, update `docs/package/README.md` in the same commit, following `docs/PACKAGE-README-RULES.md`.
 - **Changelog.** When a change is noticeable to a package user, add one line per change to section `[Unreleased]` of `CHANGELOG.md` (Keep a Changelog) in the same commit. No lines for internal refactoring, documentation fixes or tests.
 - **Existing code.** These rules apply to new code. Do not change existing code to match them unless the task says so.
 

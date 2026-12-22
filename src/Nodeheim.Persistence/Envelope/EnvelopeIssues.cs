@@ -17,6 +17,15 @@ internal static class EnvelopeIssues
         new("document:unknownSection", IssueKind.Discrepancy);
 
     /// <summary>
+    /// Represents the discrepancy that the content of a document does not match its state ID.
+    /// </summary>
+    /// <remarks>
+    /// The document is still loaded in full.
+    /// </remarks>
+    internal static readonly IssueDefinition StateIdMismatch =
+        new("document:stateIdMismatch", IssueKind.Discrepancy);
+
+    /// <summary>
     /// Represents the rejection that no registered document format recognizes the content of the file.
     /// </summary>
     internal static readonly IssueDefinition UnknownFormat =

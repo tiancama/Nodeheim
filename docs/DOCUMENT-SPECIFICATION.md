@@ -22,7 +22,7 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `root element`: `name` `nodeheim`, otherwise `rejection` "not a Nodeheim document".
 - `child`s: exactly one each of `nodeheimFormat`, `stateId`, `sections`; no others.
 - `nodeheimFormat`: `leaf` with `value` `0.2`. Checked before the rest of the structure. Missing or more than once → `rejection` "not a Nodeheim document"; another version → `rejection`.
-- `stateId`: `leaf`, any `value`.
+- `stateId`: `leaf`, any `value`. If it differs from the computed one (→ Canonical form) → `discrepancy`; the document is loaded in full.
 - `sections`: `branch` with at least one `child`; each `child` is a `section`, its `name` is the `section name`, each at most once. Checked before any `section` is read.
 - `section`: its `contentVersion` and `content` are passed to the `owner` of the `section`.
 - `content`: exactly once, `leaf` or `branch`. An empty `content` counts as present: a `leaf` without text, where text is a `value` that is not empty and not only whitespace (space, tab, LF, CR). Missing, more than once, or a `leaf` with text → `section rejection`; the rest of the document is loaded.

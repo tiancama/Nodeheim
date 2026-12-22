@@ -80,7 +80,7 @@ repository.Save(path, document, repository.Formats.OfType<JsonFormat>().Single()
 
 ### Load a document
 
-`Load` reads a document and adds each problem in the file content to the `IssueCollection` as an issue. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`.
+`Load` reads a document and adds each problem in the file content to the `IssueCollection` as an issue. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`. The issue code `document:stateIdMismatch` means that the content does not match the state id in the file.
 
 ```csharp
 using Nodeheim.Issues;
@@ -92,6 +92,9 @@ static NodeheimDocument? LoadDocument(IDocumentRepository repository, string pat
     NodeheimDocument? document = repository.Load(path, issues);
     foreach (Issue issue in issues)
     {
+        if (issue.Code == "document:stateIdMismatch")
+            Console.WriteLine("The content does not match the state id in the file.");
+
         Console.WriteLine($"{issue.Kind} {issue.Code} at {issue.Path}: {issue.Message}");
     }
 

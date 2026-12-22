@@ -91,7 +91,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `rejection` | data not accepted because of its content, including syntax errors; prevents loading of the unit it belongs to: `document rejection` or `section rejection`; `Issue` with `Kind = Rejection` |
 | `document rejection` | `rejection` after which nothing is loaded; `Load` returns `null`; no type of its own |
 | `section rejection` | `rejection` after which that `section` gets no `model`; the rest of the `document` is loaded; no type of its own |
-| `discrepancy` | deviation while loading; the affected part is not turned into a model, the unit it belongs to is loaded, for example an invalid item or an unknown `section`. Counterpart of `rejection`; `Issue` with `Kind = Discrepancy` |
+| `discrepancy` | deviation found while loading that does not prevent loading; counterpart of `rejection`; `Issue` with `Kind = Discrepancy` |
 | `finding` | `rejection` or `discrepancy` |
 | `environment error` | error outside the code and the data, for example I/O; surfaces as an exception, from a `storage` as `StorageException`; distinguishable from a `contract violation`; no type `…Error` |
 | `contract violation` | error in code → exception (Design by Contract) |

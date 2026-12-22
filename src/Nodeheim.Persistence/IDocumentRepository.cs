@@ -49,7 +49,8 @@ public interface IDocumentRepository
     /// <remarks>
     /// The document format is recognized from the bytes of the document, not from <paramref name="location"/>; if no
     /// registered document format recognizes them, the result is <see langword="null"/> with a rejection. Sections
-    /// with an unknown section name are not read and are reported as discrepancies. Each section of a registered
+    /// with an unknown section name are not read and are reported as discrepancies. A state ID that does not match
+    /// the content is reported as a discrepancy, and the document is loaded in full. Each section of a registered
     /// section key that the document contains gives a model; a missing or rejected section gives none. A section that
     /// gives no model is kept, and <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/> writes it back.
     /// <see langword="null"/> comes with a document rejection in <paramref name="issues"/>; a returned document may

@@ -26,7 +26,8 @@ internal static class DocumentMapper
     /// </summary>
     /// <param name="root">The root element of the input.</param>
     /// <param name="issues">
-    /// The collector that receives the rejection if <paramref name="root"/> is not a valid document.
+    /// The collector that receives the rejection if <paramref name="root"/> is not a valid document, or the
+    /// discrepancy if the content does not match the state ID.
     /// </param>
     /// <returns>
     /// The document, or <see langword="null"/> if <paramref name="root"/> is not a valid document.
@@ -39,7 +40,8 @@ internal static class DocumentMapper
     /// Reading stops at the first document rejection, so <see langword="null"/> comes with exactly one rejection and
     /// no other issue in <paramref name="issues"/>: <see cref="FormatIssues.NotNodeheimDocument"/>,
     /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>. A
-    /// returned document comes with no issue. The inside of the sections is not checked; that is up to
+    /// returned document comes with at most one issue, <see cref="EnvelopeIssues.StateIdMismatch"/>, if the state ID
+    /// computed after all structure checks differs from <c>stateId</c>. The inside of the sections is not checked; that is up to
     /// <see cref="ReadSection"/>.
     /// </para>
     /// <para>
@@ -102,6 +104,12 @@ internal static class DocumentMapper
                 return Reject(issues, EnvelopeIssues.InvalidStructure,
                     $"Invalid structure: section '{sectionEntry.Name}' occurs more than once.",
                     $"/sections/{sectionEntry.Name}");
+        }
+
+        if (DocumentStateId.Compute(root) != stateId)
+        {
+            issues.Add(new Issue(EnvelopeIssues.StateIdMismatch,
+                "The content does not match the state ID of the document.", "/stateId"));
         }
 
         return new Document(stateId, sections);

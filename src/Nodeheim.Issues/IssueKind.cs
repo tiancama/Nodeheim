@@ -14,7 +14,7 @@ public enum IssueKind
     Rejection,
 
     /// <summary>
-    /// The data deviates in a way that does not prevent loading; the affected part is not processed.
+    /// The data deviates in a way that does not prevent loading.
     /// </summary>
     Discrepancy,
 }

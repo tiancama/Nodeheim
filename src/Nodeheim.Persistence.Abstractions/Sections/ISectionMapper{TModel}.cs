@@ -52,7 +52,8 @@ public interface ISectionMapper<TModel>
     /// <see cref="TreeElement.Branches"/> are allowed.
     /// </returns>
     /// <remarks>
-    /// Called once per save. The engine places the children in the branch that <see cref="Read"/> receives as
+    /// Called by <c>Save</c> and <c>ComputeStateId</c>. The same state of the model must give the same children, or
+    /// the document always counts as changed. The engine places the children in the branch that <see cref="Read"/> receives as
     /// <see cref="Section.Content"/>, and writes <see cref="ContentVersion"/> beside them if it is not
     /// <see langword="null"/>. The order of children with the same name is not kept; an owner that needs an order
     /// writes it as data, for example a counter per item. 4 + <see cref="TreeElement.Levels"/>

@@ -7,6 +7,7 @@
 - First delivery as NuGet packages.
 - Unknown and rejected sections are kept and written back on save.
 - Issue code `document:invalidContentVersion` for a content version that occurs more than once, is a branch, or is malformed.
+- `IDocumentRepository.ComputeStateId` returns the state id that `Save` would write, to detect unsaved changes. Breaking: implementations must add the method.
 
 ### Changed
 

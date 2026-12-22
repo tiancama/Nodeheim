@@ -43,7 +43,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | `section mapper` | port of an `owner` that turns one `section` into a model and back; type `ISectionMapper<TModel>` |
 | `engine` | `owner` of the engine itself (`engine.graph`); all other `owner`s belong to applications or mods |
 | `format version` / `content version` | `nodeheimFormat`: `envelope` and `document tree` / only the `content` of a `section` |
-| `state id` | identifies the saved content: derived from the `document tree`, so it changes only when the content changes and is the same in every `document format` |
+| `state id` | identifies the content of a `document`: derived from the `document tree`, so it changes only when the `document tree` changes and is the same in every `document format` |
 
 ## Document formats and storage
 

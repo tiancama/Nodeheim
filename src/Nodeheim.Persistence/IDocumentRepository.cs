@@ -148,4 +148,24 @@ public interface IDocumentRepository
     /// </remarks>
     Task SaveAsync(string location, NodeheimDocument document, IDocumentFormat format,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Computes the state ID that <see cref="Save(string, NodeheimDocument, IDocumentFormat)"/> would write for the
+    /// current state of the document, without saving.
+    /// </summary>
+    /// <param name="document">The document.</param>
+    /// <returns>The state ID.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="document"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="document"/> holds a model of a section key that has no section mapper in this repository.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// A section mapper returns <see langword="null"/>, a sequence that contains <see langword="null"/>, or a tree
+    /// element with too many levels.
+    /// </exception>
+    /// <remarks>
+    /// <paramref name="document"/> and its models must not be changed during the call. Within one run of the
+    /// application, the result differs only if the content of the document differs. Parts left out on <see cref="Load(string, IIssueCollector)"/> with a discrepancy are missing in it.
+    /// </remarks>
+    string ComputeStateId(NodeheimDocument document);
 }

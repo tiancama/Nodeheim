@@ -135,25 +135,22 @@ internal static class DocumentMapper
         if (sections.Count == 0)
             throw new ArgumentException("At least one section is required.", nameof(sections));
 
-        HashSet<string> sectionNames = new(StringComparer.Ordinal);
-        foreach (TreeElement? section in sections)
-        {
-            if (section is null)
-                throw new ArgumentException("A section is null.", nameof(sections));
-
-            if (!sectionNames.Add(section.Name))
-                throw new ArgumentException(
-                    $"The section name '{section.Name}' occurs more than once.", nameof(sections));
-        }
-
-        TreeElement format = TreeElement.Leaf(FormatName, SupportedFormat);
-        TreeElement sectionsEntry = TreeElement.Branch(SectionsName, sections.ToArray());
-
-        string stateId = DocumentStateId.Compute(TreeElement.Branch(IDocumentParser.RootName, format, sectionsEntry));
+        TreeElement withoutStateId = BuildTreeWithoutStateId(sections);
+        string stateId = DocumentStateId.Compute(withoutStateId);
         TreeElement root = CanonicalOrder.OrderDocument(TreeElement.Branch(IDocumentParser.RootName,
-            format, TreeElement.Leaf(StateIdName, stateId), sectionsEntry));
+            [.. withoutStateId.Children, TreeElement.Leaf(StateIdName, stateId)]));
 
         WriteTree(new ValidatingDocumentWriter(writer), root);
+    }
+
+    /// <summary>
+    /// Computes the state ID that <see cref="Write"/> writes for the given sections, also for no section.
+    /// </summary>
+    internal static string ComputeStateId(IReadOnlyList<TreeElement> sections)
+    {
+        ArgumentNullException.ThrowIfNull(sections);
+
+        return DocumentStateId.Compute(BuildTreeWithoutStateId(sections));
     }
 
     /// <summary>
@@ -236,6 +233,27 @@ internal static class DocumentMapper
     {
         writer.Name(root.Name);
         WriteValue(writer, root);
+    }
+
+    /// <summary>
+    /// Builds the root element of a document without <c>stateId</c>, after checking the sections.
+    /// </summary>
+    private static TreeElement BuildTreeWithoutStateId(IReadOnlyList<TreeElement> sections)
+    {
+        HashSet<string> sectionNames = new(StringComparer.Ordinal);
+        foreach (TreeElement? section in sections)
+        {
+            if (section is null)
+                throw new ArgumentException("A section is null.", nameof(sections));
+
+            if (!sectionNames.Add(section.Name))
+                throw new ArgumentException(
+                    $"The section name '{section.Name}' occurs more than once.", nameof(sections));
+        }
+
+        return TreeElement.Branch(IDocumentParser.RootName,
+            TreeElement.Leaf(FormatName, SupportedFormat),
+            TreeElement.Branch(SectionsName, sections.ToArray()));
     }
 
     private static void WriteValue(IDocumentWriter writer, TreeElement element)

@@ -82,6 +82,16 @@ internal sealed class DocumentRepository : IDocumentRepository
         return SaveCoreAsync(location, document, format, cancellationToken);
     }
 
+    /// <inheritdoc />
+    public string ComputeStateId(NodeheimDocument document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        ValidateModels(document);
+
+        return DocumentMapper.ComputeStateId(BuildSections(document, CancellationToken.None));
+    }
+
     private async Task<NodeheimDocument?> LoadCoreAsync(string location, IIssueCollector issues,
         CancellationToken cancellationToken)
     {
@@ -174,6 +184,11 @@ internal sealed class DocumentRepository : IDocumentRepository
         if (document.Models.Count == 0 && document.KeptSections.Count == 0)
             throw new ArgumentException("The document holds neither a model nor a kept section.", nameof(document));
 
+        ValidateModels(document);
+    }
+
+    private void ValidateModels(NodeheimDocument document)
+    {
         foreach (SectionKey sectionKey in document.Models.Keys)
         {
             if (!_mappersBySectionKey.ContainsKey(sectionKey))
@@ -188,6 +203,18 @@ internal sealed class DocumentRepository : IDocumentRepository
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        List<TreeElement> sections = BuildSections(document, cancellationToken);
+
+        using MemoryStream buffer = new();
+        DocumentMapper.Write(format.CreateWriter(buffer), sections);
+        return buffer.ToArray();
+    }
+
+    /// <summary>
+    /// Builds the sections of a document: each model through its section mapper, then the kept sections unchanged.
+    /// </summary>
+    private List<TreeElement> BuildSections(NodeheimDocument document, CancellationToken cancellationToken)
+    {
         const int maxChildLevels = TreeElement.MaxLevels - DocumentMapper.ContentLevel;
 
         List<TreeElement> sections = [];
@@ -229,8 +256,6 @@ internal sealed class DocumentRepository : IDocumentRepository
             }
         }
 
-        using MemoryStream buffer = new();
-        DocumentMapper.Write(format.CreateWriter(buffer), sections);
-        return buffer.ToArray();
+        return sections;
     }
 }

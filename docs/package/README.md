@@ -99,6 +99,16 @@ static NodeheimDocument? LoadDocument(IDocumentRepository repository, string pat
 }
 ```
 
+### Detect unsaved changes
+
+`ComputeStateId` returns the state id that `Save` would write for the current state of a document. Within one run of the application, the result changes only when the content of the document changes. Comparing it with a result kept from after `Load`, `Create` or `Save` therefore shows whether the document has unsaved changes; the application keeps that result and decides what to do about them.
+
+```csharp
+string savedStateId = repository.ComputeStateId(document);
+// ... the application changes models of the document ...
+bool hasUnsavedChanges = repository.ComputeStateId(document) != savedStateId;
+```
+
 ## Store your own data
 
 An application saves its own data in the same document as the `Graph`. These parts work together:
@@ -107,7 +117,7 @@ An application saves its own data in the same document as the `Graph`. These par
 - **Section:** as in *Save a document*. Its section name, such as `myApp.labels`, consists of the owner name, a dot, and a local name.
 - **Owner:** as in *Compose the repository*, here with the owner name `myApp` (see *Define the owner*). An owner can split its data into several small sections, such as `myApp.labels` and `myApp.notes`, or keep it in one section with one large model.
 - **Section key:** an object of C# type `SectionKey<TModel>` that identifies a section in code and specifies the C# type of its model, for example `MyAppOwner.Labels` for `myApp.labels` (explained in *Define the owner*).
-- **Section mapper:** implements `Write`, which converts the model into the content of its section on save, and `Read`, which creates the model from the content on load (explained in *Define the section mapper*).
+- **Section mapper:** implements `Write`, which converts the model into the content of its section on save and when `ComputeStateId` is called, and `Read`, which creates the model from the content on load (explained in *Define the section mapper*).
 - **Document tree:** the format-neutral structure of a document, which JSON and XML both map to. The content of every section is a branch of this tree.
 - **Tree element:** a part of the document tree. It has a name and either a value or children: a leaf has a value, a branch has children. Children with the same name under one parent form a repetition, which is how a list is written. The order of the children is not kept: Nodeheim writes them in an order of its own, so an owner that needs an order writes it as data, for example a counter per item. `TreeElement` creates the tree elements:
   - **`Leaf`:** a leaf with a value of C# type `string`. `Leaf` accepts only a `string`, so `Write` converts a value of another C# type, such as `Guid` or `double`, into a string first. `TreeConvert` provides this conversion for `Guid` and `double`; for other C# types, the application writes the conversion itself.
@@ -208,7 +218,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Write the section
 
-`Write` returns the children of the branch that forms the content, built from the tree elements described in *Store your own data*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label.
+`Write` returns the children of the branch that forms the content, built from the tree elements described in *Store your own data*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. `Write` must return the same children for the same state of the model; otherwise the document always counts as changed (see *Detect unsaved changes*).
 
 ```csharp
     public IEnumerable<TreeElement> Write(NodeLabels model)

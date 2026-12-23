@@ -15,4 +15,8 @@
     <NoWarn>$(NoWarn);NODEHEIM_ADAPTERS</NoWarn>
   </PropertyGroup>
 
+  <ItemGroup>
+    <None Include="..\..\docs\package\ISSUE-CODES.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
 </Project>

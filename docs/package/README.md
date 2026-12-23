@@ -82,7 +82,7 @@ repository.Save(path, document, repository.Formats.OfType<JsonFormat>().Single()
 
 ### Load a document
 
-`Load` reads a document and adds problems in the file content to the `IssueCollection` as issues. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`. The issue code `document:stateIdMismatch` means that the content does not match the state id in the file.
+`Load` reads a document and adds problems in the file content to the `IssueCollection` as issues. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`. The issue code `document:stateIdMismatch` means that the content does not match the state id in the file. The file `ISSUE-CODES.md` in the package `Nodeheim.Persistence` lists every issue code that Nodeheim reports while loading, with its effect and meaning.
 
 ```csharp
 using Nodeheim.Issues;

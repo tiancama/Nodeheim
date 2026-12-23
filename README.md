@@ -1,17 +1,15 @@
 # Nodeheim
 
-A pure, platform-agnostic graph engine. A network of **nodes** that **agents** traverse, wrapped by interchangeable frontends and persistence adapters.
+**Nodeheim: a home for nodes.**
+
+Nodeheim is growing into a versatile engine for the logic behind applications. The goal is a construction kit: start with an abstract system of connected nodes, then give it meaning with components and logic, built-in or your own.
+
+Today, it is a .NET library that saves and loads graphs of nodes together with your application's data.
 
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-
-## Overview
-
-Nodeheim is an **engine**, not an application. Its heart is a clean domain core: a graph of nodes, where each node holds references to its neighbors, traversed by agents that move across it. The project follows hexagonal architecture / ports & adapters.
-
-Because the core is domain-agnostic, a logistics simulation, a game world, or a story-driven engine are all just applications built on the same foundation. Applications, such as an editor, live in their own repositories.
 
 ## Architecture
 

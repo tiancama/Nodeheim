@@ -15,6 +15,7 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 **Value kinds**
 
 - Number: written with the invariant culture in the shortest form that reads back as the same number; negative zero is written as `0`. When read, every `value` that .NET `double.TryParse` accepts with `NumberStyles.Float` and the invariant culture is valid.
+- Integer: written with the invariant culture as digits, with a leading `-` if negative. When read, every `value` that .NET `long.TryParse` accepts with `NumberStyles.Integer` and the invariant culture is valid.
 - GUID: written in format D in lowercase. When read: format D, N, B, P or X; upper or lower case; whitespace at the edges ignored. Compared as a GUID.
 
 **Document**

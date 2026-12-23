@@ -16,6 +16,13 @@ public static class TreeConvert
         number == 0 ? "0" : number.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
+    /// Converts an integer to a value.
+    /// </summary>
+    /// <param name="int64">The integer.</param>
+    /// <returns>The integer as digits, with a leading <c>-</c> if it is negative.</returns>
+    public static string ToValue(long int64) => int64.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
     /// Converts a GUID to a value.
     /// </summary>
     /// <param name="guid">The GUID.</param>
@@ -37,6 +44,22 @@ public static class TreeConvert
     /// </returns>
     public static bool TryToNumber(string? value, out double number) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out number);
+
+    /// <summary>
+    /// Tries to convert a value to an integer.
+    /// </summary>
+    /// <param name="value">The value to convert; can be <see langword="null"/>.</param>
+    /// <param name="int64">
+    /// When this method returns, contains the integer if the conversion succeeded, or zero if it failed.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> if
+    /// <see cref="long.TryParse(string, NumberStyles, IFormatProvider, out long)"/> with
+    /// <see cref="NumberStyles.Integer"/> and <see cref="CultureInfo.InvariantCulture"/> accepts
+    /// <paramref name="value"/>; otherwise, <see langword="false"/>.
+    /// </returns>
+    public static bool TryToInt64(string? value, out long int64) =>
+        long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int64);
 
     /// <summary>
     /// Tries to convert a value to a GUID.

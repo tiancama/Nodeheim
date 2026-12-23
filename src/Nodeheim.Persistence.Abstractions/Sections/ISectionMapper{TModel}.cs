@@ -52,10 +52,10 @@ public interface ISectionMapper<TModel>
     /// <see cref="TreeElement.Branches"/> are allowed.
     /// </returns>
     /// <remarks>
-    /// Called by <c>Save</c> and <c>ComputeStateId</c>. The same state of the model must give the same children, or
-    /// the document always counts as changed. The engine places the children in the branch that <see cref="Read"/> receives as
+    /// Called by <c>Save</c> and <c>ComputeStateId</c>. The same document tree gives the same state id; a changed
+    /// name or value gives a different one. The engine places the children in the branch that <see cref="Read"/> receives as
     /// <see cref="Section.Content"/>, and writes <see cref="ContentVersion"/> beside them if it is not
-    /// <see langword="null"/>. The order of children with the same name is not kept; an owner that needs an order
+    /// <see langword="null"/>. The order of the children is not guaranteed. An owner that needs an order
     /// writes it as data, for example a counter per item. 4 + <see cref="TreeElement.Levels"/>
     /// of each returned tree element must not exceed <see cref="TreeElement.MaxLevels"/>.
     /// </remarks>

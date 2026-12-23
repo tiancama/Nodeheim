@@ -221,7 +221,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Write the section
 
-`Write` returns the children of the branch that forms the content, built from the tree elements described in *Store your own data*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. `Write` must return the same children for the same state of the model; otherwise the document always counts as changed (see *Detect unsaved changes*).
+`Write` returns the children of the branch that forms the content, built from the tree elements described in *Store your own data*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*).
 
 ```csharp
     public IEnumerable<TreeElement> Write(NodeLabels model)

@@ -38,10 +38,13 @@ public sealed class SectionIssues
     /// <exception cref="ArgumentNullException">
     /// <paramref name="definition"/> or <paramref name="message"/> is <see langword="null"/>.
     /// </exception>
+    /// <exception cref="InvalidOperationException">A rejection was already added.</exception>
     public void Add(IssueDefinition definition, string message)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(message);
+        if (_hasRejection)
+            throw AfterRejection();
 
         Report(definition, message, SectionPath());
     }
@@ -57,7 +60,7 @@ public sealed class SectionIssues
     /// <see langword="null"/>.
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// <paramref name="element"/> is not part of the content of the section.
+    /// <paramref name="element"/> is not part of the content of the section, or a rejection was already added.
     /// </exception>
     /// <remarks>
     /// Which location <see cref="Issue.Path"/> names for a tree element that occurs more than once in the content is
@@ -68,6 +71,8 @@ public sealed class SectionIssues
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(element);
+        if (_hasRejection)
+            throw AfterRejection();
 
         _index ??= BuildIndex(_content);
 
@@ -136,6 +141,9 @@ public sealed class SectionIssues
             AddChildren(index, child);
         }
     }
+
+    private InvalidOperationException AfterRejection() =>
+        new($"A rejection was already added for section '{_sectionKey.Name}'.");
 
     private InvalidOperationException NotInContent() =>
         new($"The element is not part of the content of section '{_sectionKey.Name}'.");

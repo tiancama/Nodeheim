@@ -28,7 +28,7 @@ Terms → `UBIQUITOUS-LANGUAGE.md`.
 - `content`: exactly once, `leaf` or `branch`. An empty `content` counts as present: a `leaf` without text, where text is a `value` that is not empty and not only whitespace (space, tab, LF, CR). Missing, more than once, or a `leaf` with text → `section rejection`; the rest of the document is loaded.
 - `contentVersion`: optional; at most once, as a `leaf`; two parts, each of one or more digits `0–9`, separated by `.`. Each part is a whole number; leading zeros are allowed and change nothing: `015.2` equals `15.2`, `0.015` equals `0.15`. Not a decimal number: `0.15` and `0.150` differ. Missing → no issue. More than once, a `branch` or another form → `discrepancy`; it is not passed to the `owner`. The `owner` decides which versions it accepts.
 - Any other `child` of a `section` → `discrepancy`; it is not passed to the `owner`.
-- A violation of the rules for the `root element`, `nodeheimFormat`, `stateId` or `sections`, another `child` of the `root element`, or a repeated `section name` → `rejection`. Each comes before any `discrepancy`.
+- A violation of the rules for the `root element`, `nodeheimFormat`, `stateId` or `sections`, another `child` of the `root element`, or a repeated `section name` → `rejection`. No further issue follows.
 - Known `section name`: `engine.graph`. An unknown `section` is not passed to an `owner` → `discrepancy`.
 - A `section` with a `section rejection` for its `content` reports only that `rejection`; an unknown `section` reports only its `discrepancy`.
 - A `section` that gives no model (unknown, or with a `section rejection` from the envelope or its `owner`) is kept and written back on save with unchanged content, in canonical form; a model of the same `section name` replaces it.

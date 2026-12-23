@@ -31,6 +31,11 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         _issues = issues;
     }
 
+    /// <summary>
+    /// Gets a value that indicates whether the builder has reported a rejection.
+    /// </summary>
+    public bool HasRejection => _hasFailed;
+
     /// <inheritdoc />
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">

@@ -63,6 +63,8 @@ internal sealed class JsonDocumentParser : IDocumentParser
                 "Unmappable array: an array is only permitted as the value of a property.");
 
         entryBuilder.BeginEntry(name);
+        if (entryBuilder.HasRejection)
+            return false;
 
         switch (reader.TokenType)
         {
@@ -105,6 +107,10 @@ internal sealed class JsonDocumentParser : IDocumentParser
                 throw new UnreachableException($"Unexpected token '{reader.TokenType}' at the position of a value.");
         }
 
+        // Catches a rejection from Text before the reader reads on.
+        if (entryBuilder.HasRejection)
+            return false;
+
         entryBuilder.EndEntry();
         return true;
     }
@@ -116,6 +122,8 @@ internal sealed class JsonDocumentParser : IDocumentParser
             return ReadValue(ref reader, name, entryBuilder, issues);
 
         entryBuilder.BeginRepeated(name);
+        if (entryBuilder.HasRejection)
+            return false;
 
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {

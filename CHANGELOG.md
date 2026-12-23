@@ -9,6 +9,7 @@
 - Issue code `document:invalidContentVersion` for a content version that occurs more than once, is a branch, or is malformed.
 - Issue code `document:stateIdMismatch` for content that does not match the state id in the file; the document is still loaded in full.
 - `IDocumentRepository.ComputeStateId` returns the state id that `Save` would write, to detect unsaved changes. Breaking: implementations must add the method.
+- `DocumentEntryBuilder.HasRejection`.
 
 ### Changed
 
@@ -19,3 +20,4 @@
 - State ids of existing files change once, on their next save.
 - The order of same-named children is not kept; an owner that needs an order writes it as data.
 - `ISectionMapper<TModel>.ContentVersion` is optional (`ContentVersion?`); with `null`, no content version is written. Breaking: implementations must change the property type.
+- After a document rejection, nothing further is reported.

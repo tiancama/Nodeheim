@@ -82,6 +82,9 @@ internal sealed class XmlDocumentParser : IDocumentParser
                         hasPendingContent = false;
                         hasChildren = false;
                         entryBuilder.BeginEntry(reader.LocalName);
+                        if (entryBuilder.HasRejection)
+                            return null;
+
                         if (reader.IsEmptyElement)
                         {
                             entryBuilder.EndEntry();
@@ -93,6 +96,8 @@ internal sealed class XmlDocumentParser : IDocumentParser
                         if (!hasChildren)
                         {
                             entryBuilder.Text(pendingText.ToString());
+                            if (entryBuilder.HasRejection)
+                                return null;
                         }
 
                         entryBuilder.EndEntry();

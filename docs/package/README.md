@@ -6,11 +6,13 @@ Nodeheim is a .NET 10 library for a graph of connected nodes. It saves and loads
 
 Nodeheim requires .NET 10. An application adds these packages:
 
-- `Nodeheim.Persistence` creates, loads, and saves documents. A document is the stored unit that contains the graph and the application's data.
-- `Nodeheim.Persistence.Json` or `Nodeheim.Persistence.Xml` provides the document format, which maps a document to JSON or XML bytes. Both packages can be added.
-- `Nodeheim.Persistence.Files` provides the storage, which reads and writes the bytes of each document as a file.
+| Package | Purpose |
+|---|---|
+| `Nodeheim.Persistence` | Creates, loads, and saves documents. A document is the stored unit that contains the graph and the application's data. |
+| `Nodeheim.Persistence.Json` or `Nodeheim.Persistence.Xml` | Provides the document format, which maps a document to JSON or XML bytes. Both packages can be added. |
+| `Nodeheim.Persistence.Files` | Provides the storage, which reads and writes the bytes of each document as a file. |
 
-`Nodeheim.Domain`, `Nodeheim.Issues`, and `Nodeheim.Persistence.Abstractions` follow as dependencies.
+`Nodeheim.Domain`, `Nodeheim.Issues`, and `Nodeheim.Persistence.Abstractions` follow as dependencies. For the graph without saving and loading, `Nodeheim.Domain` alone is enough.
 
 ## Work with the graph
 
@@ -122,13 +124,9 @@ An application saves its own data in the same document as the `Graph`. These par
 - **Section key:** an object of C# type `SectionKey<TModel>` that identifies a section in code and specifies the C# type of its model, for example `MyAppOwner.Labels` for `myApp.labels` (explained in *Define the owner*).
 - **Section mapper:** implements `Write`, which converts the model into the content of its section on save and when `ComputeStateId` is called, and `Read`, which creates the model from the content on load (explained in *Define the section mapper*).
 - **Document tree:** the format-neutral structure of a document, which JSON and XML both map to. The content of every section is a branch of this tree.
-- **Tree element:** a part of the document tree. It has a name and either a value or children: a leaf has a value, a branch has children. Children with the same name under one parent form a repetition, which is how a list is written. The order of the children is not kept: Nodeheim writes them in an order of its own, so an owner that needs an order writes it as data, for example a counter per item. `TreeElement` creates the tree elements:
-  - **`Leaf`:** a leaf with a value of C# type `string`. `Leaf` accepts only a `string`, so `Write` converts a value of another C# type, such as `Guid` or `double`, into a string first. `TreeConvert` provides this conversion for `Guid`, `double`, and `long`; for other C# types, the application writes the conversion itself.
-  - **`Leaves`:** several leaves with the same name, one per value of an `IEnumerable<string>`.
-  - **`Branch`:** a branch with children, for example the properties of one object.
-  - **`Branches`:** several branches with the same name, one per item of an `IEnumerable<T>`.
+- **Tree element:** a part of the document tree. It has a name and either a value or children: a leaf has a value, a branch has children. Children with the same name under one parent form a repetition, which is how a list is written. `TreeElement` creates the tree elements.
 
-The following sections build these parts for a label per `Node`, in the order in which they appear in the code.
+The following sections build these parts for a label per `Node`; *Build and read section content* explains the tree elements with examples of its own.
 
 ### Save own data
 
@@ -197,9 +195,74 @@ IDocumentRepository appRepository = new DocumentRepositoryBuilder()
     .Build();
 ```
 
+### Build and read section content
+
+`Write` builds the content of a section from tree elements, and `Read` reads each of them back with the matching method:
+
+| Write | Read | For |
+|---|---|---|
+| `Leaf` | `GetValue` | one value |
+| `Leaves` | `GetValues` | a list of values, as leaves with the same name |
+| `Branch` | `GetElement` | one object, as a branch whose children are its properties |
+| `Branches` | `GetElements` | a list of objects, as branches with the same name |
+
+A read method returns `null` if the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. An empty repetition equals a missing name: in both cases, `GetValues` and `GetElements` return an empty list, not `null`.
+
+`Leaf` accepts only a `string`, so `Write` converts a value of another C# type into a string first. `TreeConvert` provides this conversion for `Guid`, `double`, and `long`; a conversion that the application writes itself uses `CultureInfo.InvariantCulture`.
+
+A list of values, here the `Id`s of marked `Node`s, is written with `Leaves` and read with `GetValues`. The comments mark where the application decides how to handle content that does not match.
+
+```csharp
+// Write:
+TreeElement.Leaves("node", markedNodeIds, id => TreeConvert.ToValue(id))
+
+// Read:
+IReadOnlyList<string>? values = parent.GetValues("node");
+if (values is null)
+{
+    // A node is a branch instead of a leaf: the application decides.
+}
+
+foreach (string value in values ?? [])
+{
+    if (TreeConvert.TryToGuid(value, out Guid id))
+    {
+        markedNodeIds.Add(id);
+    }
+    else
+    {
+        // Not a GUID: the application decides whether to skip, report, or reject.
+    }
+}
+```
+
+A nested branch groups values that belong together under one name, here the width and height of a size. `GetElement` reads the branch, and `GetValue` reads each of its leaves.
+
+```csharp
+// Write:
+TreeElement.Branch("size",
+    TreeElement.Leaf("width", TreeConvert.ToValue(width)),
+    TreeElement.Leaf("height", TreeConvert.ToValue(height)))
+
+// Read:
+TreeElement? size = parent.GetElement("size");
+if (size is not null
+    && TreeConvert.TryToNumber(size.GetValue("width"), out double width)
+    && TreeConvert.TryToNumber(size.GetValue("height"), out double height))
+{
+    // Use width and height.
+}
+else
+{
+    // Missing or unreadable: the application decides whether to skip, report, or reject.
+}
+```
+
+To reject the section in either snippet, `Read` adds a rejection to its `SectionIssues` and returns `null` at once, because `Add` throws an `InvalidOperationException` after a rejection.
+
 ### Define the section mapper
 
-`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. A section mapper that returns `null` saves no version; `Read` then receives `null` as `section.ContentVersion`. The owner defines its own issue codes as `IssueDefinition`s; by convention, an issue code starts with the section name, such as `myApp.labels:invalid`.
+`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. A section mapper that returns `null` saves no version; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s; by convention, an issue code starts with the section name, such as `myApp.labels:invalidItem`.
 
 ```csharp
 using Nodeheim.Issues;
@@ -207,7 +270,11 @@ using Nodeheim.Persistence;
 
 internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 {
-    private static readonly IssueDefinition Invalid = new("myApp.labels:invalid", IssueKind.Rejection);
+    private static readonly IssueDefinition UnsupportedContentVersion =
+        new("myApp.labels:unsupportedContentVersion", IssueKind.Rejection);
+
+    private static readonly IssueDefinition InvalidItem =
+        new("myApp.labels:invalidItem", IssueKind.Discrepancy);
 
     public SectionKey<NodeLabels> SectionKey => MyAppOwner.Labels;
 
@@ -221,7 +288,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Write the section
 
-`Write` returns the children of the branch that forms the content, built from the tree elements described in *Store your own data*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*).
+`Write` returns the children of the branch that forms the content, built from the tree elements described in *Build and read section content*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*).
 
 ```csharp
     public IEnumerable<TreeElement> Write(NodeLabels model)
@@ -236,41 +303,34 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Read the section: check the content
 
-`Read` knows what `Write` wrote and expects exactly that. At each place, it uses the method that matches the tree elements that `Write` put there: `GetValue` for one leaf, `GetValues` for several leaves with the same name, `GetElement` for one branch, and `GetElements` for several branches with the same name. A result of `null` means that the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. If there is no tree element of that name, `GetValues` and `GetElements` return an empty list, not `null`. Here, `Read` first checks the content version, then expects the branches `label` and reads them with `GetElements`. `section.Content` is never `null`: a section without exactly one usable content is rejected before `Read` is called. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so the document that `Load` returns has no model for this section (see *Load a document*). After a rejection, `issues.Add` throws an `InvalidOperationException`.
+`Read` knows what `Write` wrote and expects exactly that, using the read method that matches each tree element (see *Build and read section content*). Here, `Read` first checks the content version and rejects content of any other version with `UnsupportedContentVersion`. `section.Content` is never `null`: a section without exactly one usable content is rejected before `Read` is called. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so the document that `Load` returns has no model for this section (see *Load a document*). After a rejection, `issues.Add` throws an `InvalidOperationException`.
 
 ```csharp
     public NodeLabels? Read(Section section, SectionIssues issues)
     {
         if (section.ContentVersion != ContentVersion)
         {
-            issues.Add(Invalid, "Unsupported content version.");
-            return null;
-        }
-
-        IReadOnlyList<TreeElement>? items = section.Content.GetElements("label");
-        if (items is null)
-        {
-            issues.Add(Invalid, "The content has text instead of children.");
+            issues.Add(UnsupportedContentVersion, "Unsupported content version.");
             return null;
         }
 ```
 
 ### Read the section: read the items
 
-`Write` gave each `label` exactly one leaf `node` and one leaf `text`, so `Read` expects these two leaves and reads them with `GetValue`, which returns `null` if there is not exactly one such leaf. `TreeConvert.TryToGuid` converts the `node` value back to a `Guid`. Passing `item` to `issues.Add` records where in the document the problem lies.
+`Read` then reads the branches `label` with `GetElements`; as the comment says, the result is never `null` here, and `?? []` only satisfies the compiler. `Write` gave each `label` exactly one leaf `node` and one leaf `text`, so `Read` reads them with `GetValue` (see *Build and read section content*). `TreeConvert.TryToGuid` converts the `node` value back to a `Guid`, and `TryAdd` refuses a second label for the same `Node`. `Read` reports a faulty or duplicate label as the discrepancy `InvalidItem`, skips it, and reads the other labels. Passing `item` to `issues.Add` records where in the document the problem lies. Reporting and skipping a faulty or duplicate label is the choice of this example; the application decides.
 
 ```csharp
         NodeLabels labels = new();
-        foreach (TreeElement item in items)
+
+        // Never null here: the engine rejects a section whose content is a leaf with more than whitespace.
+        foreach (TreeElement item in section.Content.GetElements("label") ?? [])
         {
             string? text = item.GetValue("text");
-            if (!TreeConvert.TryToGuid(item.GetValue("node"), out Guid nodeId) || text is null)
+            if (!TreeConvert.TryToGuid(item.GetValue("node"), out Guid nodeId) || text is null
+                || !labels.ByNodeId.TryAdd(nodeId, text))
             {
-                issues.Add(Invalid, "A label needs one node and one text.", item);
-                return null;
+                issues.Add(InvalidItem, "A label needs one node and one text, and each node only one label.", item);
             }
-
-            labels.ByNodeId[nodeId] = text;
         }
 
         return labels;
@@ -332,4 +392,5 @@ static async Task CopyDocumentAsync(IDocumentRepository repository, JsonFormat j
 - **A second `new JsonFormat()` is rejected.** `Save` throws an `ArgumentException` for a document format object that the repository was not composed with, even if it is of the same C# type. Use the same object, or look it up in `Formats` (see *Save a document*).
 - **`Get` throws for a missing section.** If the file contains no section of a section key, the document contains no model of it, and `Get` throws an `InvalidOperationException`. For files that may lack the section, use `TryGet`, which returns `false` instead.
 - **A kept section may not fit the rest after edits.** `Load` keeps a section that it cannot turn into a model, because it is unknown or rejected, and `Save` writes it back unchanged. If the application changes other models in the meantime, for example deletes `Node`s, the kept section may still refer to them. Its owner decides on the next load how to proceed.
+- **A skipped item is lost on the next `Save`.** An item that `Read` skips is not part of the model, so it is missing from the file after the next `Save`.
 - **A failed write can corrupt the previous file.** `FileStorage` does not guarantee that a failed write leaves the previous document intact. Save to a new file and replace the previous file only after `Save` succeeds, for example with `File.Move(newPath, path, overwrite: true)`.

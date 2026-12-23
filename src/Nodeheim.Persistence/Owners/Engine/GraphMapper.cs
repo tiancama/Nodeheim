@@ -36,7 +36,7 @@ internal static class GraphMapper
             return Reject(issues, "Invalid structure: 'connections' is not a list of 'connection' values.",
                 connectionsEntry);
 
-        // No rejection follows from here on; issues are reported in the order of the file.
+        // No rejection follows from here on.
         ReportUnexpectedEntries(content, issues, NodesName, ConnectionsName);
 
         Graph graph = new();

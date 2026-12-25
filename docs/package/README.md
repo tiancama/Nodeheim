@@ -262,7 +262,7 @@ To reject the section in either snippet, `Read` adds a rejection to its `Section
 
 ### Define the section mapper
 
-`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. A section mapper that returns `null` saves no version; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s; by convention, an issue code starts with the section name, such as `myApp.labels:invalidItem`.
+`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. If `ContentVersion` is null, no version is saved; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s; by convention, an issue code starts with the section name, such as `myApp.labels:invalidItem`.
 
 ```csharp
 using Nodeheim.Issues;

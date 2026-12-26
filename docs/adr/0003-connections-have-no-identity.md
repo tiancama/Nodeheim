@@ -1,8 +1,8 @@
-# ADR-0003 — Connections have no identity
+# ADR-0003: Connections have no identity
 
 **Status:** accepted
 
-**Commit:** `397632b`
+**Date:** 2026-08-30
 
 A connection has no identity; it is only the way from one `Node` to the next. It consists of the mutual entry as `Neighbor` and is undirected: it can be traversed in either direction.
 

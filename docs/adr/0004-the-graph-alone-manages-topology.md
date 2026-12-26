@@ -1,8 +1,8 @@
-# ADR-0004 — The graph alone manages topology
+# ADR-0004: The graph alone manages topology
 
 **Status:** accepted
 
-**Commit:** `9c01139`
+**Date:** 2026-08-31
 
 Only the `Graph` registers and removes `Node`s and connects or disconnects them. This guarantees that a connection is always entered on both sides.
 

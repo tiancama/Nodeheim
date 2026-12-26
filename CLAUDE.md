@@ -43,5 +43,5 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 
 ## Git
 
-- Do not commit or push.
-- Propose commit messages: Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `chore`, `style`), 50/72 rule. One commit = one buildable unit. Breaking changes to the public API are marked with `!` (`refactor!:`).
+- Do not commit or push unless asked.
+- Commit messages: Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `build`, `chore`, `style`), 50/72 rule, body only if needed. One commit = one buildable unit. Breaking changes to the public API are marked with `!` (`refactor!:`).

@@ -22,14 +22,9 @@ public sealed class NodeheimDocument
         _registeredSectionKeys = registeredSectionKeys;
     }
 
-    /// <summary>
-    /// Gets the held models by their section key.
-    /// </summary>
     internal IReadOnlyDictionary<SectionKey, object> Models => _models;
 
-    /// <summary>
-    /// Gets the tree elements of the sections kept from loading, by section name.
-    /// </summary>
+    // The tree elements of the sections kept from loading, by section name.
     internal IReadOnlyDictionary<string, TreeElement> KeptSections => _keptSections;
 
     /// <summary>
@@ -111,9 +106,7 @@ public sealed class NodeheimDocument
         _keptSections.Remove(sectionKey.Name);
     }
 
-    /// <summary>
-    /// Keeps the tree element of a section that gave no model, so that saving writes it back.
-    /// </summary>
+    // Keeps the tree element of a section that gave no model, so that saving writes it back.
     internal void Keep(TreeElement section)
     {
         ArgumentNullException.ThrowIfNull(section);

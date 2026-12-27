@@ -2,36 +2,23 @@
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Provides the definitions of the issues that concern the sections of the owner <c>engine</c>.
-/// </summary>
+// The definitions of the issues that concern the sections of the owner engine.
 internal static class EngineIssues
 {
-    /// <summary>
-    /// Represents the rejection that the section <c>engine.graph</c> has an unsupported content version.
-    /// </summary>
+    // The rejection that the section engine.graph has an unsupported content version.
     internal static readonly IssueDefinition UnsupportedContentVersion =
         new(EngineOwner.Graph.Name, "unsupportedContentVersion", IssueKind.Rejection);
 
-    /// <summary>
-    /// Represents the rejection that the content of <c>engine.graph</c> does not have the expected structure.
-    /// </summary>
+    // The rejection that the content of engine.graph does not have the expected structure.
     internal static readonly IssueDefinition InvalidStructure =
         new(EngineOwner.Graph.Name, "invalidStructure", IssueKind.Rejection);
 
-    /// <summary>
-    /// Represents the discrepancy that an item in <c>engine.graph</c> is invalid or duplicate and is skipped.
-    /// </summary>
+    // The discrepancy that an item in engine.graph is invalid or duplicate and is skipped.
     internal static readonly IssueDefinition InvalidItem =
         new(EngineOwner.Graph.Name, "invalidItem", IssueKind.Discrepancy);
 
-    /// <summary>
-    /// Represents the discrepancy that the content of <c>engine.graph</c> contains a tree element that the format
-    /// does not expect.
-    /// </summary>
-    /// <remarks>
-    /// The tree element is left out; the rest of the section is still loaded.
-    /// </remarks>
+    // The discrepancy that the content of engine.graph contains a tree element that the format does not expect. The
+    // tree element is left out; the rest of the section is still loaded.
     internal static readonly IssueDefinition UnexpectedChild =
         new(EngineOwner.Graph.Name, "unexpectedChild", IssueKind.Discrepancy);
 }

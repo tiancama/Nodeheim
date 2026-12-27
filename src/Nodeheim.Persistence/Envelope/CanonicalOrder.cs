@@ -3,17 +3,14 @@ using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Provides the canonical order in which a document is written and its state ID is computed.
-/// </summary>
-/// <remarks>
-/// Format contract: The root element has the children <c>nodeheimFormat</c>, <c>stateId</c>, and <c>sections</c>
-/// in this order; a section has <c>contentVersion</c>, <c>content</c>, and then any further children. Every other
-/// list of children, including the sections, is sorted by one rule: by name; for the same name, a leaf before a
-/// branch; leaves by their text; branches by comparing their sorted children in turn, and a branch whose children
-/// are a prefix of the other's first. Names and texts are compared as UTF-8 bytes. A tree element without children
-/// counts as a leaf, even if it carries repetitions. Repetitions do not take part in the comparison and are kept.
-/// </remarks>
+// The canonical order in which a document is written and its state ID is computed.
+//
+// Format contract: The root element has the children nodeheimFormat, stateId, and sections in this order; a section
+// has contentVersion, content, and then any further children. Every other list of children, including the sections,
+// is sorted by one rule: by name; for the same name, a leaf before a branch; leaves by their text; branches by
+// comparing their sorted children in turn, and a branch whose children are a prefix of the other's first. Names and
+// texts are compared as UTF-8 bytes. A tree element without children counts as a leaf, even if it carries
+// repetitions. Repetitions do not take part in the comparison and are kept.
 internal static class CanonicalOrder
 {
     private static readonly string[] RootOrder =
@@ -23,9 +20,7 @@ internal static class CanonicalOrder
 
     private static readonly IComparer<TreeElement> ElementComparer = Comparer<TreeElement>.Create(Compare);
 
-    /// <summary>
-    /// Returns a copy of the root element of a document in canonical order, with its repetitions kept.
-    /// </summary>
+    // Returns a copy of the root element of a document in canonical order, with its repetitions kept.
     internal static TreeElement OrderDocument(TreeElement root)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -33,9 +28,7 @@ internal static class CanonicalOrder
         return Rebuild(root, OrderFixed(root.Children, RootOrder, OrderRootChild));
     }
 
-    /// <summary>
-    /// Compares two names by their UTF-8 bytes.
-    /// </summary>
+    // Compares two names by their UTF-8 bytes.
     internal static int CompareNames(string x, string y) => CompareUtf8(x, y);
 
     private static TreeElement OrderRootChild(TreeElement child) =>
@@ -49,9 +42,7 @@ internal static class CanonicalOrder
     private static TreeElement Order(TreeElement element) =>
         Rebuild(element, Sort(element.Children.Select(Order)));
 
-    /// <summary>
-    /// Puts the children with the fixed names first, in that order, and sorts all other children by the rule.
-    /// </summary>
+    // Puts the children with the fixed names first, in that order, and sorts all other children by the rule.
     private static List<TreeElement> OrderFixed(IReadOnlyList<TreeElement> children, string[] fixedNames,
         Func<TreeElement, TreeElement> orderFixedChild)
     {
@@ -65,9 +56,7 @@ internal static class CanonicalOrder
         return ordered;
     }
 
-    /// <summary>
-    /// Sorts tree elements by the rule; elements that compare as equal keep their order.
-    /// </summary>
+    // Sorts tree elements by the rule; elements that compare as equal keep their order.
     private static List<TreeElement> Sort(IEnumerable<TreeElement> elements) => elements.Order(ElementComparer).ToList();
 
     private static int Compare(TreeElement? x, TreeElement? y)
@@ -102,9 +91,7 @@ internal static class CanonicalOrder
     private static int CompareUtf8(string x, string y) =>
         Encoding.UTF8.GetBytes(x).AsSpan().SequenceCompareTo(Encoding.UTF8.GetBytes(y));
 
-    /// <summary>
-    /// Builds a tree element with the given children in their order and the repetitions of the original.
-    /// </summary>
+    // Builds a tree element with the given children in their order and the repetitions of the original.
     private static TreeElement Rebuild(TreeElement element, IReadOnlyList<TreeElement> children)
     {
         IReadOnlyList<string> repetitionNames = element.GetRepetitionNames();

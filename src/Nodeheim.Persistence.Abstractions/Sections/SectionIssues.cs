@@ -25,9 +25,6 @@ public sealed class SectionIssues
         _issues = issues;
     }
 
-    /// <summary>
-    /// Gets a value indicating whether an issue of kind <see cref="IssueKind.Rejection"/> was added.
-    /// </summary>
     internal bool HasRejection => _hasRejection;
 
     /// <summary>
@@ -100,12 +97,8 @@ public sealed class SectionIssues
         Report(definition, message, path.ToString());
     }
 
-    /// <summary>
-    /// Builds the index of the elements of the content, in the order of a depth-first search.
-    /// </summary>
-    /// <remarks>
-    /// An object that occurs more than once keeps the entry of its first occurrence in that order.
-    /// </remarks>
+    // Builds the index of the elements of the content, in the order of a depth-first search. An object that occurs
+    // more than once keeps the entry of its first occurrence in that order.
     private static Dictionary<TreeElement, IndexEntry> BuildIndex(TreeElement content)
     {
         Dictionary<TreeElement, IndexEntry> index = new(ReferenceEqualityComparer.Instance);
@@ -158,8 +151,6 @@ public sealed class SectionIssues
         _issues.Add(new Issue(definition, message, path));
     }
 
-    /// <summary>
-    /// An element's parent, <see langword="null"/> for the content, and its path segment below that parent.
-    /// </summary>
+    // An element's parent, null for the content, and its path segment below that parent.
     private readonly record struct IndexEntry(TreeElement? Parent, string? Segment);
 }

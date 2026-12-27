@@ -1,11 +1,7 @@
 ﻿namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents the registered form of an <see cref="ISectionMapper{TModel}"/>.
-/// </summary>
-/// <remarks>
-/// The descriptive properties are read once at registration, so that the checks of the registration remain valid.
-/// </remarks>
+// The registered form of an ISectionMapper<TModel>. The descriptive properties are read once at registration, so that
+// the checks of the registration remain valid.
 internal sealed class RegisteredSectionMapper<TModel> : IRegisteredSectionMapper
     where TModel : class
 {

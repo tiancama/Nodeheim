@@ -1,23 +1,15 @@
 ﻿namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents the registration of one owner, which collects the section mappers of its sections.
-/// </summary>
-/// <remarks>
-/// The collected section mappers are checked and taken over by <see cref="SectionMapperRegistry.Add"/>.
-/// </remarks>
+// The registration of one owner, which collects the section mappers of its sections. The collected section mappers are
+// checked and taken over by SectionMapperRegistry.Add.
 internal sealed class OwnerRegistration : IMapperRegistration
 {
     private readonly List<IRegisteredSectionMapper> _mappers = new();
     private bool _isClosed;
 
-    /// <summary>
-    /// Gets whether a <see langword="null"/> section mapper was passed to <see cref="Add"/>, even if the owner caught
-    /// the exception.
-    /// </summary>
+    // Whether a null section mapper was passed to Add, even if the owner caught the exception.
     internal bool ReceivedNullMapper { get; private set; }
 
-    /// <inheritdoc/>
     public void Add<TModel>(ISectionMapper<TModel> mapper)
         where TModel : class
     {
@@ -33,9 +25,7 @@ internal sealed class OwnerRegistration : IMapperRegistration
         _mappers.Add(new RegisteredSectionMapper<TModel>(mapper));
     }
 
-    /// <summary>
-    /// Closes the registration and returns the collected section mappers, in the order they were added.
-    /// </summary>
+    // Closes the registration and returns the collected section mappers, in the order they were added.
     internal IReadOnlyList<IRegisteredSectionMapper> Close()
     {
         _isClosed = true;

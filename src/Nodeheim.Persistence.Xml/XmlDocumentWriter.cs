@@ -4,23 +4,16 @@ using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents a writer for documents in XML.
-/// </summary>
-/// <remarks>
-/// <para>
-/// Format contract: Each value is written as an XML element named after its field, in the Nodeheim namespace as
-/// the default namespace without a prefix; each value of a repeated field becomes an XML element with the name of
-/// the field. Text is escaped, without CDATA, and a carriage return is written as <c>&amp;#xD;</c>. An empty
-/// text, a group without fields, and a group whose repeated fields have no values are written as
-/// <c>&lt;x /&gt;</c>. The output starts with an XML declaration and is UTF-8 without a byte order mark,
-/// indented by two spaces, with LF as line ending and a final LF.
-/// </para>
-/// <para>
-/// The writer detects the end of the document when the root group is closed. It then releases its
-/// <see cref="XmlWriter"/>, which flushes the output, and writes the final LF; it does not close the stream.
-/// </para>
-/// </remarks>
+// A writer for documents in XML.
+//
+// Format contract: Each value is written as an XML element named after its field, in the Nodeheim namespace as the
+// default namespace without a prefix; each value of a repeated field becomes an XML element with the name of the
+// field. Text is escaped, without CDATA, and a carriage return is written as &#xD;. An empty text, a group without
+// fields, and a group whose repeated fields have no values are written as <x />. The output starts with an XML
+// declaration and is UTF-8 without a byte order mark, indented by two spaces, with LF as line ending and a final LF.
+//
+// The writer detects the end of the document when the root group is closed. It then releases its XmlWriter, which
+// flushes the output, and writes the final LF; it does not close the stream.
 internal sealed class XmlDocumentWriter : IDocumentWriter
 {
     private static readonly XmlWriterSettings WriterSettings = new()
@@ -37,11 +30,7 @@ internal sealed class XmlDocumentWriter : IDocumentWriter
     private readonly XmlWriter _xml;
     private readonly DocumentWriterProtocol _protocol = new();
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="XmlDocumentWriter"/> class.
-    /// </summary>
-    /// <param name="stream">The stream that receives the document; it stays open.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    // The stream stays open.
     public XmlDocumentWriter(Stream stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
@@ -50,10 +39,8 @@ internal sealed class XmlDocumentWriter : IDocumentWriter
         _xml = XmlWriter.Create(stream, WriterSettings);
     }
 
-    /// <inheritdoc />
     public void Name(string name) => _protocol.Name(name);
 
-    /// <inheritdoc />
     public void Value(string value)
     {
         string name = _protocol.Value();
@@ -66,7 +53,6 @@ internal sealed class XmlDocumentWriter : IDocumentWriter
         _xml.WriteEndElement();
     }
 
-    /// <inheritdoc />
     public void BeginGroup()
     {
         bool isRoot = _protocol.OpenGroupCount == 0;
@@ -78,7 +64,6 @@ internal sealed class XmlDocumentWriter : IDocumentWriter
         _xml.WriteStartElement(name, XmlNamespaces.Nodeheim);
     }
 
-    /// <inheritdoc />
     public void EndGroup()
     {
         _protocol.EndGroup();
@@ -88,10 +73,8 @@ internal sealed class XmlDocumentWriter : IDocumentWriter
             Complete();
     }
 
-    /// <inheritdoc />
     public void BeginRepeated() => _protocol.BeginRepeated();
 
-    /// <inheritdoc />
     public void EndRepeated() => _protocol.EndRepeated();
 
     private void Complete()

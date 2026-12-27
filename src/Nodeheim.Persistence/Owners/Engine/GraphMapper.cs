@@ -9,15 +9,8 @@ internal static class GraphMapper
     private const string ConnectionName = "connection";
     private const string IdName = "id";
 
-    /// <summary>
-    /// Reads a graph from the content of a section.
-    /// </summary>
-    /// <param name="content">The content to read.</param>
-    /// <param name="issues">The collector that receives the issues found while reading.</param>
-    /// <returns>
-    /// The graph, or <see langword="null"/> if the content is rejected; the rejection is added to
-    /// <paramref name="issues"/>.
-    /// </returns>
+    // Reads a graph from the content of a section; null if the content is rejected, with the rejection added to
+    // issues.
     internal static Graph? Read(TreeElement content, SectionIssues issues)
     {
         TreeElement? nodesEntry = content.GetElement(NodesName);
@@ -144,15 +137,10 @@ internal static class GraphMapper
         return graph;
     }
 
-    /// <summary>
-    /// Writes the children of the content of the <c>engine.graph</c> section.
-    /// </summary>
-    /// <param name="graph">The graph to write.</param>
-    /// <returns>The children of the content: <c>nodes</c> and <c>connections</c>.</returns>
-    /// <remarks>
-    /// Format contract: Each connection is written once. The order of IDs and connections is left to the canonical
-    /// order of the document.
-    /// </remarks>
+    // Writes the children of the content of the engine.graph section: nodes and connections.
+    //
+    // Format contract: Each connection is written once. The order of IDs and connections is left to the canonical
+    // order of the document.
     internal static IEnumerable<TreeElement> Write(Graph graph)
     {
         List<Guid> ids = [];

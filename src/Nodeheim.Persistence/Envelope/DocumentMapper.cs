@@ -3,9 +3,7 @@ using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Provides the mapping between the root element of a document and its sections.
-/// </summary>
+// The mapping between the root element of a document and its sections.
 internal static class DocumentMapper
 {
     internal const string StateIdName = "stateId";
@@ -14,46 +12,25 @@ internal static class DocumentMapper
     internal const string ContentVersionName = "contentVersion";
     internal const string ContentName = "content";
 
-    /// <summary>
-    /// The level on which the content of a section lies: below the root element, <c>sections</c>, and the section.
-    /// </summary>
+    // The level on which the content of a section lies: below the root element, sections, and the section.
     internal const int ContentLevel = 4;
 
     private const string SupportedFormat = "0.2";
 
-    /// <summary>
-    /// Reads the sections of a document from the root element of the input.
-    /// </summary>
-    /// <param name="root">The root element of the input.</param>
-    /// <param name="issues">
-    /// The collector that receives the rejection if <paramref name="root"/> is not a valid document, or the
-    /// discrepancy if the content does not match the state ID.
-    /// </param>
-    /// <returns>
-    /// The tree element of each section by section name, compared ordinally, or <see langword="null"/> if
-    /// <paramref name="root"/> is not a valid document.
-    /// </returns>
-    /// <exception cref="ArgumentNullException">
-    /// <paramref name="root"/> or <paramref name="issues"/> is <see langword="null"/>.
-    /// </exception>
-    /// <remarks>
-    /// <para>
-    /// Reading stops at the first document rejection, so <see langword="null"/> comes with exactly one rejection and
-    /// no other issue in <paramref name="issues"/>: <see cref="FormatIssues.NotNodeheimDocument"/>,
-    /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>.
-    /// Returned sections come with at most one issue, <see cref="EnvelopeIssues.StateIdMismatch"/>, if the state ID
-    /// computed after all structure checks differs from <c>stateId</c>. The inside of the sections is not checked; that is up to
-    /// <see cref="ReadSection"/>.
-    /// </para>
-    /// <para>
-    /// Format contract: The root element is named <c>nodeheim</c> and has exactly one child each named
-    /// <c>nodeheimFormat</c>, <c>stateId</c>, and <c>sections</c>, and no other children. The text of
-    /// <c>nodeheimFormat</c> is <c>0.2</c>; it is checked right after the name of the root element, because another
-    /// format version may structure the document differently. <c>stateId</c> is a leaf with any text.
-    /// <c>sections</c> has at least one child; the name of each child is its section name, and each section name
-    /// occurs only once, checked before any section is read.
-    /// </para>
-    /// </remarks>
+    // Reads the sections of a document from the root element of the input: the tree element of each section by
+    // section name, compared ordinally, or null if root is not a valid document.
+    //
+    // Reading stops at the first document rejection, so null comes with exactly one rejection and no other issue in
+    // issues: FormatIssues.NotNodeheimDocument, EnvelopeIssues.UnsupportedFormatVersion, or
+    // EnvelopeIssues.InvalidStructure. Returned sections come with at most one issue, EnvelopeIssues.StateIdMismatch,
+    // if the state ID computed after all structure checks differs from stateId. The inside of the sections is not
+    // checked; that is up to ReadSection.
+    //
+    // Format contract: The root element is named nodeheim and has exactly one child each named nodeheimFormat,
+    // stateId, and sections, and no other children. The text of nodeheimFormat is 0.2; it is checked right after the
+    // name of the root element, because another format version may structure the document differently. stateId is a
+    // leaf with any text. sections has at least one child; the name of each child is its section name, and each
+    // section name occurs only once, checked before any section is read.
     public static IReadOnlyDictionary<string, TreeElement>? Read(TreeElement root, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -116,26 +93,12 @@ internal static class DocumentMapper
         return sections;
     }
 
-    /// <summary>
-    /// Writes a document with the given sections.
-    /// </summary>
-    /// <param name="writer">The writer that receives the document.</param>
-    /// <param name="sections">
-    /// The tree elements of the sections, as built by <see cref="CreateSection"/>; at least one, each with a
-    /// different section name.
-    /// </param>
-    /// <exception cref="ArgumentNullException">
-    /// <paramref name="writer"/> or <paramref name="sections"/> is <see langword="null"/>.
-    /// </exception>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="sections"/> is empty, contains <see langword="null"/>, or contains a section name more than
-    /// once.
-    /// </exception>
-    /// <remarks>
-    /// Format contract: The document is written in the order of <see cref="CanonicalOrder"/>. The state ID is a hash
-    /// of the document without the state ID. The document is built once as a tree without the state ID, whose hash
-    /// yields the state ID; the tree with the state ID is then written to <paramref name="writer"/>.
-    /// </remarks>
+    // Writes a document with the given sections, as built by CreateSection. Throws ArgumentException if sections is
+    // empty, contains null, or contains a section name more than once.
+    //
+    // Format contract: The document is written in the order of CanonicalOrder. The state ID is a hash of the document
+    // without the state ID. The document is built once as a tree without the state ID, whose hash yields the state
+    // ID; the tree with the state ID is then written to writer.
     public static void Write(IDocumentWriter writer, IReadOnlyList<TreeElement> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -152,9 +115,7 @@ internal static class DocumentMapper
         WriteTree(new ValidatingDocumentWriter(writer), root);
     }
 
-    /// <summary>
-    /// Computes the state ID that <see cref="Write"/> writes for the given sections, also for no section.
-    /// </summary>
+    // Computes the state ID that Write writes for the given sections, also for no section.
     internal static string ComputeStateId(IReadOnlyList<TreeElement> sections)
     {
         ArgumentNullException.ThrowIfNull(sections);
@@ -162,13 +123,8 @@ internal static class DocumentMapper
         return DocumentStateId.Compute(BuildTreeWithoutStateId(sections));
     }
 
-    /// <summary>
-    /// Builds the tree element of a section, with <c>contentVersion</c> only if a content version is given.
-    /// </summary>
-    /// <param name="sectionName">The section name.</param>
-    /// <param name="contentVersion">The content version, or <see langword="null"/> to write none.</param>
-    /// <param name="children">The children of the content.</param>
-    /// <returns>The tree element of the section.</returns>
+    // Builds the tree element of a section, with contentVersion only if a content version is given; children are the
+    // children of the content.
     internal static TreeElement CreateSection(string sectionName, ContentVersion? contentVersion,
         IReadOnlyList<TreeElement> children)
     {
@@ -179,33 +135,17 @@ internal static class DocumentMapper
             : TreeElement.Branch(sectionName, content);
     }
 
-    /// <summary>
-    /// Reads a section from its tree element.
-    /// </summary>
-    /// <param name="sectionEntry">The tree element of the section, named with its section name.</param>
-    /// <param name="issues">The collector that receives the issues of the section.</param>
-    /// <returns>
-    /// The section, or <see langword="null"/> if the section is rejected.
-    /// </returns>
-    /// <exception cref="ArgumentNullException">
-    /// <paramref name="sectionEntry"/> or <paramref name="issues"/> is <see langword="null"/>.
-    /// </exception>
-    /// <remarks>
-    /// <para>
-    /// <see langword="null"/> comes with exactly one <see cref="EnvelopeIssues.InvalidSectionStructure"/> and no other
-    /// issue of the section. A returned section may come with <see cref="EnvelopeIssues.UnexpectedChild"/> and
-    /// <see cref="EnvelopeIssues.InvalidContentVersion"/> discrepancies. Which content versions are accepted and the
-    /// inside of the content are not checked; that is up to the owner.
-    /// </para>
-    /// <para>
-    /// Format contract: <c>content</c> occurs exactly once, as a leaf or a branch; a leaf with text rejects the
-    /// section, a leaf without text is passed on unchanged as empty content. <c>contentVersion</c> is optional; a
-    /// missing one is passed on as <see langword="null"/> without an issue. One that occurs more than once, is a
-    /// branch, or is not in the form <c>major.minor</c> is not passed to the owner and is reported once as
-    /// <see cref="EnvelopeIssues.InvalidContentVersion"/>. Every other child of a section is not passed to the owner
-    /// and is reported as <see cref="EnvelopeIssues.UnexpectedChild"/> once per occurrence.
-    /// </para>
-    /// </remarks>
+    // Reads a section from its tree element, named with its section name; null if the section is rejected.
+    //
+    // null comes with exactly one EnvelopeIssues.InvalidSectionStructure and no other issue of the section. A returned
+    // section may come with EnvelopeIssues.UnexpectedChild and EnvelopeIssues.InvalidContentVersion discrepancies.
+    // Which content versions are accepted and the inside of the content are not checked; that is up to the owner.
+    //
+    // Format contract: content occurs exactly once, as a leaf or a branch; a leaf with text rejects the section, a
+    // leaf without text is passed on unchanged as empty content. contentVersion is optional; a missing one is passed
+    // on as null without an issue. One that occurs more than once, is a branch, or is not in the form major.minor is
+    // not passed to the owner and is reported once as EnvelopeIssues.InvalidContentVersion. Every other child of a
+    // section is not passed to the owner and is reported as EnvelopeIssues.UnexpectedChild once per occurrence.
     internal static Section? ReadSection(TreeElement sectionEntry, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(sectionEntry);
@@ -230,23 +170,15 @@ internal static class DocumentMapper
         return new Section(ReadContentVersion(sectionEntry, path, issues), contents[0]);
     }
 
-    /// <summary>
-    /// Writes a tree as write calls, starting with the name of its root.
-    /// </summary>
-    /// <param name="writer">The writer that receives the calls.</param>
-    /// <param name="root">The root of the tree.</param>
-    /// <remarks>
-    /// An element with children or repetitions becomes a group; any other element becomes its text.
-    /// </remarks>
+    // Writes a tree as write calls, starting with the name of its root. An element with children or repetitions
+    // becomes a group; any other element becomes its text.
     internal static void WriteTree(IDocumentWriter writer, TreeElement root)
     {
         writer.Name(root.Name);
         WriteValue(writer, root);
     }
 
-    /// <summary>
-    /// Builds the root element of a document without <c>stateId</c>, after checking the sections.
-    /// </summary>
+    // Builds the root element of a document without stateId, after checking the sections.
     private static TreeElement BuildTreeWithoutStateId(IReadOnlyList<TreeElement> sections)
     {
         HashSet<string> sectionNames = new(StringComparer.Ordinal);
@@ -338,9 +270,7 @@ internal static class DocumentMapper
         writer.EndRepeated();
     }
 
-    /// <summary>
-    /// Reads the content version of a section and reports one that is present but not usable.
-    /// </summary>
+    // Reads the content version of a section and reports one that is present but not usable.
     private static ContentVersion? ReadContentVersion(TreeElement sectionEntry, string path, IIssueCollector issues)
     {
         TreeElement[] versions = sectionEntry.Children.Where(child => child.Name == ContentVersionName).ToArray();

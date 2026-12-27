@@ -27,21 +27,9 @@ public sealed class Node
     /// </remarks>
     public Guid Id { get; init; } = Guid.NewGuid();
 
-    /// <summary>
-    /// Adds a one-sided neighbor reference. Intended for use by <see cref="Graph"/> only.
-    /// </summary>
-    /// <param name="other">The node to add as a neighbor.</param>
-    /// <returns>
-    /// <see langword="true"/> if the reference was added; otherwise, <see langword="false"/>.
-    /// </returns>
+    // Adds a one-sided neighbor reference. Intended for use by Graph only.
     internal bool AddNeighbor(Node other) => _neighbors.Add(other);
 
-    /// <summary>
-    /// Removes a one-sided neighbor reference. Intended for use by <see cref="Graph"/> only.
-    /// </summary>
-    /// <param name="other">The node to remove as a neighbor.</param>
-    /// <returns>
-    /// <see langword="true"/> if the reference was removed; otherwise, <see langword="false"/>.
-    /// </returns>
+    // Removes a one-sided neighbor reference. Intended for use by Graph only.
     internal bool RemoveNeighbor(Node other) => _neighbors.Remove(other);
 }

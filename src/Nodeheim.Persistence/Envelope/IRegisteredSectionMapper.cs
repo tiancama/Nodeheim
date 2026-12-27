@@ -1,26 +1,16 @@
 ﻿namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Defines a registered section mapper whose model type is known only at run time.
-/// </summary>
-/// <remarks>
-/// Instances are created by <see cref="SectionMapperRegistry"/> around an <see cref="ISectionMapper{TModel}"/>.
-/// </remarks>
+// A registered section mapper whose model type is known only at run time. Instances are created by
+// SectionMapperRegistry around an ISectionMapper<TModel>.
 internal interface IRegisteredSectionMapper
 {
-    /// <inheritdoc cref="ISectionMapper{TModel}.SectionKey" />
     SectionKey SectionKey { get; }
 
-    /// <inheritdoc cref="ISectionMapper{TModel}.ContentVersion" />
     ContentVersion? ContentVersion { get; }
 
-    /// <inheritdoc cref="ISectionMapper{TModel}.Read" />
-    /// <exception cref="InvalidOperationException">
-    /// The mapper returned a model after a rejection, or <see langword="null"/> without a rejection.
-    /// </exception>
+    // Throws InvalidOperationException if the mapper returned a model after a rejection, or null without a rejection.
     object? Read(Section section, SectionIssues issues);
 
-    /// <inheritdoc cref="ISectionMapper{TModel}.Write" />
-    /// <exception cref="ArgumentException"><paramref name="model"/> is not of the model type of the mapper.</exception>
+    // Throws ArgumentException if model is not of the model type of the mapper.
     IEnumerable<TreeElement> Write(object model);
 }

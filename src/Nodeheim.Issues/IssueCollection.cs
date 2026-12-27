@@ -25,6 +25,5 @@ public sealed class IssueCollection : IIssueCollector, IReadOnlyCollection<Issue
     /// <inheritdoc />
     public IEnumerator<Issue> GetEnumerator() => _issues.GetEnumerator();
 
-    /// <inheritdoc />
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

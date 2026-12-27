@@ -212,9 +212,7 @@ public sealed class DocumentEntryBuilder : IDocumentEntryBuilder
         _hasFailed = true;
     }
 
-    /// <summary>
-    /// Returns the instance of the name that the tree elements built so far share.
-    /// </summary>
+    // Returns the instance of the name that the tree elements built so far share.
     private string Intern(string name)
     {
         if (_names.TryGetValue(name, out string? shared))

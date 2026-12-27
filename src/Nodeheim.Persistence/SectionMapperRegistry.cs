@@ -1,39 +1,26 @@
 ﻿namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents the registration of the owners and their section mappers.
-/// </summary>
-/// <remarks>
-/// An owner is checked together with all its section mappers and taken over only if every check passes, so that a
-/// conflict surfaces at startup and a rejected owner leaves nothing behind. An owner name is a valid tree element
-/// name and is registered at most once, with at least one section mapper. A section name belongs to at most one
-/// section mapper, is a valid tree element name, and its owner part, the name up to its last dot, equals the name of
-/// its owner.
-/// </remarks>
+// The registration of the owners and their section mappers.
+//
+// An owner is checked together with all its section mappers and taken over only if every check passes, so that a
+// conflict surfaces at startup and a rejected owner leaves nothing behind. An owner name is a valid tree element name
+// and is registered at most once, with at least one section mapper. A section name belongs to at most one section
+// mapper, is a valid tree element name, and its owner part, the name up to its last dot, equals the name of its
+// owner.
 internal sealed class SectionMapperRegistry
 {
     private readonly List<IRegisteredSectionMapper> _mappers = new();
     private readonly HashSet<string> _ownerNames = new(StringComparer.Ordinal);
     private readonly HashSet<string> _sectionNames = new(StringComparer.Ordinal);
 
-    /// <summary>
-    /// Gets the registered section mappers, in the order of registration, each as the wrapper created at
-    /// registration rather than the registered instance itself.
-    /// </summary>
+    // The registered section mappers, in the order of registration, each as the wrapper created at registration
+    // rather than the registered instance itself.
     internal IReadOnlyList<IRegisteredSectionMapper> Mappers => _mappers;
 
-    /// <summary>
-    /// Registers an owner with its section mappers if all checks pass; otherwise registers nothing.
-    /// </summary>
-    /// <param name="owner">The name of the owner.</param>
-    /// <param name="mappers">The section mappers of the owner, in the order they were added.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">
-    /// <paramref name="owner"/> is not a valid tree element name or is already registered;
-    /// <paramref name="mappers"/> is empty; a section mapper has no section key; or a section name is not a valid tree
-    /// element name, its owner part is not <paramref name="owner"/>, or it is already registered or occurs twice in
-    /// <paramref name="mappers"/>.
-    /// </exception>
+    // Registers an owner, given by its name, with its section mappers in the order they were added, if all checks
+    // pass; otherwise registers nothing. Throws ArgumentException if owner is not a valid tree element name or is
+    // already registered; mappers is empty; a section mapper has no section key; or a section name is not a valid
+    // tree element name, its owner part is not owner, or it is already registered or occurs twice in mappers.
     internal void Add(string owner, IReadOnlyList<IRegisteredSectionMapper> mappers)
     {
         ArgumentNullException.ThrowIfNull(owner);

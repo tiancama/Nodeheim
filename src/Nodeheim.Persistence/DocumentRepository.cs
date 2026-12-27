@@ -3,10 +3,7 @@ using Nodeheim.Issues;
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents the coordinator that loads and saves documents through a document storage and the registered
-/// section mappers.
-/// </summary>
+// The coordinator that loads and saves documents through a document storage and the registered section mappers.
 internal sealed class DocumentRepository : IDocumentRepository
 {
     private readonly IReadOnlyList<IDocumentFormat> _formats;
@@ -16,15 +13,7 @@ internal sealed class DocumentRepository : IDocumentRepository
     private readonly HashSet<SectionKey> _registeredSectionKeys;
     private readonly Dictionary<string, IRegisteredSectionMapper> _mappersBySectionName;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="DocumentRepository"/> class.
-    /// </summary>
-    /// <param name="formats">The document formats, in the order of registration.</param>
-    /// <param name="storage">The storage that reads and writes the bytes of documents.</param>
-    /// <param name="sectionMappers">
-    /// The registered section mappers; later registrations are not taken into account.
-    /// </param>
-    /// <exception cref="ArgumentNullException"><paramref name="sectionMappers"/> is <see langword="null"/>.</exception>
+    // formats are in the order of registration. Later registrations in sectionMappers are not taken into account.
     public DocumentRepository(IReadOnlyList<IDocumentFormat> formats, IDocumentStorage storage,
         SectionMapperRegistry sectionMappers)
     {
@@ -38,13 +27,10 @@ internal sealed class DocumentRepository : IDocumentRepository
         _mappersBySectionName = _mappers.ToDictionary(mapper => mapper.SectionKey.Name, StringComparer.Ordinal);
     }
 
-    /// <inheritdoc />
     public IReadOnlyList<IDocumentFormat> Formats => _formats;
 
-    /// <inheritdoc />
     public NodeheimDocument Create() => new(_registeredSectionKeys);
 
-    /// <inheritdoc />
     public NodeheimDocument? Load(string location, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(location);
@@ -54,7 +40,6 @@ internal sealed class DocumentRepository : IDocumentRepository
         return ReadDocument(bytes, issues, CancellationToken.None);
     }
 
-    /// <inheritdoc />
     public Task<NodeheimDocument?> LoadAsync(string location, IIssueCollector issues,
         CancellationToken cancellationToken = default)
     {
@@ -64,7 +49,6 @@ internal sealed class DocumentRepository : IDocumentRepository
         return LoadCoreAsync(location, issues, cancellationToken);
     }
 
-    /// <inheritdoc />
     public void Save(string location, NodeheimDocument document, IDocumentFormat format)
     {
         ValidateSave(location, document, format);
@@ -73,7 +57,6 @@ internal sealed class DocumentRepository : IDocumentRepository
         _storage.Write(location, bytes);
     }
 
-    /// <inheritdoc />
     public Task SaveAsync(string location, NodeheimDocument document, IDocumentFormat format,
         CancellationToken cancellationToken = default)
     {
@@ -82,7 +65,6 @@ internal sealed class DocumentRepository : IDocumentRepository
         return SaveCoreAsync(location, document, format, cancellationToken);
     }
 
-    /// <inheritdoc />
     public string ComputeStateId(NodeheimDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -210,9 +192,7 @@ internal sealed class DocumentRepository : IDocumentRepository
         return buffer.ToArray();
     }
 
-    /// <summary>
-    /// Builds the sections of a document: each model through its section mapper, then the kept sections unchanged.
-    /// </summary>
+    // Builds the sections of a document: each model through its section mapper, then the kept sections unchanged.
     private List<TreeElement> BuildSections(NodeheimDocument document, CancellationToken cancellationToken)
     {
         const int maxChildLevels = TreeElement.MaxLevels - DocumentMapper.ContentLevel;

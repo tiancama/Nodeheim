@@ -35,17 +35,8 @@ public readonly record struct ContentVersion(int Major, int Minor)
         init => _minor = CheckMinor(value);
     }
 
-    /// <summary>
-    /// Tries to parse a content version from its text.
-    /// </summary>
-    /// <param name="text">The text, in the form <c>&lt;digits&gt;.&lt;digits&gt;</c>.</param>
-    /// <param name="version">
-    /// The content version if parsing succeeds; otherwise <see langword="default"/>.
-    /// </param>
-    /// <returns>
-    /// <see langword="false"/> if <paramref name="text"/> is <see langword="null"/>, is not in the form, or a part
-    /// is too large for an <see cref="int"/>; otherwise <see langword="true"/>.
-    /// </returns>
+    // Parses text in the form <digits>.<digits>. False if text is null, is not in the form, or a part is too large
+    // for an int; version is then default.
     internal static bool TryParse(string? text, out ContentVersion version)
     {
         version = default;

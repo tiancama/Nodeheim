@@ -6,9 +6,6 @@ using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents a parser for documents in XML.
-/// </summary>
 internal sealed class XmlDocumentParser : IDocumentParser
 {
     private static readonly SearchValues<char> XmlWhitespace = SearchValues.Create(" \t\n\r");
@@ -18,7 +15,6 @@ internal sealed class XmlDocumentParser : IDocumentParser
 
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
-    /// <inheritdoc />
     public TreeElement? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues)
     {
         DocumentEntryBuilder entryBuilder = new(issues);

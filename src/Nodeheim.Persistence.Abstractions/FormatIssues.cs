@@ -10,9 +10,6 @@ namespace Nodeheim.Persistence;
 /// </remarks>
 public static class FormatIssues
 {
-    /// <summary>
-    /// The place of the issue codes of document formats.
-    /// </summary>
     internal const string Place = "format";
 
     /// <summary>

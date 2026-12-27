@@ -18,14 +18,10 @@ public sealed class TreeElement
     private static readonly SearchValues<char> NameCharacters =
         SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-_");
 
-    /// <summary>
-    /// The names of the children that form a repetition.
-    /// </summary>
+    // The names of the children that form a repetition.
     internal readonly FrozenSet<string> RepetitionNames;
 
-    /// <summary>
-    /// Whether this element stands in for a repetition that <see cref="Branch"/> resolves into its items.
-    /// </summary>
+    // Whether this element stands in for a repetition that Branch resolves into its items.
     internal readonly bool IsStandIn;
 
     private readonly int _height;
@@ -269,16 +265,12 @@ public sealed class TreeElement
         return true;
     }
 
-    /// <summary>
-    /// Creates a repetition from finished items, each a leaf or a branch with the name of the repetition.
-    /// </summary>
+    // Creates a repetition from finished items, each a leaf or a branch with the name of the repetition.
     internal static TreeElement CreateRepetition(string name, IEnumerable<TreeElement> items) =>
         new(name, string.Empty, Array.AsReadOnly(items.ToArray()), FrozenSet<string>.Empty, isStandIn: true);
 
-    /// <summary>
-    /// Creates a repetition of leaves and reports a <see langword="null"/> value as an
-    /// <see cref="ArgumentException"/> for the parameter that the caller passed.
-    /// </summary>
+    // Creates a repetition of leaves and reports a null value as an ArgumentException for the parameter that the
+    // caller passed.
     private static TreeElement CreateLeaves<T>(string name, IEnumerable<T> items, Func<T, string> map,
         string nullMessage, string paramName)
     {

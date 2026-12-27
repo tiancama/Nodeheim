@@ -7,9 +7,6 @@ using Nodeheim.Persistence.Adapters;
 
 namespace Nodeheim.Persistence;
 
-/// <summary>
-/// Represents a parser for documents in JSON.
-/// </summary>
 internal sealed class JsonDocumentParser : IDocumentParser
 {
     // A tree element in a repetition needs two levels of syntax, so the builder always reports a document tree that
@@ -18,7 +15,6 @@ internal sealed class JsonDocumentParser : IDocumentParser
 
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 
-    /// <inheritdoc />
     public TreeElement? Parse(ReadOnlyMemory<byte> bytes, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(issues);

@@ -26,7 +26,7 @@ Rules for `docs/package/README.md`, the README shipped in every package. Readers
 - Terms as in `docs/UBIQUITOUS-LANGUAGE.md`; one word for one concept.
 - Language: Google developer documentation style guide. Short factual sentences, present tense, no advertising, no judging adjectives.
 - No statement on an order of children, values, names or `repetition`s. Exception: the order in which `Write` returns the children does not affect the `state id`.
-- No statement on threads. Exactly two exceptions: `SaveAsync` builds the file content, including `Write` of each `section mapper`, on the calling thread before its first `await`, so saving a large document from the user interface thread blocks it for that time. `LoadAsync` does not return to the caller's context after reading, so `Read` of each `section mapper` can run on another thread; the user interface is updated after the `await`.
+- No statement on threads. Exception: the statements on `SaveAsync` and `LoadAsync` in 'Load and save asynchronously'.
 - A snippet that starts a file shows its `using`s.
 - Each snippet that is one part of a file has a line directly above it with file name, letter and content, for example "`NodeLabelsMapper.cs` **(b)**: write the section". Letters start anew per file; no running numbers.
 - Every snippet compiles and runs.

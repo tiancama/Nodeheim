@@ -80,7 +80,7 @@ Rules marked → `document rejection`, → `section rejection` or → `discrepan
 **Value kinds**
 
 - Number: written in the shortest form that reads back as the same number, with `.` as decimal point; negative zero as `0`. When read: decimal notation with optional sign, `.` and exponent, for example `-1.5e3`, `.5`, `5.`, `007`.
-- Integer: written with the invariant culture as digits, with a leading `-` if negative. When read: optional sign `+` or `-`, then digits; leading zeros are allowed. The range is that of a signed 64-bit integer; a value outside it is not valid.
+- Integer: written as digits, with a leading `-` if negative. When read: optional sign `+` or `-`, then digits; leading zeros are allowed. The range is that of a signed 64-bit integer; a value outside it is not valid.
 - GUID: written in format D in lowercase. When read: format D, N, B, P or X, in upper or lower case. Compared as a GUID.
 - Space, tab, LF and CR at the edges are ignored for number, integer and GUID.
 

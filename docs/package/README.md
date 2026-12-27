@@ -12,7 +12,9 @@ Nodeheim requires .NET 10. An application adds these packages:
 | `Nodeheim.Persistence.Json` or `Nodeheim.Persistence.Xml` | Provides the document format, which maps a document to JSON or XML bytes. Both packages can be added. |
 | `Nodeheim.Persistence.Files` | Provides the storage, which reads and writes the bytes of each document as a file. |
 
-`Nodeheim.Domain`, `Nodeheim.Issues`, and `Nodeheim.Persistence.Abstractions` follow as dependencies. For the graph without saving and loading, `Nodeheim.Domain` alone is enough.
+All packages in the table use the namespace `Nodeheim.Persistence`; the graph is in `Nodeheim.Domain`, issues are in `Nodeheim.Issues`.
+
+`Nodeheim.Domain`, `Nodeheim.Issues`, and `Nodeheim.Persistence.Abstractions` follow as dependencies. For the graph without saving and loading, `Nodeheim.Domain` alone is enough. A project that only defines owners and section mappers needs only `Nodeheim.Persistence.Abstractions`.
 
 The file `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence` describes the JSON and XML files, for creating, checking, or editing them without Nodeheim.
 
@@ -84,7 +86,7 @@ repository.Save(path, document, repository.Formats.OfType<JsonFormat>().Single()
 
 ### Load a document
 
-`Load` reads a document and adds problems in the file content to the `IssueCollection` as issues. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. A failure of the storage, such as a missing file, is not an issue: `Load` and `Save` throw a `StorageException`. The issue code `document:stateIdMismatch` means that the content does not match the state id in the file. The file `ISSUE-CODES.md` in the package `Nodeheim.Persistence` lists every issue code that Nodeheim reports while loading, with its effect and meaning.
+`Load` reads a document and adds problems in the file content to the `IssueCollection` as issues. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. Check the issues after every `Load`, even if it returns a document. The file format is experimental: only documents with the format version `0.2` can be loaded, and a later version of Nodeheim may not load them anymore. The issue code `document:stateIdMismatch` means that the content does not match the state id in the file. The file `ISSUE-CODES.md` in the package `Nodeheim.Persistence` lists every issue code that Nodeheim reports while loading, with its effect and meaning.
 
 ```csharp
 using Nodeheim.Issues;
@@ -108,7 +110,7 @@ static NodeheimDocument? LoadDocument(IDocumentRepository repository, string pat
 
 ### Detect unsaved changes
 
-`ComputeStateId` returns the state id that `Save` would write for the current state of a document. Within one run of the application, the result changes only when the content of the document changes. Comparing it with a result kept from after `Load`, `Create` or `Save` therefore shows whether the document has unsaved changes; the application keeps that result and decides what to do about them.
+`ComputeStateId` returns the state id that `Save` would write for the current state of a document. Within one run of the application, the result changes only when the content of the document changes. Comparing it with a result kept from after `Load`, `Create` or `Save` therefore shows whether the document has unsaved changes; the application keeps that result and decides what to do about them. A result of `ComputeStateId` is comparable only with other results of `ComputeStateId`. The state id in the file can differ from it without a change, for example for a value `1.0` written by hand and `1` written back by the section mapper.
 
 ```csharp
 string savedStateId = repository.ComputeStateId(document);
@@ -208,7 +210,7 @@ IDocumentRepository appRepository = new DocumentRepositoryBuilder()
 | `Branch` | `GetElement` | one object, as a branch whose children are its properties |
 | `Branches` | `GetElements` | a list of objects, as branches with the same name |
 
-A read method returns `null` if the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. An empty repetition equals a missing name: in both cases, `GetValues` and `GetElements` return an empty list, not `null`.
+A read method returns `null` if the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. An empty repetition equals a missing name: in both cases, `GetValues` and `GetElements` return an empty list, not `null`. A branch whose repetitions are all empty is still written; on load, `GetElement` finds it, and its lists are empty.
 
 `Leaf` accepts only a `string`, so `Write` converts a value of another C# type into a string first. `TreeConvert` provides this conversion for `Guid`, `double`, and `long`; a conversion that the application writes itself uses `CultureInfo.InvariantCulture`.
 
@@ -264,7 +266,9 @@ To reject the section in either snippet, `Read` adds a rejection to its `Section
 
 ### Define the section mapper
 
-`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. If `ContentVersion` is null, no version is saved; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s. An `IssueDefinition` takes the place, the code and the kind; the place is usually the section name, taken from the section key, which gives issue codes such as `myApp.labels:invalidItem`.
+`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. If `ContentVersion` is null, no version is saved; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s. An `IssueDefinition` takes the place, the code and the kind; the place is usually the section name, taken from the section key, which gives issue codes such as `myApp.labels:invalidItem`. This keeps the issue codes of different owners apart.
+
+The content of a section is yours. As its owner, you decide its structure and meaning. The engine does not report unknown names in it; if you want that, check for them in your section mapper.
 
 ```csharp
 using Nodeheim.Issues;
@@ -290,7 +294,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Write the section
 
-`Write` returns the children of the branch that forms the content, built from the tree elements described in *Build and read section content*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*).
+`Write` returns the children of the branch that forms the content, built from the tree elements described in *Build and read section content*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*). The order in which `Write` returns the children does not affect the state id.
 
 ```csharp
     public IEnumerable<TreeElement> Write(NodeLabels model)
@@ -371,7 +375,7 @@ To add the section `myApp.notes` to the same owner:
 
 ## Load and save asynchronously
 
-`LoadAsync` and `SaveAsync` work like `Load` and `Save`, with these differences: both take a `CancellationToken`, and a cancellation throws an `OperationCanceledException`. `SaveAsync` can be cancelled only before writing begins; a write once begun is not cancelled. Exceptions for invalid arguments are thrown at the call, not through the returned task.
+`LoadAsync` and `SaveAsync` work like `Load` and `Save`, with these differences: both take a `CancellationToken`, and a cancellation throws an `OperationCanceledException`. `SaveAsync` can be cancelled only before writing begins; a write once begun is not cancelled. Exceptions for invalid arguments are thrown at the call, not through the returned task. `SaveAsync` can take time before it returns, so saving a large document can block a user interface. `LoadAsync` usually continues on another thread after reading, so `Read` of a section mapper can run there; update the user interface after the `await` of `LoadAsync`.
 
 ```csharp
 using Nodeheim.Issues;
@@ -387,12 +391,25 @@ static async Task CopyDocumentAsync(IDocumentRepository repository, JsonFormat j
 }
 ```
 
+## Ground rules
+
+Nodeheim has few rules. A violation gives an exception or an issue; within the rules, everything is allowed.
+
+- An error in code or a problem of the environment gives an exception; a problem in the content of a file gives an issue.
+- Names of owners, sections and tree elements: the first character is a letter `A-Z a-z` or `_`; further characters are letters, digits, `.`, `-` or `_`. Names can't start with `xml`, in any casing.
+- In the section name `myApp.labels`, `myApp` is the owner name and `labels` is the local name. The dot separates them, so a local name has no dot itself.
+- Each owner name and each section name is registered once.
+- A document has up to 32 levels.
+- Values can contain any character allowed in XML 1.0.
+- The same section mapper object reads and writes every document. Keep your data in the model; anything stored in the section mapper would carry over to the next document.
+
 ## Traps
 
 - **A `Graph` that is not attached is not saved.** `Save` writes only the models that are attached to the document. Attach the `Graph` with `Set(EngineOwner.Graph, graph)` before calling `Save`.
 - **`Load` returns `null` without an exception.** Check the result for `null` and evaluate the issues (see *Load a document*).
 - **A second `new JsonFormat()` is rejected.** `Save` throws an `ArgumentException` for a document format object that the repository was not composed with, even if it is of the same C# type. Use the same object, or look it up in `Formats` (see *Save a document*).
-- **`Get` throws for a missing section.** If the file contains no section of a section key, the document contains no model of it, and `Get` throws an `InvalidOperationException`. For files that may lack the section, use `TryGet`, which returns `false` instead.
+- **`Get` throws for a missing or rejected section.** If the file contains no section of a section key, or the section is rejected, the document contains no model of it, and `Get` throws an `InvalidOperationException`. For files that may lack the section, use `TryGet`, which returns `false` instead.
+- **A missing or locked file throws.** `Load` and `Save` throw a `StorageException` if the file cannot be read or written; it is not reported as an issue.
 - **A kept section may not fit the rest after edits.** `Load` keeps a section that it cannot turn into a model, because it is unknown or rejected, and `Save` writes it back unchanged. If the application changes other models in the meantime, for example deletes `Node`s, the kept section may still refer to them. Its owner decides on the next load how to proceed.
 - **A skipped item is lost on the next `Save`.** An item that `Read` skips is not part of the model, so it is missing from the file after the next `Save`.
 - **A failed write can corrupt the previous file.** `FileStorage` does not guarantee that a failed write leaves the previous document intact. Save to a new file and replace the previous file only after `Save` succeeds, for example with `File.Move(newPath, path, overwrite: true)`.

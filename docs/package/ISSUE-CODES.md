@@ -21,7 +21,7 @@ Every issue code that Nodeheim reports while loading. Each has one of three effe
 | `format:invalidEncoding` | document rejection | The bytes of a document are not valid UTF-8, or the XML declaration names an encoding other than UTF-8. |
 | `format:invalidName` | document rejection | The name of a tree element is not a valid name. |
 | `format:unknownFormat` | document rejection | No registered document format recognizes the content of the file. |
-| `document:unsupportedFormatVersion` | document rejection | The document has a format version that is not supported. |
+| `document:unsupportedFormatVersion` | document rejection | The document has a format version other than `0.2`. |
 | `document:invalidStructure` | document rejection | The structure of the document does not match the format, such as a missing, repeated, or unexpected tree element, or a branch where a leaf is expected. |
 | `document:invalidSectionStructure` | section rejection | A section does not have exactly one `content`, or its `content` is a leaf whose value contains more than whitespace. |
 | `engine.graph:unsupportedContentVersion` | section rejection | The section `engine.graph` has an unsupported content version. |

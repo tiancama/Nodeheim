@@ -33,8 +33,7 @@ public static class RepetitionExtensions
     /// </summary>
     /// <param name="parent">The tree element whose repetitions are returned.</param>
     /// <returns>
-    /// The names built as repetitions of <paramref name="parent"/>, including those without children, in ordinal
-    /// order.
+    /// The names built as repetitions of <paramref name="parent"/>, including those without children.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="parent"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<string> GetRepetitionNames(this TreeElement parent)

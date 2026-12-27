@@ -50,9 +50,10 @@ public sealed record Issue
     /// <remarks>
     /// <see langword="null"/> is possible for an issue of a document format or its parser, and if no document format
     /// recognizes the document. Otherwise, <see cref="string.Empty"/> is the root element; below it, the path contains
-    /// the names of the tree elements, each preceded by <c>/</c>. The path is the same in JSON and XML. The path of
-    /// every issue of a section starts with the path of that section. For a missing tree element, the path names that
-    /// tree element or its parent.
+    /// the names of the tree elements, each preceded by <c>/</c>. Where several tree elements under one parent have the
+    /// same name, the name can be followed by <c>/</c> and the position among them, counted from 1. The path is the same
+    /// in JSON and XML. The path of every issue of a section starts with the path of that section. For a missing tree
+    /// element, the path names that tree element or its parent.
     /// </remarks>
     public string? Path { get; }
 }

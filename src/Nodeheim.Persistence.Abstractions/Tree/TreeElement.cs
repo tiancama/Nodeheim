@@ -157,7 +157,8 @@ public sealed class TreeElement
     /// and its name stays a repetition of the branch, even if it has no items.
     /// </param>
     /// <returns>
-    /// The branch, or a tree element without children and with the value <see cref="string.Empty"/>.
+    /// The branch. Without children, its value is <see cref="string.Empty"/>, and it is read back on loading as a tree
+    /// element without children.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="name"/> or <paramref name="elements"/> is <see langword="null"/>.
@@ -237,6 +238,11 @@ public sealed class TreeElement
     /// </summary>
     /// <param name="name">The name to check; can be <see langword="null"/>.</param>
     /// <returns><see langword="true"/> if <paramref name="name"/> is valid; otherwise, <see langword="false"/>.</returns>
+    /// <remarks>
+    /// The first character is <c>A-Z</c>, <c>a-z</c>, or <c>_</c>; further characters are <c>A-Z</c>, <c>a-z</c>,
+    /// <c>0-9</c>, <c>.</c>, <c>-</c>, or <c>_</c>. The name does not begin with <c>xml</c> in any combination of upper
+    /// and lower case.
+    /// </remarks>
     public static bool IsValidName(string? name)
     {
         // The rule for the place in IssueDefinition must accept every valid name.

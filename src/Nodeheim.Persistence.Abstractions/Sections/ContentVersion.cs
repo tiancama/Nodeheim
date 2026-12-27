@@ -16,9 +16,9 @@ public readonly record struct ContentVersion(int Major, int Minor)
     private readonly int _minor = CheckMinor(Minor);
 
     /// <summary>
-    /// Gets the major version.
+    /// Gets or initializes the major version.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">On initialization, the value is negative.</exception>
     public int Major
     {
         get => _major;
@@ -26,9 +26,9 @@ public readonly record struct ContentVersion(int Major, int Minor)
     }
 
     /// <summary>
-    /// Gets the minor version.
+    /// Gets or initializes the minor version.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">On initialization, the value is negative.</exception>
     public int Minor
     {
         get => _minor;

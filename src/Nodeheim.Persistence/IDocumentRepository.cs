@@ -79,7 +79,8 @@ public interface IDocumentRepository
     /// The load is cancelled; the exception passes through unwrapped.
     /// </exception>
     /// <remarks>
-    /// The document is loaded as by <see cref="Load(string, IIssueCollector)"/>.
+    /// The document is loaded as by <see cref="Load(string, IIssueCollector)"/>. The thread on which section mappers are
+    /// called is not guaranteed.
     /// </remarks>
     Task<NodeheimDocument?> LoadAsync(string location, IIssueCollector issues,
         CancellationToken cancellationToken = default);
@@ -165,8 +166,11 @@ public interface IDocumentRepository
     /// element with too many levels.
     /// </exception>
     /// <remarks>
-    /// <paramref name="document"/> and its models must not be changed during the call. Within one run of the
-    /// application, the result differs only if the content of the document differs. Parts left out on <see cref="Load(string, IIssueCollector)"/> with a discrepancy are missing in it.
+    /// <paramref name="document"/> and its models must not be changed during the call. The result is comparable only
+    /// with other results of <see cref="ComputeStateId(NodeheimDocument)"/>; the state ID in the file can differ from it
+    /// without a change to the document. Within one run of the application, the result differs only if the content of
+    /// the document differs. Parts left out on <see cref="Load(string, IIssueCollector)"/> with a discrepancy are missing
+    /// in it.
     /// </remarks>
     string ComputeStateId(NodeheimDocument document);
 }

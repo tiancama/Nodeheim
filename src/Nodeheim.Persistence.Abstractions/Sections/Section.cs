@@ -15,9 +15,10 @@ public sealed record Section(ContentVersion? ContentVersion, TreeElement Content
     private readonly TreeElement _content = Content ?? throw new ArgumentNullException(nameof(Content));
 
     /// <summary>
-    /// Gets the content: a branch, or a leaf whose value is empty or only whitespace if the content has no children.
+    /// Gets or initializes the content: a branch, or a leaf whose value is empty or only whitespace if the content has
+    /// no children.
     /// </summary>
-    /// <exception cref="ArgumentNullException">The value to initialize is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentNullException">On initialization, the value is <see langword="null"/>.</exception>
     public TreeElement Content
     {
         get => _content;

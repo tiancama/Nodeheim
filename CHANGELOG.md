@@ -24,3 +24,4 @@
 - After a document rejection, nothing further is reported.
 - `TreeConvert.ToValue` converts a `long` directly, no longer through `double`; the state id of a document with large values can change once.
 - `SectionIssues.Add` throws after a rejection. Breaking: a section mapper reports at most one rejection, as its last issue.
+- `IssueDefinition` takes place, code and kind and checks the form; `Code` and `Kind` are read-only. Breaking: definitions must pass place and code separately.

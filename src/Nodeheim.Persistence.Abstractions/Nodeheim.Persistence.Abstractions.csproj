@@ -15,7 +15,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- Provisional until owners write a tree: ValidatingDocumentWriter, TreeElement.IsValidName. -->
+        <!-- Nodeheim.Persistence uses internal members of the contract that owners must not see. -->
         <InternalsVisibleTo Include="Nodeheim.Persistence" />
     </ItemGroup>
 

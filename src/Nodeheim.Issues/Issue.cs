@@ -30,10 +30,6 @@ public sealed record Issue
     /// <summary>
     /// Gets the issue code, in the form <c>&lt;place&gt;:&lt;code&gt;</c>, such as <c>engine.graph:invalidItem</c>.
     /// </summary>
-    /// <remarks>
-    /// A place with a dot is the section name of a section; a place without a dot belongs to the engine, such as
-    /// <c>format</c> or <c>document</c>. Issue codes are compared ordinally.
-    /// </remarks>
     public string Code { get; }
 
     /// <summary>

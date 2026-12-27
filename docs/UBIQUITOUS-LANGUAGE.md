@@ -87,7 +87,7 @@ Binding terms of the project. One term, one meaning; no synonyms. Reasons → `a
 | Term | Note |
 |---|---|
 | `issue` | anything a stage reports; type `Issue` |
-| `issue code` | identifies an `issue`; form `<place>:<code>`, for example `engine.graph:invalidItem`. A place with a dot is the `section name` of a `section`; a place without a dot belongs to the engine (`format`, `document`). Compared ordinally; the form is not validated |
+| `issue code` | identifies an `issue`; form `<place>:<code>`, for example `engine.graph:invalidItem`. Place: first character A-Z, a-z or `_`, then A-Z, a-z, 0-9, `.`, `-` or `_`; code: first character A-Z, a-z or `_`, then A-Z, a-z, 0-9, `-` or `_`; ASCII only, checked by `IssueDefinition` |
 | `rejection` | data not accepted because of its content, including syntax errors; prevents loading of the unit it belongs to: `document rejection` or `section rejection`; `Issue` with `Kind = Rejection` |
 | `document rejection` | `rejection` after which nothing is loaded; `Load` returns `null`; no type of its own |
 | `section rejection` | `rejection` after which that `section` gets no `model`; the rest of the `document` is loaded; no type of its own |

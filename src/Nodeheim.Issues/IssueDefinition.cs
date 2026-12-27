@@ -1,47 +1,68 @@
-﻿namespace Nodeheim.Issues;
+﻿using System.Buffers;
+
+namespace Nodeheim.Issues;
 
 /// <summary>
 /// Represents the definition of an issue, which fixes its issue code and its kind.
 /// </summary>
-/// <param name="Code">The issue code, in the form described for <see cref="Issue.Code"/>.</param>
-/// <param name="Kind">The kind of the issue.</param>
-/// <exception cref="ArgumentNullException"><paramref name="Code"/> is <see langword="null"/>.</exception>
-/// <exception cref="ArgumentOutOfRangeException"><paramref name="Kind"/> is not a defined <see cref="IssueKind"/>.</exception>
-public sealed record IssueDefinition(string Code, IssueKind Kind)
+public sealed record IssueDefinition
 {
-    private readonly string _code = CheckCode(Code);
-    private readonly IssueKind _kind = CheckKind(Kind);
+    private static readonly SearchValues<char> PlaceCharacters =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-_");
+
+    private static readonly SearchValues<char> CodeCharacters =
+        SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
 
     /// <summary>
-    /// Gets the issue code, in the form described for <see cref="Issue.Code"/>.
+    /// Initializes a new instance of the <see cref="IssueDefinition"/> class.
     /// </summary>
-    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-    public string Code
+    /// <param name="place">
+    /// The part of the issue code before the colon, usually the section name of the section. It starts with an ASCII
+    /// letter or <c>_</c>, followed by ASCII letters, digits, <c>.</c>, <c>-</c> or <c>_</c>.
+    /// </param>
+    /// <param name="code">
+    /// The part of the issue code after the colon. It starts with an ASCII letter or <c>_</c>, followed by ASCII
+    /// letters, digits, <c>-</c> or <c>_</c>.
+    /// </param>
+    /// <param name="kind">The kind of the issue.</param>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="place"/> or <paramref name="code"/> is <see langword="null"/>.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="place"/> or <paramref name="code"/> is empty or does not follow its rule.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="kind"/> is not a defined <see cref="IssueKind"/>.
+    /// </exception>
+    public IssueDefinition(string place, string code, IssueKind kind)
     {
-        get => _code;
-        init => _code = CheckCode(value);
+        ArgumentNullException.ThrowIfNull(place);
+        ArgumentNullException.ThrowIfNull(code);
+        if (!IsValidPart(place, PlaceCharacters))
+            throw new ArgumentException("The place is empty or does not follow its rule.", nameof(place));
+
+        if (!IsValidPart(code, CodeCharacters))
+            throw new ArgumentException("The code is empty or does not follow its rule.", nameof(code));
+
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind), kind, "Only defined issue kinds are allowed.");
+
+        Code = place + ":" + code;
+        Kind = kind;
     }
+
+    /// <summary>
+    /// Gets the whole issue code, in the form <c>&lt;place&gt;:&lt;code&gt;</c>.
+    /// </summary>
+    public string Code { get; }
 
     /// <summary>
     /// Gets the kind of the issue.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value is not a defined <see cref="IssueKind"/>.</exception>
-    public IssueKind Kind
-    {
-        get => _kind;
-        init => _kind = CheckKind(value);
-    }
+    public IssueKind Kind { get; }
 
-    private static string CheckCode(string code)
-    {
-        ArgumentNullException.ThrowIfNull(code, nameof(Code));
-        return code;
-    }
-
-    private static IssueKind CheckKind(IssueKind kind)
-    {
-        if (!Enum.IsDefined(kind))
-            throw new ArgumentOutOfRangeException(nameof(Kind), kind, "Only defined issue kinds are allowed");
-        return kind;
-    }
+    private static bool IsValidPart(string part, SearchValues<char> allowed) =>
+        part.Length > 0
+        && (char.IsAsciiLetter(part[0]) || part[0] == '_')
+        && !part.AsSpan().ContainsAnyExcept(allowed);
 }

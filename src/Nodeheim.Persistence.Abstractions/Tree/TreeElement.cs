@@ -243,6 +243,7 @@ public sealed class TreeElement
     /// <returns><see langword="true"/> if <paramref name="name"/> is valid; otherwise, <see langword="false"/>.</returns>
     public static bool IsValidName(string? name)
     {
+        // The rule for the place in IssueDefinition must accept every valid name.
         if (string.IsNullOrEmpty(name)) return false;
         if (name.AsSpan().ContainsAnyExcept(NameCharacters)) return false;
         if (!(char.IsAsciiLetter(name[0]) || name[0] == '_')) return false;

@@ -36,8 +36,7 @@ public interface ISectionMapper<TModel>
     /// The section mapper is called only for a section present in the document. It reports issues only through
     /// <paramref name="issues"/>. It returns a model only if it reported no rejection, and <see langword="null"/> only
     /// if it reported a rejection. Any other result causes an <see cref="InvalidOperationException"/> that gives the section name.
-    /// The owner decides how <see cref="Section.ContentVersion"/> affects reading. By convention, the issue codes are
-    /// those of its owner; this is not checked.
+    /// The owner decides how <see cref="Section.ContentVersion"/> affects reading.
     /// </remarks>
     TModel? Read(Section section, SectionIssues issues);
 

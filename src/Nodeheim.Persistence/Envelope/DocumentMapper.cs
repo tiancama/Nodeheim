@@ -4,7 +4,7 @@ using Nodeheim.Persistence.Adapters;
 namespace Nodeheim.Persistence;
 
 /// <summary>
-/// Provides the mapping from the root element of a document to a <see cref="Document"/>.
+/// Provides the mapping between the root element of a document and its sections.
 /// </summary>
 internal static class DocumentMapper
 {
@@ -22,7 +22,7 @@ internal static class DocumentMapper
     private const string SupportedFormat = "0.2";
 
     /// <summary>
-    /// Reads a document from the root element of the input.
+    /// Reads the sections of a document from the root element of the input.
     /// </summary>
     /// <param name="root">The root element of the input.</param>
     /// <param name="issues">
@@ -30,7 +30,8 @@ internal static class DocumentMapper
     /// discrepancy if the content does not match the state ID.
     /// </param>
     /// <returns>
-    /// The document, or <see langword="null"/> if <paramref name="root"/> is not a valid document.
+    /// The tree element of each section by section name, compared ordinally, or <see langword="null"/> if
+    /// <paramref name="root"/> is not a valid document.
     /// </returns>
     /// <exception cref="ArgumentNullException">
     /// <paramref name="root"/> or <paramref name="issues"/> is <see langword="null"/>.
@@ -39,8 +40,8 @@ internal static class DocumentMapper
     /// <para>
     /// Reading stops at the first document rejection, so <see langword="null"/> comes with exactly one rejection and
     /// no other issue in <paramref name="issues"/>: <see cref="FormatIssues.NotNodeheimDocument"/>,
-    /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>. A
-    /// returned document comes with at most one issue, <see cref="EnvelopeIssues.StateIdMismatch"/>, if the state ID
+    /// <see cref="EnvelopeIssues.UnsupportedFormatVersion"/>, or <see cref="EnvelopeIssues.InvalidStructure"/>.
+    /// Returned sections come with at most one issue, <see cref="EnvelopeIssues.StateIdMismatch"/>, if the state ID
     /// computed after all structure checks differs from <c>stateId</c>. The inside of the sections is not checked; that is up to
     /// <see cref="ReadSection"/>.
     /// </para>
@@ -53,7 +54,7 @@ internal static class DocumentMapper
     /// occurs only once, checked before any section is read.
     /// </para>
     /// </remarks>
-    public static Document? Read(TreeElement root, IIssueCollector issues)
+    public static IReadOnlyDictionary<string, TreeElement>? Read(TreeElement root, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(root);
         ArgumentNullException.ThrowIfNull(issues);
@@ -112,7 +113,7 @@ internal static class DocumentMapper
                 "The content does not match the state ID of the document.", "/stateId"));
         }
 
-        return new Document(stateId, sections);
+        return sections;
     }
 
     /// <summary>
@@ -384,7 +385,8 @@ internal static class DocumentMapper
         }
     }
 
-    private static Document? Reject(IIssueCollector issues, IssueDefinition definition, string message, string path)
+    private static IReadOnlyDictionary<string, TreeElement>? Reject(IIssueCollector issues, IssueDefinition definition,
+        string message, string path)
     {
         issues.Add(new Issue(definition, message, path));
         return null;

@@ -164,7 +164,7 @@ internal static class GraphMapper
 
             foreach (Node neighbor in node.Neighbors)
             {
-                if (NodeIdValueComparer.Instance.Compare(node.Id, neighbor.Id) < 0)
+                if (StringComparer.Ordinal.Compare(TreeConvert.ToValue(node.Id), TreeConvert.ToValue(neighbor.Id)) < 0)
                 {
                     connections.Add((node.Id, neighbor.Id));
                 }

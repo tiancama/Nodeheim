@@ -132,13 +132,13 @@ internal sealed class DocumentRepository : IDocumentRepository
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        Document? document = DocumentMapper.Read(root, issues);
-        if (document is null) return null;
+        IReadOnlyDictionary<string, TreeElement>? sections = DocumentMapper.Read(root, issues);
+        if (sections is null) return null;
 
         NodeheimDocument loaded = new(_registeredSectionKeys);
 
         // A section that gives no model is kept, so that saving writes it back; the rest is still loaded.
-        foreach ((string sectionName, TreeElement sectionEntry) in document.Sections)
+        foreach ((string sectionName, TreeElement sectionEntry) in sections)
         {
             if (!_mappersBySectionName.TryGetValue(sectionName, out IRegisteredSectionMapper? mapper))
             {

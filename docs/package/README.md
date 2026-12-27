@@ -134,19 +134,15 @@ The following sections build these parts for a label per `Node`; *Build and read
 
 ### Save own data
 
-Own data is saved like the `Graph` (see *Save a document*). New here are the model `labels` (explained in *Define the model*) and its section key `MyAppOwner.Labels` (explained in *Define the owner*).
+Own data is saved like the `Graph` (see *Save a document*). New here are the model `labels`, created and filled in *Define the model*, and its section key `MyAppOwner.Labels` (explained in *Define the owner*).
 
 ```csharp
 using Nodeheim.Domain;
 using Nodeheim.Persistence;
 
-static void SaveLabels(IDocumentRepository repository, JsonFormat json, Graph graph, Node start, Node goal,
+static void SaveLabels(IDocumentRepository repository, JsonFormat json, Graph graph, NodeLabels labels,
     string path)
 {
-    NodeLabels labels = new();
-    labels.ByNodeId[start.Id] = "Start";
-    labels.ByNodeId[goal.Id] = "Goal";
-
     NodeheimDocument document = repository.Create();
     document.Set(EngineOwner.Graph, graph);
     document.Set(MyAppOwner.Labels, labels);
@@ -156,13 +152,25 @@ static void SaveLabels(IDocumentRepository repository, JsonFormat json, Graph gr
 
 ### Define the model
 
-`NodeLabels` contains one label per `Node`: the dictionary `ByNodeId` maps the `Id` of a `Node` to its label. A model needs no base class and no interface.
+`NodeLabels` contains one label per `Node`: the read-only dictionary `ByNodeId` maps the `Id` of a `Node` to its label, and `Set` adds or replaces the label of a `Node`. A model needs no base class and no interface.
 
 ```csharp
 internal sealed class NodeLabels
 {
-    public Dictionary<Guid, string> ByNodeId { get; } = new();
+    private readonly Dictionary<Guid, string> _byNodeId = new();
+
+    public IReadOnlyDictionary<Guid, string> ByNodeId => _byNodeId;
+
+    public void Set(Guid nodeId, string text) => _byNodeId[nodeId] = text;
 }
+```
+
+The application creates the model and fills it; `start` and `goal` are the `Node`s from *Work with the graph*.
+
+```csharp
+NodeLabels labels = new();
+labels.Set(start.Id, "Start");
+labels.Set(goal.Id, "Goal");
 ```
 
 ### Define the owner
@@ -174,7 +182,7 @@ using Nodeheim.Persistence;
 
 internal sealed class MyAppOwner : ISectionOwner
 {
-    public const string OwnerName = "myApp";
+    private const string OwnerName = "myApp";
 
     public static SectionKey<NodeLabels> Labels { get; } = new(OwnerName, "labels");
 
@@ -266,9 +274,11 @@ To reject the section in either snippet, `Read` adds a rejection to its `Section
 
 ### Define the section mapper
 
-`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, so `Read` can recognize content of an older version. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. If `ContentVersion` is null, no version is saved; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s. An `IssueDefinition` takes the place, the code and the kind; the place is usually the section name, taken from the section key, which gives issue codes such as `myApp.labels:invalidItem`. This keeps the issue codes of different owners apart.
+`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. The constants hold the names of the tree elements that `Write` writes and `Read` expects. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, and `Read` receives it as `section.ContentVersion`. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. This example has only the version `1.0`, so `Read` rejects every other version: content of a newer minor version can contain data that `Read` does not know, and the next `Save` would lose it. If `ContentVersion` is null, no version is saved; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s. An `IssueDefinition` takes the place, the code and the kind; the place is usually the section name, taken from the section key, which gives issue codes such as `myApp.labels:invalidItem`. This keeps the issue codes of different owners apart.
 
 The content of a section is yours. As its owner, you decide its structure and meaning. The engine does not report unknown names in it; if you want that, check for them in your section mapper.
+
+`NodeLabelsMapper.cs` **(a)**: names, issue codes and content version
 
 ```csharp
 using Nodeheim.Issues;
@@ -276,6 +286,14 @@ using Nodeheim.Persistence;
 
 internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 {
+    private const string ItemsName = "items";
+    private const string LabelName = "label";
+    private const string NodeName = "node";
+    private const string TextName = "text";
+
+    private static readonly IssueDefinition InvalidStructure =
+        new(MyAppOwner.Labels.Name, "invalidStructure", IssueKind.Rejection);
+
     private static readonly IssueDefinition UnsupportedContentVersion =
         new(MyAppOwner.Labels.Name, "unsupportedContentVersion", IssueKind.Rejection);
 
@@ -286,30 +304,35 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
     public ContentVersion? ContentVersion => new(1, 0);
 
-    // Write: see "Write the section" below.
+    // (b): write the section
 
-    // Read: see "Read the section" below.
+    // (c), (d): read the section
 }
 ```
 
 ### Write the section
 
-`Write` returns the children of the branch that forms the content, built from the tree elements described in *Build and read section content*. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*). The order in which `Write` returns the children does not affect the state id.
+`Write` returns the children of the branch that forms the content, built from the tree elements described in *Build and read section content*. Here that is one branch `items` that holds the labels. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The branch `items` is written also without labels (see *Build and read section content*), so `Read` can tell an empty list from a missing one: a missing or misnamed `items` is rejected instead of loading as an empty model that the next `Save` writes. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*). The order in which `Write` returns the children does not affect the state id.
+
+`NodeLabelsMapper.cs` **(b)**: write the section
 
 ```csharp
-    public IEnumerable<TreeElement> Write(NodeLabels model)
-    {
-        return
-        [
-            TreeElement.Branches("label", model.ByNodeId, label =>
-                [TreeElement.Leaf("node", TreeConvert.ToValue(label.Key)), TreeElement.Leaf("text", label.Value)]),
-        ];
-    }
+    public IEnumerable<TreeElement> Write(NodeLabels model) =>
+    [
+        TreeElement.Branch(ItemsName,
+            TreeElement.Branches(LabelName, model.ByNodeId, entry =>
+            [
+                TreeElement.Leaf(NodeName, TreeConvert.ToValue(entry.Key)),
+                TreeElement.Leaf(TextName, entry.Value),
+            ])),
+    ];
 ```
 
 ### Read the section: check the content
 
-`Read` knows what `Write` wrote and expects exactly that, using the read method that matches each tree element (see *Build and read section content*). Here, `Read` first checks the content version and rejects content of any other version with `UnsupportedContentVersion`. `section.Content` is never `null`: a section without exactly one usable content is rejected before `Read` is called. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so the document that `Load` returns has no model for this section (see *Load a document*). After a rejection, `issues.Add` throws an `InvalidOperationException`.
+`Read` knows what `Write` wrote and expects exactly that, using the read method that matches each tree element (see *Build and read section content*). Here, `Read` first checks the content version and rejects content of any other version with `UnsupportedContentVersion`. `section.Content` is never `null`: a section without exactly one usable content is rejected before `Read` is called. `Read` then takes the branches `label` from the branch `items`. `GetElement` returns `null` if `items` is missing or occurs more than once, and `GetElements` returns `null` if `items` has a value instead of children; in both cases, `Read` rejects the section with `InvalidStructure`. Otherwise, `items` contains the branches `label`, possibly none. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so the document that `Load` returns has no model for this section (see *Load a document*). After a rejection, `issues.Add` throws an `InvalidOperationException`.
+
+`NodeLabelsMapper.cs` **(c)**: check the content
 
 ```csharp
     public NodeLabels? Read(Section section, SectionIssues issues)
@@ -319,24 +342,38 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
             issues.Add(UnsupportedContentVersion, "Unsupported content version.");
             return null;
         }
+
+        if (section.Content.GetElement(ItemsName)?.GetElements(LabelName) is not { } items)
+        {
+            issues.Add(InvalidStructure, "The list of labels is missing or unreadable.");
+            return null;
+        }
 ```
 
 ### Read the section: read the items
 
-`Read` then reads the branches `label` with `GetElements`; as the comment says, the result is never `null` here, and `?? []` only satisfies the compiler. `Write` gave each `label` exactly one leaf `node` and one leaf `text`, so `Read` reads them with `GetValue` (see *Build and read section content*). `TreeConvert.TryToGuid` converts the `node` value back to a `Guid`, and `TryAdd` refuses a second label for the same `Node`. `Read` reports a faulty or duplicate label as the discrepancy `InvalidItem`, skips it, and reads the other labels. Passing `item` to `issues.Add` records where in the document the problem lies. Reporting and skipping a faulty or duplicate label is the choice of this example; the application decides.
+`Read` then reads each branch `label` in `items`. `Write` gave each `label` exactly one leaf `node` and one leaf `text`, so `Read` reads them with `GetValue` (see *Build and read section content*). `TreeConvert.TryToGuid` converts the `node` value back to a `Guid`. A label without a readable `node` or `text`, and a second label for a `Node` that already has one, are each reported as the discrepancy `InvalidItem`; `Read` skips that label and reads the other labels. `Set` adds every other label to the model. Passing `item` to `issues.Add` records where in the document the problem lies. Reporting and skipping a faulty or duplicate label is the choice of this example; the application decides.
+
+`NodeLabelsMapper.cs` **(d)**: read the items
 
 ```csharp
         NodeLabels labels = new();
-
-        // Never null here: the engine rejects a section whose content is a leaf with more than whitespace.
-        foreach (TreeElement item in section.Content.GetElements("label") ?? [])
+        foreach (TreeElement item in items)
         {
-            string? text = item.GetValue("text");
-            if (!TreeConvert.TryToGuid(item.GetValue("node"), out Guid nodeId) || text is null
-                || !labels.ByNodeId.TryAdd(nodeId, text))
+            string? text = item.GetValue(TextName);
+            if (!TreeConvert.TryToGuid(item.GetValue(NodeName), out Guid nodeId) || text is null)
             {
-                issues.Add(InvalidItem, "A label needs one node and one text, and each node only one label.", item);
+                issues.Add(InvalidItem, "A label needs one node and one text.", item);
+                continue;
             }
+
+            if (labels.ByNodeId.ContainsKey(nodeId))
+            {
+                issues.Add(InvalidItem, "The node already has a label.", item);
+                continue;
+            }
+
+            labels.Set(nodeId, text);
         }
 
         return labels;
@@ -345,7 +382,7 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 
 ### Get own data after loading
 
-After `Load` returns a document, `Get` returns the model of a section key, which is the model that `Read` returned. `Read` stored each label under the `Id` of its `Node`, so `ByNodeId` finds the label of each `Node` of the loaded `Graph`.
+After `Load` returns a document, `TryGet` gives the model of a section key, which is the model that `Read` returned. It returns `false` if the file lacks the section or the section is rejected (see *Traps*). `Read` stored each label under the `Id` of its `Node`, so `ByNodeId` finds the label of each `Node` of the loaded `Graph`. Here, `PrintLabels` prints nothing without a `Graph`, and "(no label)" for a `Node` without a label, also if the labels are missing; the application decides what to do in these cases.
 
 ```csharp
 using Nodeheim.Domain;
@@ -353,11 +390,13 @@ using Nodeheim.Persistence;
 
 static void PrintLabels(NodeheimDocument document)
 {
-    NodeLabels labels = document.Get(MyAppOwner.Labels);
-    Graph graph = document.Get(EngineOwner.Graph);
+    if (!document.TryGet(EngineOwner.Graph, out Graph? graph))
+        return;
+
+    document.TryGet(MyAppOwner.Labels, out NodeLabels? labels);
     foreach (Node node in graph.Nodes)
     {
-        string label = labels.ByNodeId.GetValueOrDefault(node.Id, "(no label)");
+        string label = labels?.ByNodeId.GetValueOrDefault(node.Id) ?? "(no label)";
         Console.WriteLine($"{label}: {node.Neighbors.Count} neighbors");
     }
 }

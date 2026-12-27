@@ -9,7 +9,7 @@ The content of a `section` is yours. As its `owner`, you decide its structure an
 ```json
 {
   "nodeheimFormat": "0.2",
-  "stateId": "b5afbf4edf22c9ec79cecbe21c08bc30",
+  "stateId": "ad90802e3faabf09722e2aafa66a2afc",
   "sections": {
     "engine.graph": {
       "contentVersion": "0.2",
@@ -35,7 +35,7 @@ The content of a `section` is yours. As its `owner`, you decide its structure an
     "myApp.labels": {
       "contentVersion": "1.0",
       "content": {
-        "labels": {
+        "items": {
           "label": [
             {
               "node": "02842e5d-b9cc-4eb3-bdeb-da503b15a268",

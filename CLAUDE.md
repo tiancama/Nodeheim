@@ -32,7 +32,8 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 - **Errors.** Problems in file content: `issue`s (`rejection` or `discrepancy`, per the specification). `environment error`s, such as I/O, and errors in code (wiring, violated contracts): exceptions.
 - **Checks.** Check what the engine needs to stay stable; everything else belongs to whoever builds with it.
 - **Public API.** Change public signatures and behaviour only as the task specifies. Nothing becomes `public` unless the task says so.
-- **Specification.** When a task changes behaviour that `docs/DOCUMENT-SPECIFICATION.md` describes, update the specification in the same commit. Report any other difference between code and specification; do not change either to match the other.
+- **Specification.** `docs/DOCUMENT-SPECIFICATION.md` states what Nodeheim promises, not everything the code accepts. Update it in the same commit when a task changes a promise. Report a broken promise; do not change code or specification to hide it.
+- **Questions.** Clarify before starting what affects the public API, the document format or the goal of the task. Decide the rest.
 - **Code style.** Follow `.editorconfig`. Loops always with braces; guard clauses (`if` + `return`/`throw`) without. `=>` at the end of the line.
 - **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.
 - **XML doc.** When a task changes or adds a public member, including its behaviour, update its XML doc in the same commit, following `docs/XML-DOC-RULES.md`.

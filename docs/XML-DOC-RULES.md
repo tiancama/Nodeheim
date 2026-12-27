@@ -57,7 +57,7 @@ Only these tags; any other tag is forbidden (among others `<value>`, `<para>`, `
 - judging adjectives ("efficient", "robust", "simple");
 - "Note that", hedging, guesses about behaviour;
 - history; examples beyond one line; links to guides or other documents;
-- rules of the file format; they belong in `docs/DOCUMENT-SPECIFICATION.md`.
+- rules of the file format; they belong in `docs/DOCUMENT-SPECIFICATION.md`. Exception: a rule that the member itself checks, such as the name rule in `TreeElement.IsValidName`.
 
 ## Existing XML doc
 

@@ -30,12 +30,13 @@ Terms: `docs/UBIQUITOUS-LANGUAGE.md`. Decisions: `docs/adr/`. Document format: `
 ## Conventions
 
 - **Errors.** Problems in file content: `issue`s (`rejection` or `discrepancy`, per the specification). `environment error`s, such as I/O, and errors in code (wiring, violated contracts): exceptions.
+- **Checks.** Check what the engine needs to stay stable; everything else belongs to whoever builds with it.
 - **Public API.** Change public signatures and behaviour only as the task specifies. Nothing becomes `public` unless the task says so.
 - **Specification.** When a task changes behaviour that `docs/DOCUMENT-SPECIFICATION.md` describes, update the specification in the same commit. Report any other difference between code and specification; do not change either to match the other.
 - **Code style.** Follow `.editorconfig`. Loops always with braces; guard clauses (`if` + `return`/`throw`) without. `=>` at the end of the line.
 - **Member order** (as StyleCop SA1201–SA1204; StyleCop is not used): fields, constructors, events, properties, methods; within each: `public`, `internal`, `protected`, `private`; `const` before fields, `static` before instance.
 - **XML doc.** When a task changes or adds a public member, including its behaviour, update its XML doc in the same commit, following `docs/XML-DOC-RULES.md`.
-- **XML doc.** Internal members: XML doc only where the name is not enough, as a `<summary>` of one sentence; keep existing comments true in the same commit.
+- **XML doc.** Types and members that package users cannot see get plain `//` comments, no XML doc, and only where the name is not enough. This includes `public` members of `internal` types and `internal` members shared through `InternalsVisibleTo`. Keep existing comments true in the same commit.
 - **Package README.** When a task changes or adds a public member, including its behaviour, update `docs/package/README.md` in the same commit, following `docs/PACKAGE-README-RULES.md`.
 - **Issue codes.** When a change adds, removes or changes an issue code or its effect, update `docs/package/ISSUE-CODES.md` in the same commit.
 - **Changelog.** When a change is noticeable to a package user, add one line per change to section `[Unreleased]` of `CHANGELOG.md` (Keep a Changelog) in the same commit. No lines for internal refactoring, documentation fixes or tests.

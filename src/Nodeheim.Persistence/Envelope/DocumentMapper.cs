@@ -26,11 +26,8 @@ internal static class DocumentMapper
     // if the state ID computed after all structure checks differs from stateId. The inside of the sections is not
     // checked; that is up to ReadSection.
     //
-    // Format contract: The root element is named nodeheim and has exactly one child each named nodeheimFormat,
-    // stateId, and sections, and no other children. The text of nodeheimFormat is 0.2; it is checked right after the
-    // name of the root element, because another format version may structure the document differently. stateId is a
-    // leaf with any text. sections has at least one child; the name of each child is its section name, and each
-    // section name occurs only once, checked before any section is read.
+    // The format version is checked right after the name of the root element, because another format version may
+    // structure the document differently.
     public static IReadOnlyDictionary<string, TreeElement>? Read(TreeElement root, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(root);
@@ -95,10 +92,6 @@ internal static class DocumentMapper
 
     // Writes a document with the given sections, as built by CreateSection. Throws ArgumentException if sections is
     // empty, contains null, or contains a section name more than once.
-    //
-    // Format contract: The document is written in the order of CanonicalOrder. The state ID is a hash of the document
-    // without the state ID. The document is built once as a tree without the state ID, whose hash yields the state
-    // ID; the tree with the state ID is then written to writer.
     public static void Write(IDocumentWriter writer, IReadOnlyList<TreeElement> sections)
     {
         ArgumentNullException.ThrowIfNull(writer);
@@ -140,12 +133,6 @@ internal static class DocumentMapper
     // null comes with exactly one EnvelopeIssues.InvalidSectionStructure and no other issue of the section. A returned
     // section may come with EnvelopeIssues.UnexpectedChild and EnvelopeIssues.InvalidContentVersion discrepancies.
     // Which content versions are accepted and the inside of the content are not checked; that is up to the owner.
-    //
-    // Format contract: content occurs exactly once, as a leaf or a branch; a leaf with text rejects the section, a
-    // leaf without text is passed on unchanged as empty content. contentVersion is optional; a missing one is passed
-    // on as null without an issue. One that occurs more than once, is a branch, or is not in the form major.minor is
-    // not passed to the owner and is reported once as EnvelopeIssues.InvalidContentVersion. Every other child of a
-    // section is not passed to the owner and is reported as EnvelopeIssues.UnexpectedChild once per occurrence.
     internal static Section? ReadSection(TreeElement sectionEntry, IIssueCollector issues)
     {
         ArgumentNullException.ThrowIfNull(sectionEntry);

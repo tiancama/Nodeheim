@@ -3,9 +3,6 @@
 namespace Nodeheim.Persistence;
 
 // The section mapper of engine.graph, which maps the section to a Graph.
-//
-// Format contract: The content version of engine.graph is 0.2; missing or another version rejects the section with
-// engine.graph:unsupportedContentVersion.
 internal sealed class GraphSectionMapper : ISectionMapper<Graph>
 {
     public SectionKey<Graph> SectionKey => EngineOwner.Graph;

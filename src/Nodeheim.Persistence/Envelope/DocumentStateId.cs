@@ -5,14 +5,6 @@ using System.Text;
 namespace Nodeheim.Persistence;
 
 // The computation of the state ID of a document.
-//
-// Format contract: The state ID is computed over the document tree without the child stateId of the root element.
-// The tree is traversed depth-first from the root element, each tree element before its children, with children in
-// the order of CanonicalOrder; repetitions do not count. Each tree element contributes its name, a type byte (0x00
-// for a leaf, 0x01 for a branch), and then either its text or the number of its children followed by the children.
-// Texts and names are encoded as UTF-8 and preceded by their length in bytes; lengths and numbers are 4-byte
-// unsigned big-endian integers. The state ID consists of the first 16 bytes of the SHA-256 hash of this sequence,
-// written as lowercase hexadecimal.
 internal static class DocumentStateId
 {
     private const byte LeafType = 0x00;

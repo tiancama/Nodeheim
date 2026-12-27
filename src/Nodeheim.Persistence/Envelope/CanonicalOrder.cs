@@ -4,13 +4,6 @@ using Nodeheim.Persistence.Adapters;
 namespace Nodeheim.Persistence;
 
 // The canonical order in which a document is written and its state ID is computed.
-//
-// Format contract: The root element has the children nodeheimFormat, stateId, and sections in this order; a section
-// has contentVersion, content, and then any further children. Every other list of children, including the sections,
-// is sorted by one rule: by name; for the same name, a leaf before a branch; leaves by their text; branches by
-// comparing their sorted children in turn, and a branch whose children are a prefix of the other's first. Names and
-// texts are compared as UTF-8 bytes. A tree element without children counts as a leaf, even if it carries
-// repetitions. Repetitions do not take part in the comparison and are kept.
 internal static class CanonicalOrder
 {
     private static readonly string[] RootOrder =

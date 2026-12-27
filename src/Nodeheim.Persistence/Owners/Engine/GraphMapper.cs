@@ -138,9 +138,6 @@ internal static class GraphMapper
     }
 
     // Writes the children of the content of the engine.graph section: nodes and connections.
-    //
-    // Format contract: Each connection is written once. The order of IDs and connections is left to the canonical
-    // order of the document.
     internal static IEnumerable<TreeElement> Write(Graph graph)
     {
         List<Guid> ids = [];

@@ -6,12 +6,6 @@ namespace Nodeheim.Persistence;
 
 // A writer for documents in XML.
 //
-// Format contract: Each value is written as an XML element named after its field, in the Nodeheim namespace as the
-// default namespace without a prefix; each value of a repeated field becomes an XML element with the name of the
-// field. Text is escaped, without CDATA, and a carriage return is written as &#xD;. An empty text, a group without
-// fields, and a group whose repeated fields have no values are written as <x />. The output starts with an XML
-// declaration and is UTF-8 without a byte order mark, indented by two spaces, with LF as line ending and a final LF.
-//
 // The writer detects the end of the document when the root group is closed. It then releases its XmlWriter, which
 // flushes the output, and writes the final LF; it does not close the stream.
 internal sealed class XmlDocumentWriter : IDocumentWriter

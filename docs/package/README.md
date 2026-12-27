@@ -14,6 +14,8 @@ Nodeheim requires .NET 10. An application adds these packages:
 
 `Nodeheim.Domain`, `Nodeheim.Issues`, and `Nodeheim.Persistence.Abstractions` follow as dependencies. For the graph without saving and loading, `Nodeheim.Domain` alone is enough.
 
+The file `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence` describes the JSON and XML files, for creating, checking, or editing them without Nodeheim.
+
 ## Work with the graph
 
 A `Graph` contains `Node`s and manages the connections between them. `AddNode` adds a `Node` to the `Graph`, and `Connect` connects two `Node`s of the same `Graph`.

@@ -6,10 +6,6 @@ namespace Nodeheim.Persistence;
 
 // A writer for documents in JSON.
 //
-// Format contract: The root group is written as an object without a name. A group is written as an object, a repeated
-// field as an array regardless of the number of values, and a text as a string. The output is UTF-8 without a byte
-// order mark, indented by two spaces, with LF as line ending and a final LF.
-//
 // The writer detects the end of the document when the root group is closed. It then flushes its output, writes the
 // final LF, and releases its resources; it does not close the stream.
 internal sealed class JsonDocumentWriter : IDocumentWriter

@@ -11,6 +11,7 @@
 - `IDocumentRepository.ComputeStateId` returns the state id that `Save` would write, to detect unsaved changes. Breaking: implementations must add the method.
 - `DocumentEntryBuilder.HasRejection`.
 - `TreeConvert.ToValue(long)` and `TreeConvert.TryToInt64`.
+- `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence`.
 
 ### Changed
 

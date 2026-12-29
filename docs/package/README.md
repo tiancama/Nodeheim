@@ -103,7 +103,7 @@ The document holds a reference to the `Graph`, not a copy. Changes made to the `
 
 `Save` overwrites an existing file without asking.
 
-A repository knows only the format objects that you passed to it with `AddFormat`. You pass exactly one of them to each `Save`; any other object, even another `new JsonFormat()`, is rejected. The property `Formats` of the repository contains all its format objects. You can search it in three ways:
+A repository knows only the format objects that you passed to it with `AddFormat`. You pass exactly one of them to each `Save`; any other object, even another `new JsonFormat()`, makes `Save` throw an `ArgumentException`. The property `Formats` of the repository contains all its format objects. You can search it in three ways:
 
 - **By C# type:** Recommended if the format is fixed in the code, because the compiler catches typing errors.
 
@@ -244,7 +244,7 @@ labels
     └── text: Goal
 ```
 
-`Write` builds this tree, and `Read` reads it back. Each write method has a matching read method:
+`Write` builds this tree, and `Read` reads it back. What `Write` returns becomes the children of `section.Content`; if the section is missing from the file, `Read` is not called. Each write method has a matching read method:
 
 | Write | Read | For |
 |---|---|---|
@@ -433,18 +433,16 @@ if (values is null)
     issues.Add(InvalidStructure, "The list of marked nodes is unreadable.", parent);
     return null;
 }
-else
+
+foreach (string value in values)
 {
-    foreach (string value in values)
+    if (TreeConvert.TryToGuid(value, out Guid id))
     {
-        if (TreeConvert.TryToGuid(value, out Guid id))
-        {
-            model.MarkedNodeIds.Add(id);
-        }
-        else
-        {
-            issues.Add(InvalidItem, $"The marked node '{value}' is not a GUID.", parent);
-        }
+        model.MarkedNodeIds.Add(id);
+    }
+    else
+    {
+        issues.Add(InvalidItem, $"The marked node '{value}' is not a GUID.", parent);
     }
 }
 ```
@@ -546,7 +544,7 @@ else if (titles is not [])
 
 - **Cancellation:** Both take a `CancellationToken`; a cancellation throws an `OperationCanceledException`. `SaveAsync` can be cancelled only before writing begins.
 - **Invalid arguments:** The exception is thrown at the call, not at the `await`.
-- **User interface when saving:** `SaveAsync` can take time before it returns. A large document can therefore block the user interface.
+- **User interface when saving:** The call to `SaveAsync` itself can take time, even before the `await`. A large document can therefore block the user interface.
 - **User interface when loading:** `Read` of a section mapper can run on another thread. Update the user interface only after the `await` of `LoadAsync`.
 
 `PrintIssues` is the method from *Load a document*.

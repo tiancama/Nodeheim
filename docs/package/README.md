@@ -1,26 +1,28 @@
 # Nodeheim
 
-Nodeheim is a .NET 10 library for a graph of connected nodes. It saves and loads the graph together with your application's own data, as JSON or XML files. The library is in early development, and its API will change.
+Nodeheim is a .NET 10 library for nodes that can be connected to each other and are managed centrally by a graph. Nodeheim can save and load the graph and an application's own data as JSON or XML files. The library is in an early stage of development, so the API and the file format can still change.
 
 ## Packages
 
-Nodeheim requires .NET 10. An application adds these packages:
+Nodeheim requires .NET 10. Which packages you need depends on what you want to do:
 
-| Package | Purpose |
+| Package | What you need it for |
 |---|---|
-| `Nodeheim.Persistence` | Creates, loads, and saves documents. A document is the stored unit that contains the graph and the application's data. |
-| `Nodeheim.Persistence.Json` or `Nodeheim.Persistence.Xml` | Provides the document format, which maps a document to JSON or XML bytes. Both packages can be added. |
-| `Nodeheim.Persistence.Files` | Provides the storage, which reads and writes the bytes of each document as a file. |
+| `Nodeheim.Domain` | Work with the graph. |
+| `Nodeheim.Persistence` | Create, load, and save documents. A document is the unit that is saved. You attach what it should contain, for example the graph and your own data. |
+| `Nodeheim.Persistence.Json` | Save and load documents in the JSON format. |
+| `Nodeheim.Persistence.Xml` | Save and load documents in the XML format. |
+| `Nodeheim.Persistence.Files` | Store documents as files. |
 
-All packages in the table use the namespace `Nodeheim.Persistence`; the graph is in `Nodeheim.Domain`, issues are in `Nodeheim.Issues`.
+For the graph without saving and loading, `Nodeheim.Domain` is enough. To save to files, you need `Nodeheim.Persistence`, `Nodeheim.Persistence.Files`, and at least one of the two formats; `Nodeheim.Domain` then comes along as a dependency.
 
-`Nodeheim.Domain`, `Nodeheim.Issues`, and `Nodeheim.Persistence.Abstractions` follow as dependencies. For the graph without saving and loading, `Nodeheim.Domain` alone is enough. A project that only defines owners and section mappers needs only `Nodeheim.Persistence.Abstractions`.
+The graph is in the namespace `Nodeheim.Domain`. Issues, the problems reported while loading, are in `Nodeheim.Issues`. Everything else that this README uses is in `Nodeheim.Persistence`.
 
-The file `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence` describes the JSON and XML files, for creating, checking, or editing them without Nodeheim.
+The file `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence` describes the JSON and XML files, so that you can create, check, or edit them without Nodeheim.
 
 ## Work with the graph
 
-A `Graph` contains `Node`s and manages the connections between them. `AddNode` adds a `Node` to the `Graph`, and `Connect` connects two `Node`s of the same `Graph`.
+A `Graph` manages `Node`s and the connections between them. `AddNode` adds a `Node` to the `Graph`, and `Connect` connects two `Node`s of the same `Graph`. Conversely, `Disconnect` disconnects two `Node`s, and `RemoveNode` removes a `Node` together with its connections.
 
 ```csharp
 using Nodeheim.Domain;
@@ -36,13 +38,36 @@ graph.Connect(start, middle);
 graph.Connect(middle, goal);
 ```
 
-Connections are undirected: after `graph.Connect(start, middle)`, `start.Neighbors` contains `middle`, and `middle.Neighbors` contains `start`. Only the `Graph` changes connections. Each `Node` has an `Id` of C# type `Guid`. A `Graph` is an object in memory; to keep it, it is saved in a document.
+Connections are undirected: after `graph.Connect(start, middle)`, `start.Neighbors` contains the node `middle`, and `middle.Neighbors` contains `start`. Only the `Graph` changes connections. Each `Node` has an `Id` of C# type `Guid`.
 
 ## Save and load
 
+### How a document is structured
+
+A document consists of sections. This example contains the graph and your application's own data, here labels for the `Node`s:
+
+```text
+Document
+├── Section "engine.graph"    Owner: engine    Model: Graph
+└── Section "myApp.labels"    Owner: myApp     Model: NodeLabels
+```
+
+- **Section:** a named part of the document. Each section stores exactly one model.
+- **Model:** the C# object that your application works with, for example a `Graph`.
+- **Owner:** who a section belongs to. The owner defines which data its sections contain and how that data is structured. For the graph, this is Nodeheim itself, with the `EngineOwner`. For your own data, you write an owner.
+- **Section mapper:** converts a model into the content of its section on save, and back on load. An owner provides one for each of its sections.
+
+To save only the graph, you need neither an owner nor a section mapper of your own. *Save your own data* shows how to write both.
+
 ### Compose the repository
 
-Loading and saving need a repository: the object that loads and saves documents with the document formats, the storage and the owners it is composed of. Its interface is `IDocumentRepository`. `DocumentRepositoryBuilder` composes it once, before the first `Load` or `Save`. A builder collects the parts step by step and creates the result with `Build`. `AddFormat` registers a document format, here both `JsonFormat` and `XmlFormat`; `Save` writes in the document format it is given, and `Load` recognizes the document format from the file content. `UseStorage` sets the storage, here `FileStorage`, which stores each document as a file. `AddOwner` registers an owner: the part that defines the structure and meaning of the content of its sections. `EngineOwner` is the owner of the section `engine.graph`.
+A repository loads and saves documents. You compose it once with the `DocumentRepositoryBuilder`, before the first `Load` or `Save`. The builder needs three things:
+
+- **In which format?** `AddFormat` adds a document format, an object of type `IDocumentFormat`. Nodeheim provides `JsonFormat` and `XmlFormat`; one is enough.
+- **Where to?** `UseStorage` sets the storage, the place where documents are kept. `FileStorage` stores each document as a file. For another place, for example a database, you implement `IDocumentStorage`.
+- **Which data?** `AddOwner` adds an owner, so that the repository can save and load its sections. With `EngineOwner`, this is the graph.
+
+`Build` creates the repository from them, an `IDocumentRepository`. If one of the three is missing, `Build` throws an `InvalidOperationException`.
 
 ```csharp
 using Nodeheim.Persistence;
@@ -58,35 +83,60 @@ IDocumentRepository repository = new DocumentRepositoryBuilder()
 
 ### Save a document
 
-A document consists of sections, and each section contains the content of exactly one model. The model is the object in memory that the application works with, here the `Graph`. `repository` and `json` are the objects from *Compose the repository*. `Create` returns a new document, `Set(EngineOwner.Graph, graph)` attaches the `Graph` as the model of the section `engine.graph`, and `Save` writes the document in the document format `json`. The document keeps a reference to the `Graph`, not a copy, so changes made to the `Graph` after `Set` are written by the next `Save`.
+`Create` returns a new document. `Set(EngineOwner.Graph, graph)` attaches the `Graph` as the model of the section `engine.graph`, and `Save` writes the document in the document format that you pass.
 
 ```csharp
 using Nodeheim.Domain;
 using Nodeheim.Persistence;
 
-static void SaveGraph(IDocumentRepository repository, JsonFormat json, Graph graph, string path)
+static void SaveGraph(IDocumentRepository repository, IDocumentFormat format, Graph graph, string path)
 {
     NodeheimDocument document = repository.Create();
     document.Set(EngineOwner.Graph, graph);
-    repository.Save(path, document, json);
+    repository.Save(path, document, format);
 }
 ```
 
-`Save` accepts only a document format object that the repository was composed with, such as `json`. `Formats` contains these objects, so where `json` is not at hand, the third argument of `Save` can be looked up by its `Name`, `"JSON"`:
+With the objects from *Compose the repository*, `SaveGraph(repository, json, graph, "graph.json")` saves the graph as JSON.
 
-```csharp
-repository.Save(path, document, repository.Formats.Single(format => format.Name == "JSON"));
-```
+The document holds a reference to the `Graph`, not a copy. Changes made to the `Graph` after `Set` are therefore written by the next `Save`.
 
-or by its C# type:
+`Save` overwrites an existing file without asking.
 
-```csharp
-repository.Save(path, document, repository.Formats.OfType<JsonFormat>().Single());
-```
+A repository knows only the format objects that you passed to it with `AddFormat`. You pass exactly one of them to each `Save`; any other object, even another `new JsonFormat()`, is rejected. The property `Formats` of the repository contains all its format objects. You can search it in three ways:
+
+- **By C# type:** Recommended if the format is fixed in the code, because the compiler catches typing errors.
+
+  ```csharp
+  IDocumentFormat format = repository.Formats.OfType<JsonFormat>().Single();
+  ```
+
+- **By name:** The property `Name` of a format is a `string`, here `"JSON"` or `"XML"`. This fits, for example, if the user selects the format from a list.
+
+  ```csharp
+  IDocumentFormat format = repository.Formats.Single(f => f.Name == "JSON");
+  ```
+
+- **By file extension:** The property `DefaultFileExtensions` contains the usual file extensions of a format, for example `.json`. The result is `null` if no format uses the extension.
+
+  ```csharp
+  string extension = Path.GetExtension(path);
+  IDocumentFormat? format = repository.Formats.FirstOrDefault(f =>
+      f.DefaultFileExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase));
+  ```
 
 ### Load a document
 
-`Load` reads a document and adds problems in the file content to the `IssueCollection` as issues. An issue is either a rejection, which means the content is not accepted, or a discrepancy, such as an unknown section, which does not prevent loading. If the document is rejected, `Load` returns `null`, and the reason is found only in the issues. If one of its sections is rejected, `Load` returns the document without the model of that section. Check the issues after every `Load`, even if it returns a document. The file format is experimental: only documents with the format version `0.2` can be loaded, and a later version of Nodeheim may not load them anymore. The issue code `document:stateIdMismatch` means that the content does not match the state id in the file. The file `ISSUE-CODES.md` in the package `Nodeheim.Persistence` lists every issue code that Nodeheim reports while loading, with its effect and meaning.
+`Load` reads a document and recognizes the document format from the file content, not from the file extension. It adds problems in the content to the `IssueCollection` as issues. There are two kinds:
+
+- **Rejection:** A section or the whole document is not loaded. If a section is rejected, `Load` returns the document without the model of that section. If the whole document is rejected, `Load` returns `null`.
+- **Discrepancy:** A deviation is reported, and loading continues. The affected part can be missing from the loaded document.
+
+Therefore, check the issues after every `Load`, even if it returns a document.
+
+Currently, Nodeheim loads only documents with the format version `0.2`; any other version leads to a rejection of the whole document. If the content does not match the state id in the file, for example after an edit by hand, this is only a discrepancy, `document:stateIdMismatch`: the document is still loaded in full.
+
+The file `ISSUE-CODES.md` in the package `Nodeheim.Persistence` lists all issue codes that Nodeheim reports while loading.
 
 ```csharp
 using Nodeheim.Issues;
@@ -96,21 +146,29 @@ static NodeheimDocument? LoadDocument(IDocumentRepository repository, string pat
 {
     IssueCollection issues = new();
     NodeheimDocument? document = repository.Load(path, issues);
+    PrintIssues(issues);
+    return document;
+}
+
+static void PrintIssues(IssueCollection issues)
+{
     foreach (Issue issue in issues)
     {
         if (issue.Code == "document:stateIdMismatch")
+        {
             Console.WriteLine("The content does not match the state id in the file.");
-
-        Console.WriteLine($"{issue.Kind} {issue.Code} at {issue.Path}: {issue.Message}");
+        }
+        else
+        {
+            Console.WriteLine($"{issue.Kind} {issue.Code} at {issue.Path}: {issue.Message}");
+        }
     }
-
-    return document;
 }
 ```
 
 ### Detect unsaved changes
 
-`ComputeStateId` returns the state id that `Save` would write for the current state of a document. Within one run of the application, the result changes only when the content of the document changes. Comparing it with a result kept from after `Load`, `Create` or `Save` therefore shows whether the document has unsaved changes; the application keeps that result and decides what to do about them. A result of `ComputeStateId` is comparable only with other results of `ComputeStateId`. The state id in the file can differ from it without a change, for example for a value `1.0` written by hand and `1` written back by the section mapper.
+The state id is a checksum derived from the content of a document. If the content changes, the state id changes too; the order in which the content appears in the file does not matter. `ComputeStateId` computes it for the current state. To detect changes, you keep the result after `Load`, `Create`, or `Save` and compare it with a new one later.
 
 ```csharp
 string savedStateId = repository.ComputeStateId(document);
@@ -118,41 +176,19 @@ string savedStateId = repository.ComputeStateId(document);
 bool hasUnsavedChanges = repository.ComputeStateId(document) != savedStateId;
 ```
 
-## Store your own data
+What counts for the state id is the written text of a value: `1.0` and `1` give different state ids.
 
-An application saves its own data in the same document as the `Graph`. These parts work together:
+## Save your own data
 
-- **Model:** a C# class of the application; one instance of it is saved in one section (explained in *Define the model*). It can contain any data. Data that belongs to a `Node` refers to the `Node` by its `Id`; the `Id`s are saved with the `Graph`, so they still match after loading.
-- **Section:** as in *Save a document*. Its section name, such as `myApp.labels`, consists of the owner name, a dot, and a local name.
-- **Owner:** as in *Compose the repository*, here with the owner name `myApp` (see *Define the owner*). An owner can split its data into several small sections, such as `myApp.labels` and `myApp.notes`, or keep it in one section with one large model.
-- **Section key:** an object of C# type `SectionKey<TModel>` that identifies a section in code and specifies the C# type of its model, for example `MyAppOwner.Labels` for `myApp.labels` (explained in *Define the owner*).
-- **Section mapper:** implements `Write`, which converts the model into the content of its section on save and when `ComputeStateId` is called, and `Read`, which creates the model from the content on load (explained in *Define the section mapper*).
-- **Document tree:** the format-neutral structure of a document, which JSON and XML both map to. The content of every section is a branch of this tree.
-- **Tree element:** a part of the document tree. It has a name and either a value or children: a leaf has a value, a branch has children. Children with the same name under one parent form a repetition, which is how a list is written. `TreeElement` creates the tree elements.
+You can save your own data in the same document as the graph. To do so, you write three classes: a model with your data, an owner that the section belongs to, and a section mapper that converts the model into the content of the section and back.
 
-The following sections build these parts for a label per `Node`; *Build and read section content* explains the tree elements with examples of its own.
+The example saves one label per `Node`. Because the labels belong to the `Node`s, they are in the same document as the graph: the section `myApp.labels` next to `engine.graph`. The graph is not required: a document can also contain only your own data.
 
-### Save own data
+A project that only defines owners and section mappers needs only the package `Nodeheim.Persistence.Abstractions`.
 
-Own data is saved like the `Graph` (see *Save a document*). New here are the model `labels`, created and filled in *Define the model*, and its section key `MyAppOwner.Labels` (explained in *Define the owner*).
+### Write the model
 
-```csharp
-using Nodeheim.Domain;
-using Nodeheim.Persistence;
-
-static void SaveLabels(IDocumentRepository repository, JsonFormat json, Graph graph, NodeLabels labels,
-    string path)
-{
-    NodeheimDocument document = repository.Create();
-    document.Set(EngineOwner.Graph, graph);
-    document.Set(MyAppOwner.Labels, labels);
-    repository.Save(path, document, json);
-}
-```
-
-### Define the model
-
-`NodeLabels` contains one label per `Node`: the read-only dictionary `ByNodeId` maps the `Id` of a `Node` to its label, and `Set` adds or replaces the label of a `Node`. A model needs no base class and no interface.
+A model is an ordinary C# class; Nodeheim requires no particular base class or interface. `NodeLabels` maps the `Id` of a `Node` to its label. The `Id`s are saved with the graph, so the labels still match their `Node`s after loading.
 
 ```csharp
 internal sealed class NodeLabels
@@ -165,7 +201,7 @@ internal sealed class NodeLabels
 }
 ```
 
-The application creates the model and fills it; `start` and `goal` are the `Node`s from *Work with the graph*.
+You create the model and fill it; `start` and `goal` are the `Node`s from *Work with the graph*.
 
 ```csharp
 NodeLabels labels = new();
@@ -173,9 +209,9 @@ labels.Set(start.Id, "Start");
 labels.Set(goal.Id, "Goal");
 ```
 
-### Define the owner
+### Write the owner
 
-`MyAppOwner` is an owner that the application defines; it implements `ISectionOwner`. `Name` returns the owner name `myApp`. The section key `Labels` adds the local name `labels` and the C# type `NodeLabels` of the model, so it identifies the section `myApp.labels`. `RegisterMappers` registers one section mapper per section (explained in *Define the section mapper*). *Add another section* shows how to add a section.
+An owner implements `ISectionOwner`. `Name` is the owner name, here `myApp`. For each section, the owner has a section key: it identifies the section in code and specifies the C# type of its model. Here, `MyAppOwner.Labels` stands for the section `myApp.labels` with the model `NodeLabels`. `RegisterMappers` registers the section mapper, which *Write the section mapper* shows.
 
 ```csharp
 using Nodeheim.Persistence;
@@ -192,93 +228,46 @@ internal sealed class MyAppOwner : ISectionOwner
 }
 ```
 
-### Register the owner
+An owner can have several sections, for example `myApp.notes` in addition. Each section gets its own model, its own section key, and its own section mapper, which you also register in `RegisterMappers`. You can also save all your data in one model and therefore in a single section. How you divide it is up to you. As a guide: a rejection always costs the model of the whole section, while the other sections are still loaded.
 
-`AddOwner` registers `MyAppOwner` in addition to `EngineOwner`. `json` is the object from *Compose the repository*.
+### Write the section mapper
 
-```csharp
-using Nodeheim.Persistence;
+The content of a section is a tree of tree elements, which Nodeheim writes as JSON or XML. Each tree element has a name, and there are two kinds: a leaf has a value, always as a `string`. A branch has children, and each of them is again a tree element, so either a leaf or another branch. Several children with the same name form a list. As a tree, the labels from the example look like this:
 
-IDocumentRepository appRepository = new DocumentRepositoryBuilder()
-    .AddFormat(json)
-    .UseStorage(new FileStorage())
-    .AddOwner(new EngineOwner())
-    .AddOwner(new MyAppOwner())
-    .Build();
+```text
+labels
+├── label
+│   ├── node: Id of start
+│   └── text: Start
+└── label
+    ├── node: Id of goal
+    └── text: Goal
 ```
 
-### Build and read section content
-
-`Write` builds the content of a section from tree elements, and `Read` reads each of them back with the matching method:
+`Write` builds this tree, and `Read` reads it back. Each write method has a matching read method:
 
 | Write | Read | For |
 |---|---|---|
 | `Leaf` | `GetValue` | one value |
-| `Leaves` | `GetValues` | a list of values, as leaves with the same name |
-| `Branch` | `GetElement` | one object, as a branch whose children are its properties |
-| `Branches` | `GetElements` | a list of objects, as branches with the same name |
+| `Leaves` | `GetValues` | a list of values |
+| `Branch` | `GetElement` | an object whose properties are the children |
+| `Branches` | `GetElements` | a list of objects |
 
-A read method returns `null` if the content does not match the expectation, for example a branch where a leaf is expected, none or several where exactly one is expected, or a value where children are expected. An empty repetition equals a missing name: in both cases, `GetValues` and `GetElements` return an empty list, not `null`. A branch whose repetitions are all empty is still written; on load, `GetElement` finds it, and its lists are empty.
+For the `string` of a leaf, `TreeConvert` converts the C# types `Guid`, `double`, and `long`, and converts them back when reading. If you write a conversion yourself, use `CultureInfo.InvariantCulture`.
 
-`Leaf` accepts only a `string`, so `Write` converts a value of another C# type into a string first. `TreeConvert` provides this conversion for `Guid`, `double`, and `long`; a conversion that the application writes itself uses `CultureInfo.InvariantCulture`.
+What you build in `Write` is the blueprint for `Read`. Nodeheim does not know this blueprint: to Nodeheim, everything is a tree element, and you can call every read method on every tree element. Only you know what is in which place. By choosing the read method, you say what you expect there: if you wrote `text` with `Leaf`, you read it with `GetValue`.
 
-A list of values, here the `Id`s of marked `Node`s, is written with `Leaves` and read with `GetValues`. The comments mark where the application decides how to handle content that does not match.
+A file can deviate from your blueprint, for example after an edit by hand. `GetValue("text")` then returns `null` if `text` is missing, occurs more than once, or is a branch. If there is a leaf that is not empty where you expect a branch, you get `null` when you read its children. An empty or missing list is not an error: `GetValues` and `GetElements` then return an empty list.
 
-```csharp
-// Write:
-TreeElement.Leaves("node", markedNodeIds, id => TreeConvert.ToValue(id))
+#### Names, issue codes, and content version
 
-// Read:
-IReadOnlyList<string>? values = parent.GetValues("node");
-if (values is null)
-{
-    // A node is a branch instead of a leaf: the application decides.
-}
+The constants contain the names of the tree elements, so that `Write` and `Read` use the same ones.
 
-foreach (string value in values ?? [])
-{
-    if (TreeConvert.TryToGuid(value, out Guid id))
-    {
-        markedNodeIds.Add(id);
-    }
-    else
-    {
-        // Not a GUID: the application decides whether to skip, report, or reject.
-    }
-}
-```
+With `IssueDefinition`, you define which problems your section mapper reports. The section name at the beginning keeps the issue codes of different owners apart, for example `myApp.labels:invalidItem`.
 
-A nested branch groups values that belong together under one name, here the width and height of a size. `GetElement` reads the branch, and `GetValue` reads each of its leaves.
+`ContentVersion` is the version of your content and is saved with the section. With `null`, none is saved.
 
-```csharp
-// Write:
-TreeElement.Branch("size",
-    TreeElement.Leaf("width", TreeConvert.ToValue(width)),
-    TreeElement.Leaf("height", TreeConvert.ToValue(height)))
-
-// Read:
-TreeElement? size = parent.GetElement("size");
-if (size is not null
-    && TreeConvert.TryToNumber(size.GetValue("width"), out double width)
-    && TreeConvert.TryToNumber(size.GetValue("height"), out double height))
-{
-    // Use width and height.
-}
-else
-{
-    // Missing or unreadable: the application decides whether to skip, report, or reject.
-}
-```
-
-To reject the section in either snippet, `Read` adds a rejection to its `SectionIssues` and returns `null` at once, because `Add` throws an `InvalidOperationException` after a rejection.
-
-### Define the section mapper
-
-`NodeLabelsMapper` is the section mapper of `myApp.labels` and implements `ISectionMapper<TModel>`. `SectionKey` identifies its section. The constants hold the names of the tree elements that `Write` writes and `Read` expects. `ContentVersion` is the version of the content that `Write` writes; it is saved with the section, and `Read` receives it as `section.ContentVersion`. The engine does not check whether the version is supported; `Read` decides which versions it reads and which it rejects. This example has only the version `1.0`, so `Read` rejects every other version: content of a newer minor version can contain data that `Read` does not know, and the next `Save` would lose it. If `ContentVersion` is null, no version is saved; `Read` then receives `null` as `section.ContentVersion`. The section mapper decides what it reports, and a rejection that it adds is a section rejection (see *Load a document*). The owner defines its own issue codes as `IssueDefinition`s. An `IssueDefinition` takes the place, the code and the kind; the place is usually the section name, taken from the section key, which gives issue codes such as `myApp.labels:invalidItem`. This keeps the issue codes of different owners apart.
-
-The content of a section is yours. As its owner, you decide its structure and meaning. The engine does not report unknown names in it; if you want that, check for them in your section mapper.
-
-`NodeLabelsMapper.cs` **(a)**: names, issue codes and content version
+*`NodeLabelsMapper.cs` (a): names, issue codes, and content version*
 
 ```csharp
 using Nodeheim.Issues;
@@ -286,7 +275,7 @@ using Nodeheim.Persistence;
 
 internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 {
-    private const string ItemsName = "items";
+    private const string LabelListName = "labels";
     private const string LabelName = "label";
     private const string NodeName = "node";
     private const string TextName = "text";
@@ -310,16 +299,16 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
 }
 ```
 
-### Write the section
+#### Write
 
-`Write` returns the children of the branch that forms the content, built from the tree elements described in *Build and read section content*. Here that is one branch `items` that holds the labels. The labels are a list of objects, so `Branches` writes them as a repetition of branches `label`, one per entry of `ByNodeId`. Each `label` gets two leaves: `node` with the `Id`, which `TreeConvert` converts to a string, and `text` with the label. The branch `items` is written also without labels (see *Build and read section content*), so `Read` can tell an empty list from a missing one: a missing or misnamed `items` is rejected instead of loading as an empty model that the next `Save` writes. The same document tree gives the same state id; a changed name or value gives a different one (see *Detect unsaved changes*). The order in which `Write` returns the children does not affect the state id.
+The branch `labels` encloses the list of labels. It is written even without labels. `Read` can therefore tell an empty list from a missing or misnamed one.
 
-`NodeLabelsMapper.cs` **(b)**: write the section
+*`NodeLabelsMapper.cs` (b): write the section*
 
 ```csharp
     public IEnumerable<TreeElement> Write(NodeLabels model) =>
     [
-        TreeElement.Branch(ItemsName,
+        TreeElement.Branch(LabelListName,
             TreeElement.Branches(LabelName, model.ByNodeId, entry =>
             [
                 TreeElement.Leaf(NodeName, TreeConvert.ToValue(entry.Key)),
@@ -328,11 +317,13 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
     ];
 ```
 
-### Read the section: check the content
+#### Read: check the content
 
-`Read` knows what `Write` wrote and expects exactly that, using the read method that matches each tree element (see *Build and read section content*). Here, `Read` first checks the content version and rejects content of any other version with `UnsupportedContentVersion`. `section.Content` is never `null`: a section without exactly one usable content is rejected before `Read` is called. `Read` then takes the branches `label` from the branch `items`. `GetElement` returns `null` if `items` is missing or occurs more than once, and `GetElements` returns `null` if `items` has a value instead of children; in both cases, `Read` rejects the section with `InvalidStructure`. Otherwise, `items` contains the branches `label`, possibly none. If the section cannot be read, `Read` adds a rejection to `issues` and returns `null`, so the document that `Load` returns has no model for this section (see *Load a document*). After a rejection, `issues.Add` throws an `InvalidOperationException`.
+`Read` first checks the content version. Nodeheim only passes it on to you; what you do with it is up to you. For example, you can use a `switch` to read each version differently and so support several versions. The example knows only version `1.0` and rejects every other one, because a newer one can contain data that `Read` does not know and that would be lost on the next `Save`.
 
-`NodeLabelsMapper.cs` **(c)**: check the content
+`Read` then gets the list of labels. If `labels` is missing or unreadable, the section is rejected. After a rejection, you return `null` immediately; another `issues.Add` throws an `InvalidOperationException`.
+
+*`NodeLabelsMapper.cs` (c): check the content*
 
 ```csharp
     public NodeLabels? Read(Section section, SectionIssues issues)
@@ -343,33 +334,33 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
             return null;
         }
 
-        if (section.Content.GetElement(ItemsName)?.GetElements(LabelName) is not { } items)
+        if (section.Content.GetElement(LabelListName)?.GetElements(LabelName) is not { } labelElements)
         {
             issues.Add(InvalidStructure, "The list of labels is missing or unreadable.");
             return null;
         }
 ```
 
-### Read the section: read the items
+#### Read: read the labels
 
-`Read` then reads each branch `label` in `items`. `Write` gave each `label` exactly one leaf `node` and one leaf `text`, so `Read` reads them with `GetValue` (see *Build and read section content*). `TreeConvert.TryToGuid` converts the `node` value back to a `Guid`. A label without a readable `node` or `text`, and a second label for a `Node` that already has one, are each reported as the discrepancy `InvalidItem`; `Read` skips that label and reads the other labels. `Set` adds every other label to the model. Passing `item` to `issues.Add` records where in the document the problem lies. Reporting and skipping a faulty or duplicate label is the choice of this example; the application decides.
+A label without a readable `node` or `text` and a second label for the same `Node` are reported as a discrepancy and skipped; the other labels are read. If you pass `labelElement` to `issues.Add`, the issue contains the place in the document. Whether you skip the label or reject the section is up to you.
 
-`NodeLabelsMapper.cs` **(d)**: read the items
+*`NodeLabelsMapper.cs` (d): read the labels*
 
 ```csharp
         NodeLabels labels = new();
-        foreach (TreeElement item in items)
+        foreach (TreeElement labelElement in labelElements)
         {
-            string? text = item.GetValue(TextName);
-            if (!TreeConvert.TryToGuid(item.GetValue(NodeName), out Guid nodeId) || text is null)
+            string? text = labelElement.GetValue(TextName);
+            if (!TreeConvert.TryToGuid(labelElement.GetValue(NodeName), out Guid nodeId) || text is null)
             {
-                issues.Add(InvalidItem, "A label needs one node and one text.", item);
+                issues.Add(InvalidItem, "A label needs one node and one text.", labelElement);
                 continue;
             }
 
             if (labels.ByNodeId.ContainsKey(nodeId))
             {
-                issues.Add(InvalidItem, "The node already has a label.", item);
+                issues.Add(InvalidItem, "The node already has a label.", labelElement);
                 continue;
             }
 
@@ -380,9 +371,30 @@ internal sealed class NodeLabelsMapper : ISectionMapper<NodeLabels>
     }
 ```
 
-### Get own data after loading
+Nodeheim does not report unknown names in the content of your section, because only you know which names can occur there. If you want to report them, check for them in `Read`.
 
-After `Load` returns a document, `TryGet` gives the model of a section key, which is the model that `Read` returned. It returns `false` if the file lacks the section or the section is rejected (see *Traps*). `Read` stored each label under the `Id` of its `Node`, so `ByNodeId` finds the label of each `Node` of the loaded `Graph`. Here, `PrintLabels` prints nothing without a `Graph`, and "(no label)" for a `Node` without a label, also if the labels are missing; the application decides what to do in these cases.
+### Register, save, and load
+
+Compared with saving the graph, two lines are added: `AddOwner(new MyAppOwner())` and `Set(MyAppOwner.Labels, labels)`.
+
+```csharp
+using Nodeheim.Persistence;
+
+JsonFormat json = new();
+IDocumentRepository repository = new DocumentRepositoryBuilder()
+    .AddFormat(json)
+    .UseStorage(new FileStorage())
+    .AddOwner(new EngineOwner())
+    .AddOwner(new MyAppOwner())
+    .Build();
+
+NodeheimDocument document = repository.Create();
+document.Set(EngineOwner.Graph, graph);
+document.Set(MyAppOwner.Labels, labels);
+repository.Save("graph.json", document, json);
+```
+
+After loading, you get each model with `TryGet` and its section key. `TryGet` returns `false` if the section is missing from the file or was rejected. `PrintLabels` prints the label of each `Node`:
 
 ```csharp
 using Nodeheim.Domain;
@@ -402,53 +414,179 @@ static void PrintLabels(NodeheimDocument document)
 }
 ```
 
-### Add another section
+### Other forms of content
 
-To add the section `myApp.notes` to the same owner:
+The following snippets are parts of a section mapper. In `Write`, `children` is the list that `Write` returns; in `Read`, `parent` is the tree element that is read. In both, `model` is the model of the section.
 
-1. Define its model, for example `Notes` (as in *Define the model*).
-2. Define its section mapper, `NotesMapper` (as in *Define the section mapper*).
-3. In `MyAppOwner`, add the section key `Notes` with the local name `notes`, and register `NotesMapper` in `RegisterMappers` (as in *Define the owner*).
+#### List of values
 
-`AddOwner(new MyAppOwner())` stays unchanged: the repository asks the owner for all its section mappers.
+Here, the `Id`s of marked `Node`s:
+
+```csharp
+// Write:
+children.Add(TreeElement.Leaves("markedNode", model.MarkedNodeIds, id => TreeConvert.ToValue(id)));
+
+// Read:
+IReadOnlyList<string>? values = parent.GetValues("markedNode");
+if (values is null)
+{
+    issues.Add(InvalidStructure, "The list of marked nodes is unreadable.", parent);
+    return null;
+}
+else
+{
+    foreach (string value in values)
+    {
+        if (TreeConvert.TryToGuid(value, out Guid id))
+        {
+            model.MarkedNodeIds.Add(id);
+        }
+        else
+        {
+            issues.Add(InvalidItem, $"The marked node '{value}' is not a GUID.", parent);
+        }
+    }
+}
+```
+
+#### List with an order
+
+Nodeheim writes the content in a canonical order, so that the same content always gives the same file. The order of a list is therefore not kept. If you need it, save the position of each entry with it.
+
+Here, it is a ranking of athletes. `model.Ranking` is a `SortedDictionary<long, string>` with the rank as the key and the name as the value. You assign the ranks yourself, each one once, for example with `model.Ranking.Add(1, "Anna")`. The `SortedDictionary` only ensures that the entries are sorted by rank when you iterate over them, also after loading.
+
+```csharp
+// Write:
+children.Add(TreeElement.Branches("athlete", model.Ranking, entry =>
+[
+    TreeElement.Leaf("rank", TreeConvert.ToValue(entry.Key)),
+    TreeElement.Leaf("name", entry.Value),
+]));
+
+// Read:
+IReadOnlyList<TreeElement>? athletes = parent.GetElements("athlete");
+if (athletes is null)
+{
+    issues.Add(InvalidStructure, "The list of athletes is unreadable.", parent);
+    return null;
+}
+
+foreach (TreeElement athlete in athletes)
+{
+    string? name = athlete.GetValue("name");
+    if (!TreeConvert.TryToInt64(athlete.GetValue("rank"), out long rank) || name is null)
+    {
+        issues.Add(InvalidItem, "An athlete needs one rank and one name.", athlete);
+        continue;
+    }
+
+    if (model.Ranking.ContainsKey(rank))
+    {
+        issues.Add(InvalidItem, $"The rank {rank} is already taken.", athlete);
+        continue;
+    }
+
+    model.Ranking.Add(rank, name);
+}
+```
+
+#### Values that belong together
+
+A branch groups values under one name, here the width and height of a size:
+
+```csharp
+// Write:
+children.Add(TreeElement.Branch("size",
+    TreeElement.Leaf("width", TreeConvert.ToValue(model.Width)),
+    TreeElement.Leaf("height", TreeConvert.ToValue(model.Height))));
+
+// Read:
+TreeElement? size = parent.GetElement("size");
+if (size is not null
+    && TreeConvert.TryToNumber(size.GetValue("width"), out double width)
+    && TreeConvert.TryToNumber(size.GetValue("height"), out double height))
+{
+    model.Width = width;
+    model.Height = height;
+}
+else
+{
+    issues.Add(InvalidStructure, "The size is missing or unreadable.", parent);
+    return null;
+}
+```
+
+#### Optional value
+
+An optional value, here a title, is written only if it is set. `GetValues` is suitable for reading it, because `GetValue` returns `null` both for a missing value and for a value that occurs more than once.
+
+```csharp
+// Write:
+if (model.Title is not null)
+{
+    children.Add(TreeElement.Leaf("title", model.Title));
+}
+
+// Read:
+IReadOnlyList<string>? titles = parent.GetValues("title");
+if (titles is [string title])
+{
+    model.Title = title;
+}
+else if (titles is not [])
+{
+    issues.Add(InvalidStructure, "The title is repeated or not a leaf.", parent);
+    return null;
+}
+```
 
 ## Load and save asynchronously
 
-`LoadAsync` and `SaveAsync` work like `Load` and `Save`, with these differences: both take a `CancellationToken`, and a cancellation throws an `OperationCanceledException`. `SaveAsync` can be cancelled only before writing begins; a write once begun is not cancelled. Exceptions for invalid arguments are thrown at the call, not through the returned task. `SaveAsync` can take time before it returns, so saving a large document can block a user interface. `LoadAsync` usually continues on another thread after reading, so `Read` of a section mapper can run there; update the user interface after the `await` of `LoadAsync`.
+`LoadAsync` and `SaveAsync` work like `Load` and `Save`, with these differences:
+
+- **Cancellation:** Both take a `CancellationToken`; a cancellation throws an `OperationCanceledException`. `SaveAsync` can be cancelled only before writing begins.
+- **Invalid arguments:** The exception is thrown at the call, not at the `await`.
+- **User interface when saving:** `SaveAsync` can take time before it returns. A large document can therefore block the user interface.
+- **User interface when loading:** `Read` of a section mapper can run on another thread. Update the user interface only after the `await` of `LoadAsync`.
+
+`PrintIssues` is the method from *Load a document*.
 
 ```csharp
 using Nodeheim.Issues;
 using Nodeheim.Persistence;
 
-static async Task CopyDocumentAsync(IDocumentRepository repository, JsonFormat json, string source,
-    string target, CancellationToken cancellationToken)
+static async Task<NodeheimDocument?> LoadDocumentAsync(IDocumentRepository repository, string path,
+    CancellationToken cancellationToken)
 {
     IssueCollection issues = new();
-    NodeheimDocument? document = await repository.LoadAsync(source, issues, cancellationToken);
-    if (document is not null)
-        await repository.SaveAsync(target, document, json, cancellationToken);
+    NodeheimDocument? document = await repository.LoadAsync(path, issues, cancellationToken);
+    PrintIssues(issues);
+    return document;
 }
+```
+
+You call `SaveAsync` in the same way:
+
+```csharp
+await repository.SaveAsync(path, document, format, cancellationToken);
 ```
 
 ## Ground rules
 
-Nodeheim has few rules. A violation gives an exception or an issue; within the rules, everything is allowed.
+Nodeheim has few rules; within them, everything is allowed.
 
 - An error in code or a problem of the environment gives an exception; a problem in the content of a file gives an issue.
-- Names of owners, sections and tree elements: the first character is a letter `A-Z a-z` or `_`; further characters are letters, digits, `.`, `-` or `_`. Names can't start with `xml`, in any casing.
-- In the section name `myApp.labels`, `myApp` is the owner name and `labels` is the local name. The dot separates them, so a local name has no dot itself.
+- Names of owners, sections, and tree elements: the first character is a letter `A-Z a-z` or `_`; further characters are letters, digits, `.`, `-`, or `_`. Names can't start with `xml`, in any casing.
+- A section name consists of the owner name and the local name; the last dot separates them. In `myApp.info.labels`, `myApp.info` is the owner name and `labels` is the local name. So an owner name can contain dots, a local name can't.
+- In an issue code such as `myApp.labels:invalidItem`, the part before the colon can contain dots, the part after it can't.
 - Each owner name and each section name is registered once.
-- A document has up to 32 levels.
-- Values can contain any character allowed in XML 1.0.
-- The same section mapper object reads and writes every document. Keep your data in the model; anything stored in the section mapper would carry over to the next document.
+- A document has up to 32 levels. A tree element that `Write` returns can have up to 28 of them.
+- Values can contain any character allowed in XML 1.0, including `"`, `<`, `>`, and `&`; Nodeheim escapes them on writing where necessary. Control characters such as `\0` are not allowed, except tab and line break.
+- The same section mapper object reads and writes every document. Keep your data in the model; anything stored in the section mapper would carry over into the next document.
 
 ## Traps
 
-- **A `Graph` that is not attached is not saved.** `Save` writes only the models that are attached to the document. Attach the `Graph` with `Set(EngineOwner.Graph, graph)` before calling `Save`.
-- **`Load` returns `null` without an exception.** Check the result for `null` and evaluate the issues (see *Load a document*).
-- **A second `new JsonFormat()` is rejected.** `Save` throws an `ArgumentException` for a document format object that the repository was not composed with, even if it is of the same C# type. Use the same object, or look it up in `Formats` (see *Save a document*).
-- **`Get` throws for a missing or rejected section.** If the file contains no section of a section key, or the section is rejected, the document contains no model of it, and `Get` throws an `InvalidOperationException`. For files that may lack the section, use `TryGet`, which returns `false` instead.
-- **A missing or locked file throws.** `Load` and `Save` throw a `StorageException` if the file cannot be read or written; it is not reported as an issue.
-- **A kept section may not fit the rest after edits.** `Load` keeps a section that it cannot turn into a model, because it is unknown or rejected, and `Save` writes it back unchanged. If the application changes other models in the meantime, for example deletes `Node`s, the kept section may still refer to them. Its owner decides on the next load how to proceed.
-- **A skipped item is lost on the next `Save`.** An item that `Read` skips is not part of the model, so it is missing from the file after the next `Save`.
-- **A failed write can corrupt the previous file.** `FileStorage` does not guarantee that a failed write leaves the previous document intact. Save to a new file and replace the previous file only after `Save` succeeds, for example with `File.Move(newPath, path, overwrite: true)`.
+- **Not attached, not saved.** `Save` saves a model only once you have attached it to the document with `Set`, and this includes the `Graph`.
+- **`Get` throws, `TryGet` does not.** If a section is missing or was rejected, `Get` throws an `InvalidOperationException`; `TryGet` returns `false`. If the owner is not registered with `AddOwner`, both throw.
+- **File errors are not issues.** If a file cannot be read or written, `Load` and `Save` throw a `StorageException`.
+- **Rejected and unknown sections are kept.** `Save` writes them back unchanged, as long as you do not attach a model of your own for them. They can refer to `Node`s that you have removed in the meantime.

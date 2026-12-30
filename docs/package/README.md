@@ -20,6 +20,8 @@ The graph is in the namespace `Nodeheim.Domain`. Issues, the problems reported w
 
 The file `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence` describes the JSON and XML files, so that you can create, check, or edit them without Nodeheim.
 
+The file `CHANGELOG.md` in the package `Nodeheim.Persistence` lists the changes in each version.
+
 ## Work with the graph
 
 A `Graph` manages `Node`s and the connections between them. `AddNode` adds a `Node` to the `Graph`, and `Connect` connects two `Node`s of the same `Graph`. Conversely, `Disconnect` disconnects two `Node`s, and `RemoveNode` removes a `Node` together with its connections.

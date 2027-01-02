@@ -13,14 +13,24 @@ Nodeheim requires .NET 10. Which packages you need depends on what you want to d
 | `Nodeheim.Persistence.Json` | Save and load documents in the JSON format. |
 | `Nodeheim.Persistence.Xml` | Save and load documents in the XML format. |
 | `Nodeheim.Persistence.Files` | Store documents as files. |
+| `Nodeheim.Persistence.Abstractions` | Define owners, section mappers, or your own storage in a project that does not create, load, or save documents itself. |
+| `Nodeheim.Issues` | Work with issues in a project that uses none of the `Nodeheim.Persistence` packages. |
 
-For the graph without saving and loading, `Nodeheim.Domain` is enough. To save to files, you need `Nodeheim.Persistence`, `Nodeheim.Persistence.Files`, and at least one of the two formats; `Nodeheim.Domain` then comes along as a dependency.
+For the graph without saving and loading, `Nodeheim.Domain` is enough. To save to files, you need `Nodeheim.Persistence`, `Nodeheim.Persistence.Files`, and at least one of the two formats.
 
 The graph is in the namespace `Nodeheim.Domain`. Issues, the problems reported while loading, are in `Nodeheim.Issues`. Everything else that this README uses is in `Nodeheim.Persistence`.
 
+The namespace `Nodeheim.Persistence` spans several packages, so it does not show which package contains a type:
+
+- `IDocumentRepository`, `DocumentRepositoryBuilder`, `NodeheimDocument`, and `EngineOwner` are in the package `Nodeheim.Persistence`.
+- `JsonFormat`, `XmlFormat`, and `FileStorage` are in `Nodeheim.Persistence.Json`, `Nodeheim.Persistence.Xml`, and `Nodeheim.Persistence.Files`.
+- All other types of this namespace that this README uses are in `Nodeheim.Persistence.Abstractions`.
+
+The package `Nodeheim.Persistence` brings `Nodeheim.Domain`, `Nodeheim.Persistence.Abstractions`, and `Nodeheim.Issues` along as dependencies.
+
 The file `DOCUMENT-SPECIFICATION.md` in the package `Nodeheim.Persistence` describes the JSON and XML files, so that you can create, check, or edit them without Nodeheim.
 
-The file `CHANGELOG.md` in the package `Nodeheim.Persistence` lists the changes in each version.
+The file `CHANGELOG.md` in each package lists the changes in each version of Nodeheim. All packages share the same version.
 
 ## Work with the graph
 
